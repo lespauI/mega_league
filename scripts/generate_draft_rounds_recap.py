@@ -5,7 +5,7 @@ Generate a Round-by-Round Recap HTML page for rounds 1-7 of a draft class.
 Usage:
   python3 scripts/generate_draft_rounds_recap.py --year 2027 \
       --players MEGA_players.csv --teams MEGA_teams.csv \
-      --out docs/draft_rounds_1_7_2027.html
+      --out output/draft_rounds_1_7_2027.html
 """
 from __future__ import annotations
 

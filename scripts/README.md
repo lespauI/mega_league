@@ -52,9 +52,9 @@ For most workflows you should prefer the entry‑point scripts; the domain tools
 
 ## Madden 27 Season 1 draft recap
 
-Both reports use the `MEGA_players.csv` and `MEGA_teams.csv` from the December 3, 2026 post-draft Basic Info export. Extract those files to a separate directory and set `draft_export` to that path before running the commands below. The class uses `rookieYear=2027` and the pick numbers in the player records. The draft CSV in that ZIP covers 2026. Cards use the teams and ratings in the post-draft roster. The site inventory lists the two HTML files as snapshots so regular-season builds can keep serving them.
+The recap uses the `MEGA_players.csv` and `MEGA_teams.csv` from the December 3, 2026 post-draft Basic Info export. Extract those files to a separate directory and set `draft_export` to that path before running the commands below. The class uses `rookieYear=2027` and the pick numbers in the player records. The draft CSV in that ZIP covers 2026. Cards use the teams and ratings in the post-draft roster. The site inventory lists the recap as a snapshot so regular-season builds continue to serve it.
 
-Both reports calculate each pick's score as rookie OVR plus a development bonus minus the OVR benchmark. Normal adds 0, Star adds 2, Superstar adds 5, and X-Factor adds 8. The benchmark is the median non-specialist OVR for picks 1–8, 9–16, or 17–32 in round 1 and for the entire round in rounds 2–7. If a later band has a higher median, its median also sets the earlier band's minimum. For K and P the benchmark also has a floor at the median OVR of active, rostered veterans at that position.
+The recap calculates each pick's score as rookie OVR plus a development bonus minus the OVR benchmark. Normal adds 0, Star adds 2, Superstar adds 5, and X-Factor adds 8. The benchmark is the median non-specialist OVR for picks 1–8, 9–16, or 17–32 in round 1 and for the entire round in rounds 2–7. If a later band has a higher median, its median also sets the earlier band's minimum. For K and P the benchmark also has a floor at the median OVR of active, rostered veterans at that position.
 
 The minimum scores are A+ 10, A 7, A− 5, B+ 3, B 0, B− −2, C+ −4, C −6, and D −8. Lower scores earn F. Each card shows the benchmark, the bonus, and the resulting score independently of the player's Madden OVR.
 
@@ -65,9 +65,6 @@ python3 scripts/generate_draft_class_analytics.py --year 2027 \
   --mock-md scripts/fixtures/analytics_2027.md \
   --draft-label 'Madden 27 Season 1 Draft' \
   --title 'Madden 27 Season 1 Draft — MEGA League' --out docs/draft_class_2027.html
-python3 scripts/generate_draft_rounds_recap.py --year 2027 \
-  --players "$draft_export/MEGA_players.csv" --teams "$draft_export/MEGA_teams.csv" \
-  --draft-label 'Madden 27 Season 1 Draft' --out docs/draft_rounds_1_7_2027.html
 python3 scripts/verify_draft_class_analytics.py 2027 \
   --players "$draft_export/MEGA_players.csv" --html docs/draft_class_2027.html
 python3 scripts/verify_draft_round1_recap.py 2027 --html docs/draft_class_2027.html
