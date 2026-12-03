@@ -9,7 +9,6 @@ from .analytics import (
     _normalize_player_name_for_match,
     _normalize_pos_for_mapping,
     _pos_key,
-    _grade_for_ovr,
     build_round1_entries,
     build_team_logo_map,
     compute_analytics,

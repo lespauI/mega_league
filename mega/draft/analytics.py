@@ -6,7 +6,8 @@ import json
 import os
 import statistics as st
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
+from dataclasses import dataclass
 
 DEV_LABELS = {"3": "X-Factor", "2": "Superstar", "1": "Star", "0": "Normal"}
 
@@ -587,6 +588,86 @@ def _boolish(v) -> bool:
     return s in {'1','true','yes','y','t'}
 
 
+def _pick_band(round_no: int, pick: int) -> tuple[int, int]:
+    if round_no == 1:
+        return (round_no, min((pick - 1) // 8, 2))
+    return (round_no, 0)
+
+
+_DEV_BONUS = {"0": 0, "1": 2, "2": 5, "3": 8}
+_GRADE_THRESHOLDS = (
+    (10, 'A+', 'grade-on'),
+    (7, 'A', 'grade-on'),
+    (5, 'A−', 'grade-on'),
+    (3, 'B+', 'grade-near'),
+    (0, 'B', 'grade-near'),
+    (-2, 'B−', 'grade-near'),
+    (-4, 'C+', 'grade-near'),
+    (-6, 'C', 'grade-near'),
+    (-8, 'D', 'grade-below'),
+)
+_SPECIALISTS = {'K', 'P'}
+
+
+@dataclass(frozen=True)
+class PickGrade:
+    label: str
+    css_class: str
+    benchmark: float
+    dev_bonus: int
+    score: float
+
+
+@dataclass(frozen=True)
+class PickGradeScale:
+    by_band: dict[tuple[int, int], float]
+    by_specialist: dict[str, float]
+
+    def grade(self, round_no: int, pick: int, ovr: int, dev: str, position: str) -> PickGrade | None:
+        benchmark = max(self.by_band.get(_pick_band(round_no, pick), 0),
+                        self.by_specialist.get(_pos_key(position), 0))
+        if not (1 <= round_no <= 7 and 1 <= pick <= 32 and 1 <= ovr <= 99 and benchmark):
+            return None
+        bonus = _DEV_BONUS.get(dev, 0)
+        score = ovr + bonus - benchmark
+        for threshold, label, css_class in _GRADE_THRESHOLDS:
+            if score >= threshold:
+                return PickGrade(label, css_class, benchmark, bonus, score)
+        return PickGrade('F', 'grade-below', benchmark, bonus, score)
+
+
+def build_pick_grade_scale(players: list[dict], year: int) -> PickGradeScale:
+    """Derive draft-slot benchmarks for a single class from the complete export."""
+    ratings_by_band: dict[tuple[int, int], list[int]] = defaultdict(list)
+    for rookie in gather_rookies(players, year):
+        rd, pk, ovr = (rookie[key] for key in ('draft_round', 'draft_pick', 'ovr'))
+        if rd and pk and 1 <= rd <= 7 and 1 <= pk <= 32 and 1 <= ovr <= 99:
+            if _pos_key(rookie['position']) not in _SPECIALISTS:
+                ratings_by_band[_pick_band(rd, pk)].append(ovr)
+
+    by_band = {}
+    later_benchmark = 0
+    for band in sorted(ratings_by_band, reverse=True):
+        # A later pick must not cost more for the same player profile.
+        later_benchmark = max(later_benchmark, st.median(ratings_by_band[band]))
+        by_band[band] = later_benchmark
+
+    specialist_ratings: dict[str, list[int]] = defaultdict(list)
+    for row in players:
+        position = _pos_key(row.get('position'))
+        if position not in _SPECIALISTS or str(row.get('rookieYear', '')).strip() == str(year):
+            continue
+        if not _boolish(row.get('isActive')) or _boolish(row.get('isFreeAgent')) or _boolish(row.get('isRetired')):
+            continue
+        ovr = safe_int(row.get('playerBestOvr'), None)
+        if ovr is None:
+            ovr = safe_int(row.get('playerSchemeOvr'), 0)
+        if 1 <= ovr <= 99:
+            specialist_ratings[position].append(ovr)
+    by_specialist = {pos: st.median(ratings) for pos, ratings in specialist_ratings.items()}
+    return PickGradeScale(by_band, by_specialist)
+
+
 def build_round1_entries(players_rows: list[dict], team_logo_map: dict, *, year: int | None = None) -> list[dict]:
     """Select Round 1 rookies and build card data entries.
 
@@ -595,6 +676,7 @@ def build_round1_entries(players_rows: list[dict], team_logo_map: dict, *, year:
     - Attaches team logoId, photo URL (if portraitId), attributes and traits.
     """
     entries: list[dict] = []
+    grading_scales: dict[int, PickGradeScale] = {}
     for r in players_rows:
         if year is not None and str(r.get('rookieYear', '')).strip() != str(year):
             continue
@@ -652,6 +734,12 @@ def build_round1_entries(players_rows: list[dict], team_logo_map: dict, *, year:
 
         # Calculate overall pick number (32 picks per round)
         overall_pick = ((rd - 1) * 32) + pk if rd and pk else pk
+        rookie_year = safe_int(r.get('rookieYear'))
+        pick_grade = None
+        if rookie_year is not None:
+            if rookie_year not in grading_scales:
+                grading_scales[rookie_year] = build_pick_grade_scale(players_rows, rookie_year)
+            pick_grade = grading_scales[rookie_year].grade(rd, pk, ovr, dev, pos)
 
         entries.append({
             'pick': overall_pick,
@@ -661,6 +749,7 @@ def build_round1_entries(players_rows: list[dict], team_logo_map: dict, *, year:
             'position': pos,
             'ovr': int(ovr),
             'dev': dev,
+            'grade': pick_grade,
             'photo': photo_url,
             'attrs': attrs,
             'traits': traits,
@@ -668,34 +757,6 @@ def build_round1_entries(players_rows: list[dict], team_logo_map: dict, *, year:
 
     entries.sort(key=lambda e: (e['pick'] if e['pick'] is not None else 999))
     return entries
-
-
-def _grade_for_ovr(ovr: int, dev: str = '0') -> tuple[str, str]:
-    """Return (label, css_class) for a pick grade derived from OVR + dev trait.
-
-    Elite day-1 impact requires BOTH high OVR and a Superstar/X-Factor dev tier.
-    Normal/Star dev caps the grade regardless of OVR.
-
-    - A  (grade-on):    OVR >= 80 AND dev in {SS, XF}
-    - B  (grade-near):  (OVR >= 78 AND dev in {SS, XF}) OR OVR >= 82
-    - C  (grade-near):  OVR >= 78 OR (dev in {SS, XF} AND OVR >= 72)
-    - D  (grade-below): OVR >= 72
-    - F  (grade-below): OVR < 72
-    """
-    try:
-        o = int(ovr)
-    except Exception:
-        o = 0
-    elite = str(dev) in ('2', '3')  # Superstar or X-Factor
-    if o >= 80 and elite:
-        return ('A', 'grade-on')
-    if (o >= 78 and elite) or o >= 82:
-        return ('B', 'grade-near')
-    if o >= 78 or (elite and o >= 72):
-        return ('C', 'grade-near')
-    if o >= 72:
-        return ('D', 'grade-below')
-    return ('F', 'grade-below')
 
 
 def _normalize_player_name_for_match(name: str) -> str:
