@@ -15,6 +15,12 @@ import html
 import os
 import sys
 
+if __package__ in (None, ""):
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from mega.draft.analytics import build_pick_grade_scale
+from mega.reporting.draft_class import PICK_GRADE_METHOD, pick_grade_badge, pick_grade_details
+
 DEV_LABELS = {"3": "X-Factor", "2": "Superstar", "1": "Star", "0": "Normal"}
 
 
@@ -111,6 +117,7 @@ def get_attr_keys_for_pos(pos: str) -> list[str]:
 
 def build_round_entries(players_rows: list[dict], team_logo_map: dict, *, year: int, rounds: list[int]) -> dict[int, list[dict]]:
     entries_by_round: dict[int, list[dict]] = {r: [] for r in rounds}
+    grading = build_pick_grade_scale(players_rows, year)
     
     for r in players_rows:
         if str(r.get('rookieYear', '')).strip() != str(year):
@@ -160,6 +167,7 @@ def build_round_entries(players_rows: list[dict], team_logo_map: dict, *, year: 
             'position': pos,
             'ovr': int(ovr),
             'dev': dev,
+            'grade': grading.grade(rd, pk, ovr, dev, pos),
             'photo': photo_url,
             'attrs': attrs,
         })
@@ -179,33 +187,6 @@ def badge_for_dev(dev: str) -> str:
     }
     label, cls = mapping.get(str(dev), ('Normal', 'dev-norm'))
     return f'<span class="dev-badge {cls}">{html.escape(label)}</span>'
-
-
-def _grade_for_ovr(ovr: int, dev: str = '0') -> tuple[str, str]:
-    """Pick grade derived from OVR + dev trait.
-
-    Elite day-1 impact requires BOTH high OVR and a Superstar/X-Factor dev tier.
-
-    - A  (grade-on):    OVR >= 80 AND dev in {SS, XF}
-    - B  (grade-near):  (OVR >= 78 AND dev in {SS, XF}) OR OVR >= 82
-    - C  (grade-near):  OVR >= 78 OR (dev in {SS, XF} AND OVR >= 72)
-    - D  (grade-below): OVR >= 72
-    - F  (grade-below): OVR < 72
-    """
-    try:
-        o = int(ovr)
-    except Exception:
-        o = 0
-    elite = str(dev) in ('2', '3')
-    if o >= 80 and elite:
-        return ('A', 'grade-on')
-    if (o >= 78 and elite) or o >= 82:
-        return ('B', 'grade-near')
-    if o >= 78 or (elite and o >= 72):
-        return ('C', 'grade-near')
-    if o >= 72:
-        return ('D', 'grade-below')
-    return ('F', 'grade-below')
 
 
 def _ovr_badge_cls(ovr: int) -> str:
@@ -250,7 +231,8 @@ def render_round_cards(entries: list[dict]) -> str:
 
     cards = []
     for e in entries:
-        grade_label, grade_cls = _grade_for_ovr(e.get('ovr', 0), e.get('dev', '0'))
+        grade = e.get('grade')
+        grade_badge = pick_grade_badge(grade)
 
         logo_img = f"<img class=\"team-logo\" src=\"{esc(e['team_logo'])}\" alt=\"{esc(e['team'])}\" />" if e.get('team_logo') else ''
         photo = e.get('photo')
@@ -269,12 +251,13 @@ def render_round_cards(entries: list[dict]) -> str:
         cards.append(
             f"""<div class="r1-card">
   <div class="head">{photo_html}<div class="head-right"><div class="pick">{esc(pick_label)}</div>{logo_img}</div></div>
-  <div class="name"><b>{esc(e['name'])}</b> <span class="pos">{esc(e['position'])}</span> <span class="grade {esc(grade_cls)}">{esc(grade_label)}</span></div>
+  <div class="name"><b>{esc(e['name'])}</b> <span class="pos">{esc(e['position'])}</span> {grade_badge}</div>
   <div class="meta">Team: {esc(e['team'])} &nbsp; • &nbsp; OVR {int(e.get('ovr',0))}</div>
   <div class="attrs">{attrs_html}</div>
   <div class="real-eval-block">
     <div class="real-eval-title">Оценка реального пика</div>
-    <div class="real-eval">Оценка: <span class="grade {esc(grade_cls)}">{esc(grade_label)}</span></div>
+    <div class="real-eval">Оценка: {grade_badge}</div>
+    {pick_grade_details(grade)}
     <div class="real-eval">OVR: <span class="ovr-badge {_ovr_badge_cls(e.get('ovr',0))}">{int(e.get('ovr',0))}</span></div>
     <div class="real-eval">DevTrait: {dev_badge}</div>
   </div>
@@ -370,6 +353,8 @@ def generate_html(year: int, entries_by_round: dict[int, list[dict]], rounds: li
     .grade-on {{ background:#dcfce7; color:#166534; border-color:#bbf7d0; }}
     .grade-near {{ background:#fef3c7; color:#92400e; border-color:#fde68a; }}
     .grade-below {{ background:#fee2e2; color:#991b1b; border-color:#fecaca; }}
+    .grade-method {{ margin: 0 0 12px; color: #475569; font-size: 13px; }}
+    .grade-method summary {{ cursor: pointer; font-weight: 600; }}
 
     @media (max-width: 800px) {{
       .r1-list {{ grid-template-columns: repeat(2, minmax(0,1fr)); }}
@@ -391,6 +376,7 @@ def generate_html(year: int, entries_by_round: dict[int, list[dict]], rounds: li
       {nav_links}
     </nav>
 
+    <div class="panel">{PICK_GRADE_METHOD}</div>
 {''.join(round_sections)}
   </div>
 </body>

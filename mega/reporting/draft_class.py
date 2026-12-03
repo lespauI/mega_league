@@ -4,7 +4,27 @@ from __future__ import annotations
 import html
 import re
 
-from ..draft.analytics import _grade_for_ovr, _normalize_player_name_for_match
+from ..draft.analytics import PickGrade, _normalize_player_name_for_match
+
+
+PICK_GRADE_METHOD = """<details class="grade-method">
+  <summary>Как рассчитывается оценка пика</summary>
+  <p>Баллы = OVR игрока + бонус за dev trait − ориентир OVR. Бонусы идут от Normal (0) через Star (+2) и Superstar (+5) до X-Factor (+8).</p>
+  <p>Ориентир — медианный OVR игроков атаки и защиты для пиков 1–8, 9–16 и 17–32 первого раунда, затем для каждого раунда целиком. У более поздних пиков ориентир может только снижаться. Для K и P есть нижняя граница по медиане действующих ветеранов на той же позиции. Ноль баллов даёт B, от +7 начинается A, от +10 — A+.</p>
+</details>"""
+
+
+def pick_grade_badge(grade: PickGrade | None) -> str:
+    if grade is None:
+        return '<span class="grade">—</span>'
+    return f'<span class="grade {grade.css_class}">{grade.label}</span>'
+
+
+def pick_grade_details(grade: PickGrade | None) -> str:
+    if grade is None:
+        return ''
+    return (f'<div class="real-eval grade-breakdown">Ориентир OVR {grade.benchmark:g} · '
+            f'бонус dev +{grade.dev_bonus} · итог {grade.score:+g}</div>')
 
 def render_round1_recap(entries: list[dict], mock_lookup: dict | None = None) -> str:
     """Render HTML for Round 1 recap cards.
@@ -74,7 +94,8 @@ def render_round1_recap(entries: list[dict], mock_lookup: dict | None = None) ->
     team_by_player = (mock_lookup or {}).get('team_by_player', {})
     player_by_pick = (mock_lookup or {}).get('player_by_pick', {})
     for e in entries:
-        grade_label, grade_cls = _grade_for_ovr(e.get('ovr', 0), e.get('dev', '0'))
+        grade = e.get('grade')
+        grade_badge = pick_grade_badge(grade)
         # Team logo shown inline with the Pick number in header row
         logo_img = f"<img class=\"team-logo\" src=\"{esc(e['team_logo'])}\" alt=\"{esc(e['team'])}\" />" if e.get('team_logo') else ''
         photo = e.get('photo')
@@ -149,7 +170,8 @@ def render_round1_recap(entries: list[dict], mock_lookup: dict | None = None) ->
         real_eval_html = (
             "<div class=\"real-eval-block\">"
             "  <div class=\"real-eval-title\">Оценка реального пика</div>"
-            f"  <div class=\"real-eval\">Оценка: <span class=\"grade {esc(grade_cls)}\">{esc(grade_label)}</span></div>"
+            f"  <div class=\"real-eval\">Оценка: {grade_badge}</div>"
+            f"{pick_grade_details(grade)}"
             f"  <div class=\"real-eval\">OVR: <span class=\"ovr-badge\">{int(e.get('ovr',0))}</span></div>"
             f"  <div class=\"real-eval\">DevTrait: {dev_badge}</div>"
             "</div>"
@@ -159,7 +181,7 @@ def render_round1_recap(entries: list[dict], mock_lookup: dict | None = None) ->
             (
                 "<div class=\"r1-card\">"
                 f"  <div class=\"head\">{photo_html}<div class=\"head-right\"><div class=\"pick\">Pick {esc(e.get('pick',''))}</div>{logo_img}</div></div>"
-                f"  <div class=\"name\"><b>{esc(e['name'])}</b> <span class=\"pos\">{esc(e['position'])}</span> <span class=\"grade {esc(grade_cls)}\">{esc(grade_label)}</span></div>"
+                f"  <div class=\"name\"><b>{esc(e['name'])}</b> <span class=\"pos\">{esc(e['position'])}</span> {grade_badge}</div>"
                 f"  <div class=\"meta\">Team: {esc(e['team'])} &nbsp; • &nbsp; OVR {int(e.get('ovr',0))}</div>"
                 f"  <div class=\"attrs\">{attrs_html}</div>"
                 f"  <div class=\"traits\">{traits_html}</div>"
@@ -429,6 +451,8 @@ def generate_html(
     .grade-on { background:#dcfce7; color:#166534; border-color:#bbf7d0; }
     .grade-near { background:#fef3c7; color:#92400e; border-color:#fde68a; }
     .grade-below { background:#fee2e2; color:#991b1b; border-color:#fecaca; }
+    .grade-method { margin: 0 0 12px; color: #475569; font-size: 13px; }
+    .grade-method summary { cursor: pointer; font-weight: 600; }
     .grade.hidden { display:none; }
 
     /* Round hit/miss visualization */
@@ -602,6 +626,7 @@ def generate_html(
     <section id=\"round1\" class=\"panel\">
       <div class=\"section-title\">Round 1 Recap</div>
       __INTRO_ROUND1__
+      __PICK_GRADE_METHOD__
       <div class=\"card\">
         __ROUND1_HTML__
         <p class=\"muted\" style=\"margin-top:6px;\">__ROUND1_NOTE__</p>
@@ -750,6 +775,7 @@ def generate_html(
     except Exception:
         r1_note = ''
     html_out = html_out.replace('__ROUND1_HTML__', r1_html)
+    html_out = html_out.replace('__PICK_GRADE_METHOD__', PICK_GRADE_METHOD if r1_entries else '')
     html_out = html_out.replace('__ROUND1_NOTE__', html.escape(r1_note))
     html_out = html_out.replace('__INTRO_ROUND1__', render_intro('round1'))
 

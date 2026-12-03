@@ -22,7 +22,6 @@ if __package__ in (None, ""):
 from mega.draft.analytics import (
     DEV_LABELS,
     _boolish,
-    _grade_for_ovr,
     _normalize_player_name_for_match,
     _normalize_pos_for_mapping,
     _pos_key,
