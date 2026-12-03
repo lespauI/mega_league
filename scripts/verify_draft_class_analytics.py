@@ -273,7 +273,13 @@ def main():
         elites_count_str = html_kpis.get("elites")
         elites_pct_str = html_kpis.get("elites_pct")
         if elites_pct_str is None:
-            mismatches.append("missing KPI 'Elites share' in HTML")
+            spotlight = re.search(r'<section id="spotlight"[^>]*>(.*?)</section>', html_text, re.S)
+            if spotlight is None:
+                mismatches.append("missing Elites Spotlight section")
+            else:
+                elite_cards = spotlight[1].count('<div class="player">')
+                if elite_cards != kpis["elites"]:
+                    mismatches.append(f"Elites Spotlight: expected {kpis['elites']} cards, found {elite_cards}")
         else:
             # Compare as exact strings
             if elites_count_str is not None and elites_count_str != str(kpis["elites"]):

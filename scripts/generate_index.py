@@ -142,7 +142,8 @@ def get_file_description(filename):
         'rankings_explorer.html': '🎯 12 strategic ranking visualizations (offensive/defensive balance, pass/rush philosophy, efficiency patterns)',
         'draft_class_2026.html': 'Draft class 2026 overview and scouting dashboard',
         'draft_class_2026_nointro.html': 'Draft class 2026 overview (no intro)',
-        'draft_class_2027.html': 'Draft class 2027 overview and scouting dashboard',
+        'draft_class_2027.html': 'Madden 27 Season 1 Draft — class analytics and pick-by-pick analysis',
+        'draft_rounds_1_7_2027.html': 'Madden 27 Season 1 Draft — all 224 picks across seven rounds',
         'draft_class_2028.html': 'Draft class 2028 — final-season analytics (day-1 impact lens)',
         'draft_class_2028_nointro.html': 'Draft class 2028 overview (no intro)',
         'draft_rounds_1_7_2028.html': 'Draft class 2028 — round-by-round recap (rounds 1-7)',
@@ -161,6 +162,10 @@ def get_file_description(filename):
     return descriptions.get(filename, f'{filename}')
 
 def format_title(filename):
+    if filename == 'draft_class_2027.html':
+        return 'Madden 27 Season 1 Draft'
+    if filename == 'draft_rounds_1_7_2027.html':
+        return 'Draft Rounds 1–7 Recap'
     name = Path(filename).stem
     name = name.replace('_', ' ').replace('-', ' ')
     return ' '.join(word.capitalize() for word in name.split())

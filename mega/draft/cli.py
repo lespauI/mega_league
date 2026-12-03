@@ -25,6 +25,7 @@ def main():
     ap.add_argument('--out', default=None, help='Output HTML path (default: docs/draft_class_<year>.html)')
     ap.add_argument('--league-prefix', default='MEGA League', help='Optional league/brand suffix for <title>')
     ap.add_argument('--title', dest='title_override', default=None, help='Optional full page <title> override string')
+    ap.add_argument('--draft-label', default=None, help='Optional edition and season label shown below the heading')
     ap.add_argument('--section-intros', dest='section_intros', default=None, help='Path to JSON mapping for section intros')
     ap.add_argument('--intro-default', dest='intro_default', default=None, help='Default intro text used when a section is missing in mapping')
     ap.add_argument('--mock-md', dest='mock_md', default=None, help='Path to mock draft markdown (docs/draft_mock.md). If omitted and default exists, it will be used.')
@@ -53,6 +54,8 @@ def main():
     team_logo_map = build_team_logo_map(teams)
 
     rookies = gather_rookies(players, args.year)
+    if not rookies:
+        ap.error(f"No rookies found for {args.year}")
     analytics = compute_analytics(rookies)
     intros_map = read_section_intros(args.section_intros)
     # Mock draft notes (optional)
@@ -68,6 +71,7 @@ def main():
         args.year, rookies, analytics, team_logo_map,
         title_suffix=args.league_prefix,
         title_override=args.title_override,
+        draft_label=args.draft_label,
         section_intros=intros_map,
         intro_default=args.intro_default,
         round1_entries=round1_entries,

@@ -5,6 +5,8 @@
     {"path": "playoff_dashboard.html", "kind": "source", "feature": "community_predictions", "requires": ["docs/data/playoff_dashboard.json"]},
     {"path": "roster_cap_tool/index.html", "kind": "source"},
     {"path": "depth_chart/index.html", "kind": "source"},
+    {"path": "draft_class_2027.html", "kind": "snapshot"},
+    {"path": "draft_rounds_1_7_2027.html", "kind": "snapshot"},
     {"path": "playoff_race.html", "kind": "generated", "requires": ["output/playoff_probabilities.json"]},
     {"path": "playoff_race_table.html", "kind": "generated", "requires": ["output/playoff_probabilities.json"]},
     {"path": "week18_simulator.html", "kind": "generated", "requires": ["docs/week18_simulator.html"]},

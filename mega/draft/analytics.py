@@ -544,7 +544,7 @@ def get_attr_keys_for_pos(pos: str) -> list[str]:
         return ['powerMovesRating','finesseMovesRating','blockShedRating','pursuitRating','tackleRating','strengthRating','speedRating','hitPowerRating']
     if p == 'DT':
         return ['powerMovesRating','blockShedRating','strengthRating','tackleRating','pursuitRating','hitPowerRating']
-    if p in {'MLB','LOLB','ROLB','OLB','LB'}:
+    if p in {'MLB','LOLB','ROLB','OLB','LB','MIKE','WILL','SAM'}:
         return ['tackleRating','pursuitRating','hitPowerRating','blockShedRating','playRecRating','zoneCoverRating','manCoverRating','speedRating','awareRating']
     if p == 'CB':
         return ['manCoverRating','zoneCoverRating','speedRating','accelRating','agilityRating','pressRating','playRecRating','catchRating','changeOfDirectionRating']
@@ -575,7 +575,7 @@ def get_trait_keys_for_pos(pos: str) -> list[str]:
         return base_rec
     if p in {'LE','RE','DE','DT','LEDGE','REDGE'}:
         return base_def + base_dl
-    if p in {'MLB','LOLB','ROLB','OLB','LB','CB','FS','SS','S'}:
+    if p in {'MLB','LOLB','ROLB','OLB','LB','MIKE','WILL','SAM','CB','FS','SS','S'}:
         return base_def
     return base_qb[:2] + base_def[:1]
 
