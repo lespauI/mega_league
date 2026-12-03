@@ -191,6 +191,7 @@ def generate_html(
     *,
     title_suffix: str | None = None,
     title_override: str | None = None,
+    draft_label: str | None = None,
     section_intros: dict | None = None,
     intro_default: str | None = None,
     round1_entries: list[dict] | None = None,
@@ -509,7 +510,7 @@ def generate_html(
 
     function asNumber(v) {
       if (v === '' || v == null) return NaN;
-      const n = parseFloat(v.replace(/[,\s]/g, ''));
+      const n = parseFloat(v.replace(/[,\\s]/g, ''));
       return isNaN(n) ? NaN : n;
     }
 
@@ -562,10 +563,10 @@ def generate_html(
 </head>
 <body>
   <div class=\"topbar\"><a class=\"back\" href=\"../index.html\" title=\"Back to index\">&#8592; Back to Index</a></div>
-  <div class=\"container\"> 
+  <div class=\"container\">
     <header>
       <h1>Draft Class __YEAR__ — Analytics Report <span class=\"pill\">__YEAR__</span></h1>
-      <div class=\"subtitle\">Elites spotlight + team and position strength analytics</div>
+      <div class=\"subtitle\">__DRAFT_LABEL__</div>
     </header>
 
     <nav class=\"subnav\">
@@ -577,9 +578,9 @@ def generate_html(
       <a href=\"#positions\">Positions</a>
     </nav>
 
-    <section id=\"kpis\" class=\"panel\"> 
+    <section id=\"kpis\" class=\"panel\">
       __INTRO_KPIS__
-      <div class=\"kpis\"> 
+      <div class=\"kpis\">
         <div class=\"kpi\"><b>Total rookies</b><span>__TOTAL__</span></div>
         <div class=\"kpi\"><b>Avg overall</b><span>__AVG_OVR__</span></div>
         <div class=\"kpi\"><b>XF</b><span>__XF__ (__XF_PCT__%) <span class=\"grade __XF_GRADE_CLASS__\">__XF_GRADE_LABEL__</span></span></div>
@@ -598,24 +599,24 @@ def generate_html(
       </div>
     </section>
 
-    <section id=\"round1\" class=\"panel\"> 
+    <section id=\"round1\" class=\"panel\">
       <div class=\"section-title\">Round 1 Recap</div>
       __INTRO_ROUND1__
-      <div class=\"card\"> 
+      <div class=\"card\">
         __ROUND1_HTML__
         <p class=\"muted\" style=\"margin-top:6px;\">__ROUND1_NOTE__</p>
       </div>
     </section>
 
-    <section id=\"spotlight\" class=\"panel\"> 
+    <section id=\"spotlight\" class=\"panel\">
       <div class=\"section-title\">Elites Spotlight</div>
       __INTRO_ELITES__
       <div class=\"players\">__ELITE_CARDS__</div>
     </section>
 
-    <section id=\"teams\" class=\"panel\"> 
-      <div class=\"grid\"> 
-        <div class=\"card\"> 
+    <section id=\"teams\" class=\"panel\">
+      <div class=\"grid\">
+        <div class=\"card\">
           <h3>Team draft quality — by Avg OVR</h3>
           __INTRO_TEAM_QUALITY__
           <div class=\"table-wrap\" tabindex=\"0\"><table class=\"sortable\">
@@ -623,7 +624,7 @@ def generate_html(
             <tbody>__TEAM_TABLE__</tbody>
           </table></div>
         </div>
-        <div class=\"card\"> 
+        <div class=\"card\">
           <h3>Most elites (XF+SS) — by team</h3>
           <div class=\"table-wrap\" tabindex=\"0\"><table class=\"sortable\">
             <thead><tr><th>Team</th><th>Elites</th><th>#</th><th>Avg OVR</th></tr></thead>
@@ -653,17 +654,17 @@ def generate_html(
       <div class=\"card\" style=\"margin-top:16px;\">\n        <h3>Per-Round Hits by Team — Hit = Elites (XF/SS)</h3>\n        <div class=\"table-wrap\" tabindex=\"0\"><table class=\"rounds-table\">\n          <thead>\n            <tr>\n              <th>Team</th>\n              __ROUND_HEADERS__\n            </tr>\n          </thead>\n          <tbody>\n            __ROUND_ROWS_ELITES__\n          </tbody>\n        </table></div>\n        <p class=\"muted\" style=\"margin-top:6px;\">Elites include only X-Factor and Superstar devs. Cells show Hit/Total with a bar; empty = no picks.</p>\n      </div>
     </section>
 
-    <section id=\"positions\" class=\"panel\"> 
+    <section id=\"positions\" class=\"panel\">
       __INTRO_POSITIONS__
-      <div class=\"grid\"> 
-        <div class=\"card\"> 
+      <div class=\"grid\">
+        <div class=\"card\">
           <h3>Position strength</h3>
           <div class=\"table-wrap\" tabindex=\"0\"><table class=\"sortable\">
             <thead><tr><th>Position</th><th>XF</th><th>SS</th><th>Star</th><th>Normal</th><th>Total</th><th>Avg OVR</th></tr></thead>
             <tbody>__POS_TABLE__</tbody>
           </table></div>
         </div>
-        <div class=\"card\"> 
+        <div class=\"card\">
           <h3>Non‑Normal‑heavy positions</h3>
           <ul>__TOP_POS__</ul>
           <p class=\"muted\" style=\"margin-top:6px;\">Non‑Normal = X‑Factor + Superstar + Star</p>
@@ -685,6 +686,9 @@ def generate_html(
 
     # Inject values
     html_out = html_out.replace('__PAGE_TITLE__', html.escape(page_title))
+    html_out = html_out.replace('__DRAFT_LABEL__', html.escape(
+        draft_label or 'Elites spotlight + team and position strength analytics'
+    ))
     html_out = html_out.replace('__YEAR__', str(year))
     html_out = html_out.replace('__TOTAL__', str(total))
     html_out = html_out.replace('__AVG_OVR__', str(analytics['avg_ovr']))

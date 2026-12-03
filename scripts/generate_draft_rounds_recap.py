@@ -254,7 +254,7 @@ def render_round_cards(entries: list[dict]) -> str:
 
         logo_img = f"<img class=\"team-logo\" src=\"{esc(e['team_logo'])}\" alt=\"{esc(e['team'])}\" />" if e.get('team_logo') else ''
         photo = e.get('photo')
-        photo_html = f"<img class=\"r1-photo\" src=\"{esc(photo)}\" alt=\"{esc(e['name'])}\" />" if photo else ''
+        photo_html = f"<img class=\"r1-photo\" src=\"{esc(photo)}\" alt=\"{esc(e['name'])}\" loading=\"lazy\" />" if photo else ''
 
         attr_lines = []
         for k, v in (e.get('attrs') or [])[:10]:
@@ -283,7 +283,8 @@ def render_round_cards(entries: list[dict]) -> str:
     return '<div class="r1-list">' + '\n'.join(cards) + '</div>'
 
 
-def generate_html(year: int, entries_by_round: dict[int, list[dict]], rounds: list[int]) -> str:
+def generate_html(year: int, entries_by_round: dict[int, list[dict]], rounds: list[int], *,
+                  draft_label: str | None = None) -> str:
     round_sections = []
     for rd in rounds:
         entries = entries_by_round.get(rd, [])
@@ -299,13 +300,15 @@ def generate_html(year: int, entries_by_round: dict[int, list[dict]], rounds: li
 """)
 
     nav_links = ' '.join([f'<a href="#round{rd}">Round {rd}</a>' for rd in rounds])
+    title = html.escape(draft_label or str(year))
+    subtitle = html.escape(draft_label or 'Rounds 1-7 draft picks with player cards')
 
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Draft Rounds 1-7 Recap — {year} — MEGA League</title>
+  <title>Draft Rounds 1-7 Recap — {title} — MEGA League</title>
   <style>
     :root {{ --text:#0f172a; --sub:#64748b; --muted:#94a3b8; --grid:#e2e8f0; --bg:#f7f7f7; --card:#ffffff; --accent:#3b82f6; }}
     body {{ margin:16px; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; color:var(--text); background:var(--bg); }}
@@ -381,7 +384,7 @@ def generate_html(year: int, entries_by_round: dict[int, list[dict]], rounds: li
   <div class="container">
     <header>
       <h1>Round by Round Recap <span class="pill">{year}</span></h1>
-      <div class="subtitle">Rounds 1-7 draft picks with player cards</div>
+      <div class="subtitle">{subtitle}</div>
     </header>
 
     <nav class="subnav">
@@ -401,6 +404,7 @@ def main():
     parser.add_argument("--players", required=True, help="Path to players CSV")
     parser.add_argument("--teams", required=True, help="Path to teams CSV")
     parser.add_argument("--out", required=True, help="Output HTML path")
+    parser.add_argument("--draft-label", help="Optional edition and season label shown below the heading")
     parser.add_argument("--rounds", default="1,2,3,4,5,6,7", help="Comma-separated rounds to include (default: 1,2,3,4,5,6,7)")
     args = parser.parse_args()
 
@@ -412,7 +416,9 @@ def main():
 
     entries_by_round = build_round_entries(players, team_logo_map, year=args.year, rounds=rounds)
 
-    html_content = generate_html(args.year, entries_by_round, rounds)
+    if not any(entries_by_round.values()):
+        parser.error(f"No draft picks found for {args.year} in the requested rounds")
+    html_content = generate_html(args.year, entries_by_round, rounds, draft_label=args.draft_label)
 
     os.makedirs(os.path.dirname(args.out) or '.', exist_ok=True)
     with open(args.out, 'w', encoding='utf-8') as fh:

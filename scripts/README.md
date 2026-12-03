@@ -38,7 +38,7 @@ Domain‑specific scripts that can be run directly or via the entry points:
 - **ELO SoS**
   `calc_sos_elo.py` and compatibility season wrappers; old start-row flags are accepted but ignored in favor of `seasonIndex`/`stageIndex` filtering. `verify_sos_elo.py` validates actual schedule and SoS contracts.
 - **Draft & rookies**  
-  `generate_draft_class.py`, `generate_draft_class_analytics.py`,  
+  `generate_draft_class.py`, `generate_draft_class_analytics.py`, `generate_draft_rounds_recap.py`,
   `verify_draft_class_analytics.py`, `verify_draft_round1_recap.py`, `export_rookies.py`.
 - **Roster / cap**  
   `power_rankings_roster.py`, `calc_team_y1_cap.py`, `verify_cap_math.py`,  
@@ -49,6 +49,26 @@ Domain‑specific scripts that can be run directly or via the entry points:
   JSON fixtures for some scripts live under `scripts/fixtures/`.
 
 For most workflows you should prefer the entry‑point scripts; the domain tools are useful for one‑off debugging or experimentation.
+
+## Madden 27 Season 1 draft recap
+
+Both reports use the `MEGA_players.csv` and `MEGA_teams.csv` from the December 3, 2026 post-draft Basic Info export. Extract those files to a separate directory and set `draft_export` to that path before running the commands below. The class uses `rookieYear=2027` and the pick numbers in the player records. The draft CSV in that ZIP covers 2026. Cards use the teams and ratings in the post-draft roster. The site inventory lists the two HTML files as snapshots so regular-season builds can keep serving them.
+
+```bash
+python3 scripts/generate_draft_class_analytics.py --year 2027 \
+  --players "$draft_export/MEGA_players.csv" --teams "$draft_export/MEGA_teams.csv" \
+  --section-intros scripts/fixtures/section_intros_2027.json \
+  --mock-md scripts/fixtures/analytics_2027.md \
+  --draft-label 'Madden 27 Season 1 Draft' \
+  --title 'Madden 27 Season 1 Draft — MEGA League' --out docs/draft_class_2027.html
+python3 scripts/generate_draft_rounds_recap.py --year 2027 \
+  --players "$draft_export/MEGA_players.csv" --teams "$draft_export/MEGA_teams.csv" \
+  --draft-label 'Madden 27 Season 1 Draft' --out docs/draft_rounds_1_7_2027.html
+python3 scripts/verify_draft_class_analytics.py 2027 \
+  --players "$draft_export/MEGA_players.csv" --html docs/draft_class_2027.html
+python3 scripts/verify_draft_round1_recap.py 2027 --html docs/draft_class_2027.html
+python3 scripts/generate_index.py
+```
 
 ## Verifiers
 
