@@ -6,6 +6,7 @@ try:
     from .standings_domain import calculate_team_stats
 except ImportError:
     from standings_domain import calculate_team_stats
+from mega.inputs.games import is_regular_season_game
 
 def load_teams_data():
     teams_info = {}
@@ -31,6 +32,8 @@ def load_games(season_index=0, stage_index=REGULAR_SEASON_STAGE_INDEX, csv_path=
         reader = csv.DictReader(f)
         for row in reader:
             if int(row.get('seasonIndex') or 0) != season_index or int(row.get('stageIndex') or 0) != stage_index:
+                continue
+            if stage_index == REGULAR_SEASON_STAGE_INDEX and not is_regular_season_game(row):
                 continue
             status = int(row['status']) if row['status'] else 1
             week = int(row['weekIndex']) if row['weekIndex'] else 0

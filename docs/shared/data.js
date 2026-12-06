@@ -169,7 +169,12 @@
     const node = global.document?.querySelector?.('[data-performance-summary]');
     if (!node) return;
     try {
-      const [provenance, manifest] = await Promise.all([global.MegaData.loadJson('performance_provenance'), global.MegaData.getManifest()]);
+      const manifest = await global.MegaData.getManifest();
+      if (manifest.cycle.completedThroughWeek === 0) {
+        node.textContent = 'Regular-season performance data is available after the first completed game.';
+        return;
+      }
+      const provenance = await global.MegaData.loadJson('performance_provenance');
       node.textContent = `Performance excludes ${provenance.excludedGames} Force Win games for both teams. Official standings, playoff tiebreakers and draft results retain them. ELO is an unadjusted external Week ${manifest.cycle.eloSourceWeek} reference. Unavailable metrics are omitted.`;
       if (provenance.sourceReconciliationNotes?.length) node.textContent += ' Source-level discrepancies are recorded in the provenance.';
     } catch (error) {

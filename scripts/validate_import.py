@@ -30,7 +30,7 @@ except ImportError:  # package imports used by unit tests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import normalize_team_name  # noqa: E402
-from mega.inputs.games import flag  # noqa: E402
+from mega.inputs.games import flag, is_regular_season_week  # noqa: E402
 from cycle_context import CycleContext, HASH_CONTRACT_VERSION, canonical_input_sha256  # noqa: E402
 
 
@@ -126,7 +126,8 @@ def validate_snapshot(
                 raise ValueError(f"Basic Info and Stats ZIPs contain conflicting {name}")
             merged[name] = data
 
-    required = {**BASIC_FILES, **STATS_FILES}
+    stats_present = set(STATS_FILES) & merged.keys()
+    required = {**BASIC_FILES, **STATS_FILES} if stats_present or stats_files else BASIC_FILES
     missing = sorted(set(required) - set(merged))
     if missing:
         raise ValueError("Export ZIPs are incomplete; missing " + ", ".join(missing))
@@ -177,6 +178,7 @@ def validate_snapshot(
     team_rows_by_key: dict[str, dict[str, str]] = {}
     calendar_years: set[str] = set()
     export_weeks: set[str] = set()
+    export_stages: set[int] = set()
     for row in team_rows:
         name = normalize_team_display(row.get("displayName", ""))
         key = normalize_team_name(name)
@@ -186,6 +188,9 @@ def validate_snapshot(
         team_rows_by_key[key] = row
         calendar_years.add(_required(row.get("calendarYear", ""), "team calendarYear"))
         export_weeks.add(_required(row.get("weekIndex", ""), "team weekIndex"))
+        export_stages.add(int(row.get("stageIndex") or 1))
+    if len(export_stages) != 1:
+        raise ValueError("Target team rows disagree on stageIndex")
     if len(calendar_years) != 1 or len(export_weeks) != 1:
         raise ValueError("Target team rows disagree on calendarYear or export weekIndex")
 
@@ -194,12 +199,16 @@ def validate_snapshot(
     selected_games = [row for row in game_rows
                       if row.get("seasonIndex", "").strip() == str(season_index)
                       and row.get("stageIndex", "").strip() == "1"]
-    if not selected_games:
-        raise ValueError(f"MEGA_games.csv contains no regular-season games for seasonIndex={season_index}")
     ids: set[str] = set()
     max_completed_display_week = 0
     scheduled_display_weeks: list[int] = []
     for row in selected_games:
+        try:
+            week_index = int(row.get("weekIndex", ""))
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"Game {row['id']} has invalid weekIndex") from exc
+        if not is_regular_season_week(week_index):
+            continue
         _required(row.get('id', ''), 'NeonSportz game id')
         for field in ('home_fw', 'away_fw', 'is_superseded'):
             try:
@@ -215,35 +224,38 @@ def validate_snapshot(
             if key not in teams_by_key:
                 raise ValueError(f"Game {game_id} has unknown {field} team {row.get(field)!r}")
         try:
-            week_index = int(row.get("weekIndex", ""))
             status = int(row.get("status", ""))
         except (TypeError, ValueError) as exc:
-            raise ValueError(f"Game {game_id} has invalid weekIndex or status") from exc
+            raise ValueError(f"Game {game_id} has invalid status") from exc
+        if flag(row['is_superseded']):
+            continue
         if status in (2, 3, 4):
             max_completed_display_week = max(max_completed_display_week, week_index + 1)
-        elif not flag(row['is_superseded']):
+        else:
             scheduled_display_weeks.append(week_index + 1)
+    if not ids:
+        raise ValueError(f"MEGA_games.csv contains no regular-season games for seasonIndex={season_index}")
+    if max_completed_display_week and not stats_present:
+        raise ValueError("Stats ZIP is empty despite completed regular-season games")
 
     ranking_rows = parsed["MEGA_rankings.csv"][1]
     selected_rankings = [row for row in ranking_rows
                          if row.get("seasonIndex", "").strip() == str(season_index)
                          and row.get("stageIndex", "").strip() == "1"]
-    if not selected_rankings:
+    if max_completed_display_week and not selected_rankings:
         raise ValueError(f"MEGA_rankings.csv contains no regular-season rows for seasonIndex={season_index}")
     for row in selected_rankings:
         key = normalize_team_name(normalize_team_display(row.get("team", "")))
         if key not in teams_by_key:
             raise ValueError(f"Ranking row references unknown team {row.get('team')!r}")
     try:
-        latest_ranking_week = max(int(row.get("weekIndex", "-1")) for row in selected_rankings)
+        latest_ranking_week = max((int(row["weekIndex"]) for row in selected_rankings), default=None)
     except (TypeError, ValueError) as exc:
         raise ValueError("Rankings contain an invalid weekIndex") from exc
-    if str(latest_ranking_week) not in export_weeks:
+    if latest_ranking_week is not None and str(latest_ranking_week) not in export_weeks:
         raise ValueError("Latest rankings weekIndex does not match the target team export week")
-    selected_rankings = [row for row in selected_rankings
-                         if int(row.get("weekIndex", "-1")) == latest_ranking_week]
 
-    for name in STATS_FILES:
+    for name in stats_present:
         for row in parsed[name][1]:
             team_name = normalize_team_display(row.get("team__displayName", ""))
             if team_name and normalize_team_name(team_name) not in teams_by_key:
@@ -311,6 +323,7 @@ def validate_snapshot(
         "seasonNumber": season_index + 1,
         "calendarYear": calendar_year,
         "completedThroughWeek": max_completed_display_week,
+        "exportStageIndex": next(iter(export_stages)),
         "exportWeekIndex": export_week_index,
         "nextScheduledWeek": min(scheduled_display_weeks, default=max_completed_display_week + 1),
         "eloSourceWeek": elo_source_week,
@@ -343,6 +356,8 @@ def activate_snapshot(root: Path, working: dict[str, bytes], metadata: dict[str,
     CycleContext.from_metadata(metadata, root, input_bytes=working)
     metadata_path = Path("docs/data/import_metadata.json")
     targets = {root / name: content for name, content in working.items()}
+    for name in STATS_FILES.keys() - working.keys():
+        targets[root / name] = None
     targets[root / metadata_path] = (json.dumps(metadata, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
     staged = Path(tempfile.mkdtemp(prefix=".mega-import-", dir=root))
     backups: dict[Path, Path | None] = {}
@@ -352,8 +367,9 @@ def activate_snapshot(root: Path, working: dict[str, bytes], metadata: dict[str,
         for index, (target, content) in enumerate(targets.items()):
             staged_path = staged / "new" / str(index)
             staged_path.parent.mkdir(parents=True, exist_ok=True)
-            staged_path.write_bytes(content)
-            staged_targets[target] = staged_path
+            if content is not None:
+                staged_path.write_bytes(content)
+                staged_targets[target] = staged_path
             if target.exists():
                 backup = staged / "backup" / str(index)
                 backup.parent.mkdir(parents=True, exist_ok=True)
@@ -361,9 +377,12 @@ def activate_snapshot(root: Path, working: dict[str, bytes], metadata: dict[str,
                 backups[target] = backup
             else:
                 backups[target] = None
-        for target, staged_path in staged_targets.items():
+        for target in targets:
             target.parent.mkdir(parents=True, exist_ok=True)
-            os.replace(staged_path, target)
+            if target in staged_targets:
+                os.replace(staged_targets[target], target)
+            else:
+                target.unlink(missing_ok=True)
             replaced.append(target)
     except Exception:
         for target in reversed(replaced):

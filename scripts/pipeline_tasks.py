@@ -75,7 +75,7 @@ except ModuleNotFoundError:  # direct runner invocation puts scripts/ first on s
 
 def run_pipeline(
     group: str,
-    season_index: int = 0,
+    season_index: int | None = None,
     *,
     executor: Callable[..., ScriptResult] = run_command,
     staged: bool = True,

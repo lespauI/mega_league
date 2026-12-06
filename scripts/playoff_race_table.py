@@ -35,6 +35,7 @@ GAME_WIN_PROB_MAX = 0.75
 
 
 from pathlib import Path
+from mega.inputs.games import is_regular_season_game
 from mega.inputs.performance import analytics_path
 
 def load_power_rankings(season_index=0):
@@ -100,8 +101,7 @@ def read_standings(season_index=0, elo_source_week=None):
         for row in reader:
             status = row.get('status', '').strip()
             row_season_index = int(row.get('seasonIndex', -1))
-            stage_index = int(row.get('stageIndex', -1))
-            if status == '1' and row_season_index == season_index and stage_index == 1:
+            if status == '1' and row_season_index == season_index and is_regular_season_game(row):
                 home = row['homeTeam'].strip()
                 away = row['awayTeam'].strip()
                 week_index = int(row.get('weekIndex', 0))

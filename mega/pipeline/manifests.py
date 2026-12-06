@@ -8,7 +8,7 @@ from pathlib import Path
 
 from mega.inputs.cycle import CycleContext
 
-from .artifacts import BROWSER_DATA, is_owned_artifact, task_output_paths
+from .artifacts import BROWSER_DATA, EARLY_BROWSER_DATA, is_owned_artifact, task_output_paths
 from .staging import normalize_owned_text_artifacts, protected_hashes, sha256_file
 
 
@@ -16,17 +16,27 @@ DATA_MANIFEST_SCHEMA_VERSION = 1
 BUILD_MANIFEST_SCHEMA_VERSION = 2
 
 
-def performance_identity(root):
+def performance_identity(root, context=None):
+    if context is not None and not context.has_regular_season_results:
+        return {}
     root = Path(root)
     paths = ("spec/performance_policy.json", "data/performance_evidence/manifest.json",
              "data/performance_evidence/snapshot.tar.gz")
     return {name: sha256_file(root / name) for name in paths if (root / name).is_file()}
 
 
+def browser_data_artifacts(context: CycleContext):
+    return {
+        key: artifact
+        for key, artifact in BROWSER_DATA.items()
+        if context.has_regular_season_results or key in EARLY_BROWSER_DATA
+    }
+
+
 def browser_data_urls(context: CycleContext) -> dict[str, str]:
     return {
         key: artifact.resolved(context.display_season)[1]
-        for key, artifact in BROWSER_DATA.items()
+        for key, artifact in browser_data_artifacts(context).items()
     }
 
 
@@ -45,7 +55,7 @@ def _browser_cycle(context: CycleContext) -> dict[str, int | str]:
 def _browser_required_paths(root: Path, context: CycleContext) -> list[str]:
     return [
         artifact.resolved(context.display_season)[0]
-        for artifact in BROWSER_DATA.values()
+        for artifact in browser_data_artifacts(context).values()
         if not (Path(root) / artifact.resolved(context.display_season)[0]).is_file()
     ]
 
@@ -139,7 +149,7 @@ def write_build_manifest(
             raise ValueError("Existing build manifest predates artifact ownership; run a full build before a subset build")
         if previous.get("snapshotId") != context.snapshot_id:
             raise ValueError("A subset build cannot mix artifacts from a different input snapshot; run the full pipeline")
-        if previous.get("performanceIdentity", {}) != performance_identity(repository_root):
+        if previous.get("performanceIdentity", {}) != performance_identity(repository_root, context):
             raise ValueError("Performance policy/evidence changed; run the full pipeline before a subset build")
 
     artifacts: dict[str, str] = {}
@@ -205,7 +215,7 @@ def write_build_manifest(
     previous_tasks = set(previous.get("taskIds", [])) if previous and previous.get("snapshotId") == context.snapshot_id else set()
     manifest = {
         "schemaVersion": BUILD_MANIFEST_SCHEMA_VERSION,
-        "performanceIdentity": performance_identity(workspace),
+        "performanceIdentity": performance_identity(workspace, context),
         "snapshotId": context.snapshot_id,
         "edition": context.edition,
         "csvSeasonIndex": context.csv_season_index,

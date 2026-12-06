@@ -8,6 +8,7 @@ from pathlib import Path
 
 
 PROTECTED_OUTPUT_FILES = ("attributes.md", "individual_position_formulas.txt")
+REGULAR_SEASON_ARCHIVE_PAGE = "archive/madden-27/season-1-regular-season/index.html"
 
 GENERATED_DOC_PAGES = frozenset({
     "docs/playoff_race.html",
@@ -123,9 +124,19 @@ _EXPLICIT_OWNED_PATHS = frozenset({
 )
 
 
-def task_output_paths(task_id: str, display_season: int) -> tuple[str, ...]:
+EARLY_BROWSER_DATA = frozenset({"teams", "players", "games", "roster_rankings", "elo", "elo_sos", "schedules"})
+STATS_BROWSER_COPY_OUTPUTS = (
+    "docs/data/playoff_probabilities.json",
+    "docs/data/ranked_sos_by_conference_season{season}.csv",
+)
+
+
+def task_output_paths(task_id: str, display_season: int, *, has_regular_season_results: bool = True) -> tuple[str, ...]:
     """Return concrete required outputs for one producer and display season."""
-    return tuple(path.format(season=display_season) for path in TASK_OUTPUTS.get(task_id, ()))
+    paths = TASK_OUTPUTS.get(task_id, ())
+    if task_id == "publish_browser_data" and not has_regular_season_results:
+        paths = tuple(path for path in paths if path not in STATS_BROWSER_COPY_OUTPUTS)
+    return tuple(path.format(season=display_season) for path in paths)
 
 
 def is_owned_artifact(relative: str | Path) -> bool:

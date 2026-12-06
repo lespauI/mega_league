@@ -27,16 +27,10 @@
       return { m, b, r2 };
     }
 
-    function colorForElo(elo) {
-        if (elo == null || isNaN(elo)) return '#e5e7eb';
-        if (elo >= 1101.0 && elo <= 1133.5) return '#00AA00'; // Dark Green
-        if (elo >= 1133.6 && elo <= 1166.2) return '#66CC00'; // Light Green
-        if (elo >= 1166.3 && elo <= 1198.9) return '#CCCC00'; // Yellow-Green
-        if (elo >= 1199.0 && elo <= 1231.6) return '#FF9900'; // Yellow-Orange
-        if (elo >= 1231.7 && elo <= 1264.3) return '#FF4400'; // Orange-Red
-        if (elo >= 1264.4 && elo <= 1297.1) return '#CC0000'; // Dark Red
-        // Fallback interpolate beyond bounds
-        return elo < 1101 ? '#00AA00' : '#CC0000';
+    function paddedRatingDomain(rows, rating) {
+      const [min, max] = d3.extent(rows, rating);
+      const padding = (max - min) * 0.05 || 1;
+      return [min - padding, max + padding];
     }
 
     async function loadData() {
@@ -162,7 +156,7 @@
 
       loadData().then(({ rows: allRows, conferences, divisionsByConf, allDivisions, scheduleMap, sourceWeek, cycle }) => {
         document.getElementById('elo-source-label').textContent =
-          `${cycle.edition} Season ${cycle.displaySeason}; ELO source: Week ${sourceWeek}+. Data: the active data manifest`;
+          `${cycle.edition} Season ${cycle.displaySeason}; ELO source: ${sourceWeek === 0 ? 'season-opening ratings' : `Week ${sourceWeek}+`}.`;
         // Default active tab
         activate('table-view');
 
@@ -268,6 +262,17 @@
         redrawBars();
 
         // OPPONENTS INIT
+        const eloDomain = d3.extent(allRows, row => row.own_elo);
+        const colors = eloDomain[0] === eloDomain[1] ? ['#CCCC00'] :
+          ['#00AA00', '#66CC00', '#CCCC00', '#FF9900', '#FF4400', '#CC0000'];
+        const opponentColor = d3.scaleQuantize().domain(eloDomain).range(colors).unknown('#e5e7eb');
+        const legendFormat = d3.format('.2~f');
+        const legendBands = d3.select('#opps-view .opp-legend').selectAll('span.opp-band')
+          .data(colors).join('span').attr('class', 'opp-band');
+        legendBands.text('').append('span').attr('class', 'opp-swatch').style('background', color => color);
+        legendBands.append('span')
+          .text(color => opponentColor.invertExtent(color).map(legendFormat).join('–'));
+
         const oConfSel = d3.select('#o_conf');
         const oDivSel = d3.select('#o_div');
         oConfSel.append('option').attr('value','ALL').text('All Conferences');
@@ -296,7 +301,7 @@
             const oppCell = row.append('td');
             const wrap = oppCell.append('div').attr('class','opp-row');
             opps.forEach(g => {
-              const badge = wrap.append('div').attr('class','opp-badge').style('background', colorForElo(+g.elo)).style('border-color', 'rgba(0,0,0,.12)');
+              const badge = wrap.append('div').attr('class','opp-badge').style('background', opponentColor(g.elo)).style('border-color', 'rgba(0,0,0,.12)');
               if (g.logoUrl) badge.append('img').attr('class','opp-logo').attr('src', g.logoUrl).attr('alt', g.opponent);
               badge.append('span').text(g.opponent);
               badge.append('span').attr('class','opp-elo').text((g.elo != null && isFinite(+g.elo) && +g.elo !== 0) ? fmt1(+g.elo) : '—');
@@ -330,20 +335,16 @@
         refreshSDivisions();
 
         function drawScatter(holder, rows) {
-          const data = rows.filter(d => isFinite(+d.own_elo) && isFinite(+d.avg_opp_elo));
+          const data = rows.filter(d => Number.isFinite(d.own_elo) && Number.isFinite(d.avg_opp_elo));
+          if (!data.length) return;
           const margin = { top: 24, right: 32, bottom: 48, left: 60 };
           const width = 1080;
           const height = 600;
           const innerW = width - margin.left - margin.right;
           const innerH = height - margin.top - margin.bottom;
 
-          // X domain auto from data; Y domain fixed to requested SoS range 1185–1215
-          const xMin = d3.min(data, d => +d.own_elo);
-          const xMax = d3.max(data, d => +d.own_elo);
-          const xPad = (xMax - xMin) * 0.05;
-          const xDomain = [xMin - xPad, xMax + xPad];
-          const yDomain = [1185, 1215];
-
+          const xDomain = paddedRatingDomain(data, d => d.own_elo);
+          const yDomain = paddedRatingDomain(data, d => d.avg_opp_elo);
           const x = d3.scaleLinear().domain(xDomain).nice().range([0, innerW]);
           const y = d3.scaleLinear().domain(yDomain).nice().range([innerH, 0]);
 

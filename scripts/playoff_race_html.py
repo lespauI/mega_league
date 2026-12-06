@@ -8,6 +8,7 @@ from collections import defaultdict
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from mega.inputs.games import is_regular_season_game
 from mega.inputs.performance import analytics_path
 
 def read_standings(season_index=0):
@@ -35,8 +36,7 @@ def read_standings(season_index=0):
         for row in reader:
             status = row.get('status', '').strip()
             row_season_index = int(row.get('seasonIndex', -1))
-            stage_index = int(row.get('stageIndex', -1))
-            if status == '1' and row_season_index == season_index and stage_index == 1:
+            if status == '1' and row_season_index == season_index and is_regular_season_game(row):
                 home = row['homeTeam'].strip()
                 away = row['awayTeam'].strip()
                 week_index = int(row.get('weekIndex', 0))

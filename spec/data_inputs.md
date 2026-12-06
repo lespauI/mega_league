@@ -7,7 +7,7 @@ Files in project root
 - `MEGA_teams.csv`
 - `MEGA_games.csv`
 - `MEGA_rankings.csv`
-- Optional for stats dashboards: `MEGA_passing.csv`, `MEGA_rushing.csv`, `MEGA_receiving.csv`, `MEGA_defense.csv`, `MEGA_punting.csv`, `MEGA_kicking.csv`
+- Required after the first completed regular-season game: `MEGA_passing.csv`, `MEGA_rushing.csv`, `MEGA_receiving.csv`, `MEGA_defense.csv`, `MEGA_punting.csv`, `MEGA_kicking.csv`
 
 MEGA_teams.csv (required columns)
 - displayName, teamName
@@ -24,6 +24,15 @@ MEGA_games.csv (required columns)
 - status (1=scheduled; 2/3/4 are completed under the pipeline contract)
 - weekIndex, seasonIndex, stageIndex
 - home_fw, away_fw, is_superseded (explicit Boolean flags)
+
+NeonSportz uses `stageIndex=1` for regular-season and playoff games. Regular-season
+calculations use `weekIndex` 0–17. Wild Card starts at `weekIndex=18`.
+
+Before the first completed regular-season game, the NeonSportz Stats ZIP may
+contain no CSVs. The importer accepts it only alongside a Basic Info export with
+a regular-season schedule and zero completed regular-season games. Preseason
+team and rankings rows use `stageIndex=0`. The opening build uses the regular-season
+schedule and external ELO alongside the current rosters.
 
 Performance calculations also require snapshot-bound game-box-score and historical
 team evidence. See [Force Win exclusion](force_win_exclusion.md). Raw game results

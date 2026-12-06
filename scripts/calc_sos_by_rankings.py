@@ -5,6 +5,7 @@ import os
 from collections import defaultdict
 
 from common import to_int, norm_rank, mean_safe
+from mega.inputs.games import is_regular_season_game
 from mega.inputs.performance import analytics_path, excluded_game
 from pathlib import Path
 
@@ -86,8 +87,7 @@ def read_games_split(games_csv_path, season_index, *, include_force_wins=False):
         reader = csv.DictReader(f)
         for row in reader:
             si = to_int(row.get("seasonIndex"), -1)
-            sti = to_int(row.get("stageIndex"), -1)
-            if si != season_index or sti != 1:
+            if si != season_index or not is_regular_season_game(row):
                 continue
             status = (row.get("status") or "").strip()
             home = (row.get("homeTeam") or "").strip()
@@ -128,8 +128,7 @@ def read_teams_info(teams_csv_path, games_csv_path, season_index):
         reader = csv.DictReader(f)
         for row in reader:
             si = to_int(row.get("seasonIndex"), -1)
-            sti = to_int(row.get("stageIndex"), -1)
-            if si != season_index or sti != 1:
+            if si != season_index or not is_regular_season_game(row):
                 continue
             
             status = (row.get("status") or "").strip()

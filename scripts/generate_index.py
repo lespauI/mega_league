@@ -19,6 +19,8 @@ except ModuleNotFoundError:  # direct script invocation puts scripts/ first on s
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
     from mega.pipeline.manifests import validate_browser_data
 
+from mega.pipeline.artifacts import REGULAR_SEASON_ARCHIVE_PAGE
+
 HTML_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -206,6 +208,8 @@ def categorize_files():
             continue
         if entry.get("feature") and entry["feature"] not in import_metadata.get("enabledFeatures", []):
             continue
+        if entry.get("requiresRegularSeasonResults") and import_metadata.get("completedThroughWeek") == 0:
+            continue
         if entry.get("seasonScoped"):
             match = re.search(r"season(\d+)", filename)
             if not match or active_season is None or int(match.group(1)) != int(active_season):
@@ -293,12 +297,32 @@ def main():
             season = int(metadata['seasonNumber'])
             week = int(metadata['completedThroughWeek'])
             elo_week = int(metadata['eloSourceWeek'])
+            if metadata.get('exportStageIndex') == 0:
+                phase = "Preseason Week " + str(int(metadata['exportWeekIndex']) + 1)
+            else:
+                phase = f"Through Week {week}" if week else "Before the first regular-season result"
+            elo_label = f"Week {elo_week}" if elo_week else "Season-opening ratings"
+            pending = "<p>Regular-season statistics and playoff reports will be available after games are played.</p>" if not week else ""
+            elo_source = f"docs/data/elo_season{season}_week{elo_week}.jpg"
+            if not (ROOT_DIR / elo_source).is_file():
+                elo_source = "docs/data/elo_week8.png" if season == 1 and elo_week == 8 else ""
+            source_link = f' · <a href="{elo_source}">Supplied ELO source</a>' if elo_source else ""
             sections.insert(0, f'''        <div class="section">
-            <h2>Madden 27 · Season {season} · Through Week {week}</h2>
-            <p>ELO ratings: Week {elo_week}, used with the current league exports.</p>
+            <h2>Madden 27 · Season {season} · {phase}</h2>
+            <p>ELO ratings: {elo_label}.</p>
+            {pending}
             <p><a href="docs/data/MEGA_users.csv">Team / GM / NeonSportz user list</a> ·
-            <a href="docs/data/mega_elo.csv">ELO ratings</a> ·
-            <a href="docs/data/elo_week8.png">Supplied ELO source</a></p>
+            <a href="docs/data/current_elo.csv">ELO ratings</a>{source_link}</p>
+        </div>''')
+    if (ROOT_DIR / REGULAR_SEASON_ARCHIVE_PAGE).is_file():
+        sections.append(f'''        <div class="section">
+            <h2>Season Archives</h2>
+            <div class="resource-list">
+                <a href="{REGULAR_SEASON_ARCHIVE_PAGE}" class="resource-item">
+                    <div class="resource-title">Madden 27 Season 1 Regular Season</div>
+                    <div class="resource-desc">Final standings, game results, and original exports</div>
+                </a>
+            </div>
         </div>''')
     
     html_content = HTML_TEMPLATE.format(sections='\n        \n'.join(sections))

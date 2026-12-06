@@ -11,7 +11,7 @@ import math
 from pathlib import Path
 
 from mega.inputs.csv import load_csv
-from mega.inputs.games import flag, is_force_win
+from mega.inputs.games import flag, is_force_win, is_regular_season_game
 from mega.inputs.evidence_bundle import evidence_source
 
 
@@ -132,7 +132,7 @@ def load_evidence(root, source, season_index):
         if digest(source / name) != expected:
             raise ValueError(f"Performance evidence hash mismatch: {name}")
     games = {g["id"]: g for g in load_csv(root / "MEGA_games.csv")
-             if g["seasonIndex"] == str(season_index) and g["stageIndex"] == "1" and not flag(g["is_superseded"])}
+             if g["seasonIndex"] == str(season_index) and is_regular_season_game(g) and not flag(g["is_superseded"])}
     teams = {t["displayName"]: t for t in load_csv(root / "MEGA_teams.csv") if t["seasonIndex"] == str(season_index)}
     captures, all_rows, categories = {}, {}, defaultdict(list)
     for game_id, game in games.items():

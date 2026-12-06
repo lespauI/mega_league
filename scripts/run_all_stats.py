@@ -10,6 +10,8 @@ from run_utils import run_command
 def main(*, staged: bool = True, publish: bool = True):
     results = run_pipeline("stats", executor=run_command, staged=staged, publish=publish)
     if not pipeline_succeeded(results):
+        if len(results) == 1 and results[0].error:
+            print(f"{results[0].description}: {results[0].error}")
         raise SystemExit(1)
     return results
 

@@ -7,7 +7,7 @@ import shutil
 from pathlib import Path
 from typing import Callable
 
-from .artifacts import is_owned_artifact
+from .artifacts import is_owned_artifact, task_output_paths
 from .manifests import BUILD_MANIFEST_SCHEMA_VERSION, _read_build_manifest
 from .staging import sha256_file
 
@@ -22,9 +22,8 @@ def publish_staged_changes(
 ) -> list[str]:
     """Publish manifest-owned files transactionally, rolling back on error.
 
-    Obsolete files are removed only when a complete same-snapshot manifest
-    previously owned them. Across snapshots, old generated paths are retained
-    because they may be historical links or results.
+    Only a complete prior manifest can establish ownership for removal.
+    Season-specific schedules and SoS artifacts stay available across snapshots.
     """
     workspace = Path(workspace)
     repository_root = Path(repository_root)
@@ -46,12 +45,22 @@ def publish_staged_changes(
 
     previous = _read_build_manifest(repository_root)
     obsolete: set[Path] = set()
-    if (previous and previous.get("schemaVersion") == BUILD_MANIFEST_SCHEMA_VERSION
-            and previous.get("complete") is True
-            and previous.get("snapshotId") == manifest.get("snapshotId")):
-        for relative in set(previous.get("artifacts", {})) - set(artifacts):
-            if is_owned_artifact(relative):
-                obsolete.add(Path(relative))
+    if previous and previous.get("schemaVersion") == BUILD_MANIFEST_SCHEMA_VERSION and previous.get("complete") is True:
+        previous_artifacts = previous.get("artifacts", {})
+        superseded = previous_artifacts.keys() - artifacts.keys()
+        if previous.get("snapshotId") == manifest.get("snapshotId"):
+            obsolete = {Path(relative) for relative in superseded if is_owned_artifact(relative)}
+        elif manifest.get("completedThroughWeek") == 0:
+            prior_season = previous["displaySeason"]
+            historical = set(task_output_paths("sos_elo", prior_season)) | {
+                f"docs/data/season{prior_season}_elo.csv",
+                f"docs/data/schedules_season{prior_season}.json",
+                f"docs/data/ranked_sos_by_conference_season{prior_season}.csv",
+            }
+            for relative in superseded - historical:
+                target = repository_root / relative
+                if is_owned_artifact(relative) and target.is_file() and sha256_file(target) == previous_artifacts[relative]:
+                    obsolete.add(Path(relative))
 
     if (workspace / "index.html").is_file():
         candidates.add(Path("index.html"))

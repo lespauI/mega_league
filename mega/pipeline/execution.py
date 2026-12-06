@@ -50,7 +50,7 @@ TASKS: dict[str, Task] = {
     "usage": Task("usage", "Player usage", "stats_scripts/aggregate_player_usage.py", dependencies=("stints", "team_stats")),
     "rankings_stats": Task("rankings_stats", "Rankings statistics", "stats_scripts/aggregate_rankings_stats.py", dependencies=("stints", "team_stats")),
     "trade_verify": Task("trade_verify", "Trade-aware stats verification", "scripts/verify_trade_stats.py", dependencies=("stints", "team_stats")),
-    "sos_elo": Task("sos_elo", "ELO strength of schedule", "scripts/calc_sos_elo.py", dependencies=("performance",)),
+    "sos_elo": Task("sos_elo", "ELO strength of schedule", "scripts/calc_sos_elo.py", dependencies=("inputs",)),
     "verify_sos_elo": Task("verify_sos_elo", "Verify ELO schedules and SoS", "scripts/verify_sos_elo.py", dependencies=("sos_elo",)),
     "sos_rankings": Task("sos_rankings", "Rankings strength of schedule", "scripts/calc_sos_by_rankings.py", dependencies=("performance",)),
     "scenarios": Task("scenarios", "Playoff scenario simulation", "scripts/generate_all_team_scenarios.py", dependencies=("sos_rankings", "verify_sos_elo")),
@@ -70,8 +70,10 @@ GROUPS: dict[str, tuple[str, ...]] = {
     "playoff": ("sos_elo", "verify_sos_elo", "sos_rankings", "scenarios", "playoff_table", "playoff_html", "scenario_html", "week18_simulator", "draft_race", "publish_browser_data", "index"),
 }
 
-def task_missing_outputs(workspace: Path, task_id: str, display_season: int) -> list[str]:
-    missing = [rel for rel in task_output_paths(task_id, display_season) if not (workspace / rel).is_file()]
+def task_missing_outputs(workspace: Path, task_id: str, display_season: int, *,
+                         has_regular_season_results: bool = True) -> list[str]:
+    paths = task_output_paths(task_id, display_season, has_regular_season_results=has_regular_season_results)
+    missing = [rel for rel in paths if not (workspace / rel).is_file()]
     if task_id == "roster_rankings":
         roster_dir = workspace / "output" / "team_rosters"
         main_rosters = []
@@ -157,7 +159,7 @@ def _resolve(selected: tuple[str, ...]) -> list[str]:
 
 def run_pipeline(
     group: str,
-    season_index: int = 0,
+    season_index: int | None = None,
     *,
     executor: Callable[..., ScriptResult] = run_command,
     staged: bool = True,
@@ -168,44 +170,41 @@ def run_pipeline(
     """Run one selection in an isolated workspace and publish only a valid build."""
     if group not in GROUPS:
         raise ValueError(f"Unknown pipeline group: {group}")
-    if season_index < 0:
+    if season_index is not None and season_index < 0:
         raise ValueError("CSV season index must be zero or greater")
 
     repository_root = Path(__file__).resolve().parent.parent.parent
     results: list[ScriptResult] = []
-    required_inputs = {
-        "stats": (
-            "MEGA_teams.csv", "MEGA_passing.csv", "MEGA_rushing.csv", "MEGA_receiving.csv",
-            "MEGA_defense.csv", "MEGA_punting.csv", "MEGA_kicking.csv", "MEGA_rankings.csv",
-        ),
-        "playoff": (
-            "MEGA_teams.csv", "MEGA_players.csv", "MEGA_games.csv", "MEGA_rankings.csv",
-            "MEGA_users.csv", "mega_elo.csv",
-        ),
-        "full": (
-            "MEGA_teams.csv", "MEGA_players.csv", "MEGA_games.csv", "MEGA_rankings.csv",
-            "mega_elo.csv", "MEGA_users.csv", "MEGA_passing.csv", "MEGA_rushing.csv",
-            "MEGA_receiving.csv", "MEGA_defense.csv", "MEGA_punting.csv", "MEGA_kicking.csv",
-        ),
-    }[group]
-    missing_inputs = [name for name in required_inputs if not (repository_root / name).is_file()]
-    missing_inputs.extend(name for name in ("MEGA_games.csv", "MEGA_passing.csv", "MEGA_rushing.csv", "MEGA_receiving.csv",
-                                            "MEGA_defense.csv", "MEGA_kicking.csv", "MEGA_punting.csv")
-                          if not (repository_root / name).is_file() and name not in missing_inputs)
-    if missing_inputs:
-        print("Missing required current-cycle inputs: " + ", ".join(missing_inputs))
-        return [ScriptResult(ScriptStatus.FAILED, "Input preflight", error="missing: " + ", ".join(missing_inputs))]
-    task_ids = _resolve(GROUPS[group])
-
     metadata_path = repository_root / "docs" / "data" / "import_metadata.json"
     try:
         context = CycleContext.from_file(metadata_path, repository_root)
     except (OSError, ValueError) as exc:
         return [ScriptResult(ScriptStatus.FAILED, "Cycle metadata preflight", error=str(exc))]
+    if season_index is None:
+        season_index = context.csv_season_index
     if context.csv_season_index != season_index:
         return [ScriptResult(
             ScriptStatus.FAILED, "Cycle metadata preflight",
             error=f"requested seasonIndex={season_index} does not match active snapshot seasonIndex={context.csv_season_index}",
+        )]
+
+    required_inputs = ["MEGA_teams.csv", "MEGA_players.csv", "MEGA_games.csv", "MEGA_rankings.csv",
+                       "MEGA_users.csv", "mega_elo.csv"]
+    if context.has_regular_season_results:
+        required_inputs.extend(f"MEGA_{name}.csv" for name in
+                               ("passing", "rushing", "receiving", "defense", "kicking", "punting"))
+    missing_inputs = [name for name in required_inputs if not (repository_root / name).is_file()]
+    if missing_inputs:
+        return [ScriptResult(ScriptStatus.FAILED, "Input preflight", error="missing: " + ", ".join(missing_inputs))]
+
+    if context.has_regular_season_results:
+        task_ids = _resolve(GROUPS[group])
+    elif group == "full":
+        task_ids = [*_resolve(("verify_sos_elo", "roster_rankings")), "publish_browser_data", "index"]
+    else:
+        return [ScriptResult(
+            ScriptStatus.FAILED, "Analysis preflight",
+            error="No completed regular-season games. Use the full runner for schedules and rosters.",
         )]
 
     temporary_root = None
@@ -220,7 +219,7 @@ def run_pipeline(
                 return [ScriptResult(ScriptStatus.FAILED, "Build preflight", error="existing manifest has no explicit artifact ownership; run the full pipeline")]
             if previous.get("snapshotId") != context.snapshot_id:
                 return [ScriptResult(ScriptStatus.FAILED, "Build preflight", error="existing artifacts belong to another snapshot; run the full pipeline")]
-            if previous.get("performanceIdentity", {}) != performance_identity(repository_root):
+            if previous.get("performanceIdentity", {}) != performance_identity(repository_root, context):
                 return [ScriptResult(ScriptStatus.FAILED, "Build preflight", error="performance policy/evidence changed; run the full pipeline")]
             if "docs/data/data_manifest.json" not in previous.get("artifacts", {}):
                 return [ScriptResult(ScriptStatus.FAILED, "Build preflight", error="existing full build has no browser data manifest; run the full pipeline")]
@@ -271,7 +270,10 @@ def run_pipeline(
             if task.action == "publish":
                 try:
                     publish_browser_data_func(season_index, root=workspace)
-                    missing = task_missing_outputs(workspace, task_id, context.display_season)
+                    missing = task_missing_outputs(
+                        workspace, task_id, context.display_season,
+                        has_regular_season_results=context.has_regular_season_results,
+                    )
                     if missing:
                         raise ValueError("Producer did not create required browser outputs: " + ", ".join(missing))
                     results.append(ScriptResult(ScriptStatus.SUCCEEDED, task.description, 0))

@@ -37,6 +37,10 @@ class CycleContext:
     snapshot_id: str
     enabled_features: tuple[str, ...]
 
+    @property
+    def has_regular_season_results(self) -> bool:
+        return self.completed_through_week > 0
+
     @classmethod
     def from_file(cls, metadata_path: Path, root: Path | None = None) -> "CycleContext":
         metadata_path = Path(metadata_path)

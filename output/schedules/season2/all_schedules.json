@@ -1,0 +1,4610 @@
+{
+  "Cardinals": {
+    "team": "Cardinals",
+    "conference": "NFC",
+    "division": "NFC West",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Steelers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784082",
+        "weekIndex": 0,
+        "oppElo": 1047.3
+      },
+      {
+        "opponent": "Bears",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784064",
+        "weekIndex": 1,
+        "oppElo": 982.7
+      },
+      {
+        "opponent": "Commanders",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784048",
+        "weekIndex": 2,
+        "oppElo": 973.5
+      },
+      {
+        "opponent": "49ers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784042",
+        "weekIndex": 3,
+        "oppElo": 907.8
+      },
+      {
+        "opponent": "Browns",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784016",
+        "weekIndex": 4,
+        "oppElo": 1054.3
+      },
+      {
+        "opponent": "Saints",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783999",
+        "weekIndex": 5,
+        "oppElo": 984.6
+      },
+      {
+        "opponent": "Seahawks",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783970",
+        "weekIndex": 7,
+        "oppElo": 1029.0
+      },
+      {
+        "opponent": "Rams",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783965",
+        "weekIndex": 8,
+        "oppElo": 1014.6
+      },
+      {
+        "opponent": "Colts",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783944",
+        "weekIndex": 9,
+        "oppElo": 1009.2
+      },
+      {
+        "opponent": "Lions",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783933",
+        "weekIndex": 10,
+        "oppElo": 1031.4
+      },
+      {
+        "opponent": "Bengals",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783919",
+        "weekIndex": 11,
+        "oppElo": 997.9
+      },
+      {
+        "opponent": "Vikings",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783900",
+        "weekIndex": 12,
+        "oppElo": 1013.5
+      },
+      {
+        "opponent": "Ravens",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783893",
+        "weekIndex": 13,
+        "oppElo": 966.3
+      },
+      {
+        "opponent": "Rams",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783883",
+        "weekIndex": 14,
+        "oppElo": 1014.6
+      },
+      {
+        "opponent": "49ers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783851",
+        "weekIndex": 15,
+        "oppElo": 907.8
+      },
+      {
+        "opponent": "Packers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783840",
+        "weekIndex": 16,
+        "oppElo": 1052.0
+      },
+      {
+        "opponent": "Seahawks",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783831",
+        "weekIndex": 17,
+        "oppElo": 1029.0
+      }
+    ]
+  },
+  "Steelers": {
+    "team": "Steelers",
+    "conference": "AFC",
+    "division": "AFC North",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Cardinals",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784082",
+        "weekIndex": 0,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Jaguars",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784063",
+        "weekIndex": 1,
+        "oppElo": 1084.7
+      },
+      {
+        "opponent": "Browns",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784049",
+        "weekIndex": 2,
+        "oppElo": 1054.3
+      },
+      {
+        "opponent": "Chargers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784041",
+        "weekIndex": 3,
+        "oppElo": 1058.6
+      },
+      {
+        "opponent": "Ravens",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784027",
+        "weekIndex": 4,
+        "oppElo": 966.3
+      },
+      {
+        "opponent": "Chiefs",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784000",
+        "weekIndex": 5,
+        "oppElo": 1089.1
+      },
+      {
+        "opponent": "Seahawks",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783987",
+        "weekIndex": 6,
+        "oppElo": 1029.0
+      },
+      {
+        "opponent": "Raiders",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783977",
+        "weekIndex": 7,
+        "oppElo": 984.9
+      },
+      {
+        "opponent": "Broncos",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783957",
+        "weekIndex": 8,
+        "oppElo": 954.7
+      },
+      {
+        "opponent": "Ravens",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783930",
+        "weekIndex": 10,
+        "oppElo": 966.3
+      },
+      {
+        "opponent": "Rams",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783913",
+        "weekIndex": 11,
+        "oppElo": 1014.6
+      },
+      {
+        "opponent": "49ers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783903",
+        "weekIndex": 12,
+        "oppElo": 907.8
+      },
+      {
+        "opponent": "Bengals",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783886",
+        "weekIndex": 13,
+        "oppElo": 997.9
+      },
+      {
+        "opponent": "Packers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783871",
+        "weekIndex": 14,
+        "oppElo": 1052.0
+      },
+      {
+        "opponent": "Patriots",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783861",
+        "weekIndex": 15,
+        "oppElo": 1049.1
+      },
+      {
+        "opponent": "Browns",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783843",
+        "weekIndex": 16,
+        "oppElo": 1054.3
+      },
+      {
+        "opponent": "Bengals",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783826",
+        "weekIndex": 17,
+        "oppElo": 997.9
+      }
+    ]
+  },
+  "Chiefs": {
+    "team": "Chiefs",
+    "conference": "AFC",
+    "division": "AFC West",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Broncos",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784092",
+        "weekIndex": 0,
+        "oppElo": 954.7
+      },
+      {
+        "opponent": "Packers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784062",
+        "weekIndex": 1,
+        "oppElo": 1052.0
+      },
+      {
+        "opponent": "Chargers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784051",
+        "weekIndex": 2,
+        "oppElo": 1058.6
+      },
+      {
+        "opponent": "Raiders",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784039",
+        "weekIndex": 3,
+        "oppElo": 984.9
+      },
+      {
+        "opponent": "Broncos",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784022",
+        "weekIndex": 4,
+        "oppElo": 954.7
+      },
+      {
+        "opponent": "Steelers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784000",
+        "weekIndex": 5,
+        "oppElo": 1047.3
+      },
+      {
+        "opponent": "Browns",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783996",
+        "weekIndex": 6,
+        "oppElo": 1054.3
+      },
+      {
+        "opponent": "Bengals",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783982",
+        "weekIndex": 7,
+        "oppElo": 997.9
+      },
+      {
+        "opponent": "Bears",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783950",
+        "weekIndex": 9,
+        "oppElo": 982.7
+      },
+      {
+        "opponent": "Vikings",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783937",
+        "weekIndex": 10,
+        "oppElo": 1013.5
+      },
+      {
+        "opponent": "Ravens",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783912",
+        "weekIndex": 11,
+        "oppElo": 966.3
+      },
+      {
+        "opponent": "Patriots",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783910",
+        "weekIndex": 12,
+        "oppElo": 1049.1
+      },
+      {
+        "opponent": "Cowboys",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783895",
+        "weekIndex": 13,
+        "oppElo": 1062.2
+      },
+      {
+        "opponent": "Lions",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783880",
+        "weekIndex": 14,
+        "oppElo": 1031.4
+      },
+      {
+        "opponent": "Jaguars",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783860",
+        "weekIndex": 15,
+        "oppElo": 1084.7
+      },
+      {
+        "opponent": "Raiders",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783842",
+        "weekIndex": 16,
+        "oppElo": 984.9
+      },
+      {
+        "opponent": "Chargers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783834",
+        "weekIndex": 17,
+        "oppElo": 1058.6
+      }
+    ]
+  },
+  "Broncos": {
+    "team": "Broncos",
+    "conference": "AFC",
+    "division": "AFC West",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Chiefs",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784092",
+        "weekIndex": 0,
+        "oppElo": 1089.1
+      },
+      {
+        "opponent": "Raiders",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784068",
+        "weekIndex": 1,
+        "oppElo": 984.9
+      },
+      {
+        "opponent": "Vikings",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784045",
+        "weekIndex": 2,
+        "oppElo": 1013.5
+      },
+      {
+        "opponent": "Eagles",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784029",
+        "weekIndex": 3,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Chiefs",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784022",
+        "weekIndex": 4,
+        "oppElo": 1089.1
+      },
+      {
+        "opponent": "Titans",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784009",
+        "weekIndex": 5,
+        "oppElo": 911.5
+      },
+      {
+        "opponent": "Ravens",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783986",
+        "weekIndex": 6,
+        "oppElo": 966.3
+      },
+      {
+        "opponent": "Chargers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783985",
+        "weekIndex": 7,
+        "oppElo": 1058.6
+      },
+      {
+        "opponent": "Steelers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783957",
+        "weekIndex": 8,
+        "oppElo": 1047.3
+      },
+      {
+        "opponent": "Packers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783943",
+        "weekIndex": 9,
+        "oppElo": 1052.0
+      },
+      {
+        "opponent": "Bills",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783931",
+        "weekIndex": 10,
+        "oppElo": 944.8
+      },
+      {
+        "opponent": "Browns",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783916",
+        "weekIndex": 11,
+        "oppElo": 1054.3
+      },
+      {
+        "opponent": "Chargers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783902",
+        "weekIndex": 12,
+        "oppElo": 1058.6
+      },
+      {
+        "opponent": "Raiders",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783877",
+        "weekIndex": 14,
+        "oppElo": 984.9
+      },
+      {
+        "opponent": "Bengals",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783866",
+        "weekIndex": 15,
+        "oppElo": 997.9
+      },
+      {
+        "opponent": "Lions",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783836",
+        "weekIndex": 16,
+        "oppElo": 1031.4
+      },
+      {
+        "opponent": "Bears",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783821",
+        "weekIndex": 17,
+        "oppElo": 982.7
+      }
+    ]
+  },
+  "Panthers": {
+    "team": "Panthers",
+    "conference": "NFC",
+    "division": "NFC South",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Bears",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784083",
+        "weekIndex": 0,
+        "oppElo": 982.7
+      },
+      {
+        "opponent": "Commanders",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784076",
+        "weekIndex": 1,
+        "oppElo": 973.5
+      },
+      {
+        "opponent": "Falcons",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784056",
+        "weekIndex": 2,
+        "oppElo": 1004.7
+      },
+      {
+        "opponent": "Saints",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784038",
+        "weekIndex": 3,
+        "oppElo": 984.6
+      },
+      {
+        "opponent": "Texans",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784025",
+        "weekIndex": 4,
+        "oppElo": 975.6
+      },
+      {
+        "opponent": "Colts",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784010",
+        "weekIndex": 5,
+        "oppElo": 1009.2
+      },
+      {
+        "opponent": "Eagles",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783993",
+        "weekIndex": 6,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Bills",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783976",
+        "weekIndex": 7,
+        "oppElo": 944.8
+      },
+      {
+        "opponent": "49ers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783962",
+        "weekIndex": 8,
+        "oppElo": 907.8
+      },
+      {
+        "opponent": "Titans",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783941",
+        "weekIndex": 10,
+        "oppElo": 911.5
+      },
+      {
+        "opponent": "Giants",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783921",
+        "weekIndex": 11,
+        "oppElo": 1068.8
+      },
+      {
+        "opponent": "Buccaneers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783911",
+        "weekIndex": 12,
+        "oppElo": 1030.2
+      },
+      {
+        "opponent": "Falcons",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783885",
+        "weekIndex": 13,
+        "oppElo": 1004.7
+      },
+      {
+        "opponent": "Cowboys",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783875",
+        "weekIndex": 14,
+        "oppElo": 1062.2
+      },
+      {
+        "opponent": "Saints",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783857",
+        "weekIndex": 15,
+        "oppElo": 984.6
+      },
+      {
+        "opponent": "Buccaneers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783841",
+        "weekIndex": 16,
+        "oppElo": 1030.2
+      },
+      {
+        "opponent": "Jaguars",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783832",
+        "weekIndex": 17,
+        "oppElo": 1084.7
+      }
+    ]
+  },
+  "Bears": {
+    "team": "Bears",
+    "conference": "NFC",
+    "division": "NFC North",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Panthers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784083",
+        "weekIndex": 0,
+        "oppElo": 929.1
+      },
+      {
+        "opponent": "Cardinals",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784064",
+        "weekIndex": 1,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Raiders",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784046",
+        "weekIndex": 2,
+        "oppElo": 984.9
+      },
+      {
+        "opponent": "Vikings",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784044",
+        "weekIndex": 3,
+        "oppElo": 1013.5
+      },
+      {
+        "opponent": "49ers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784019",
+        "weekIndex": 4,
+        "oppElo": 907.8
+      },
+      {
+        "opponent": "Lions",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783992",
+        "weekIndex": 6,
+        "oppElo": 1031.4
+      },
+      {
+        "opponent": "Eagles",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783973",
+        "weekIndex": 7,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Packers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783967",
+        "weekIndex": 8,
+        "oppElo": 1052.0
+      },
+      {
+        "opponent": "Chiefs",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783950",
+        "weekIndex": 9,
+        "oppElo": 1089.1
+      },
+      {
+        "opponent": "Chargers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783935",
+        "weekIndex": 10,
+        "oppElo": 1058.6
+      },
+      {
+        "opponent": "Lions",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783915",
+        "weekIndex": 11,
+        "oppElo": 1031.4
+      },
+      {
+        "opponent": "Ravens",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783904",
+        "weekIndex": 12,
+        "oppElo": 966.3
+      },
+      {
+        "opponent": "Packers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783890",
+        "weekIndex": 13,
+        "oppElo": 1052.0
+      },
+      {
+        "opponent": "Seahawks",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783870",
+        "weekIndex": 14,
+        "oppElo": 1029.0
+      },
+      {
+        "opponent": "Rams",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783865",
+        "weekIndex": 15,
+        "oppElo": 1014.6
+      },
+      {
+        "opponent": "Vikings",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783846",
+        "weekIndex": 16,
+        "oppElo": 1013.5
+      },
+      {
+        "opponent": "Broncos",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783821",
+        "weekIndex": 17,
+        "oppElo": 954.7
+      }
+    ]
+  },
+  "Buccaneers": {
+    "team": "Buccaneers",
+    "conference": "NFC",
+    "division": "NFC South",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Colts",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784078",
+        "weekIndex": 0,
+        "oppElo": 1009.2
+      },
+      {
+        "opponent": "Texans",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784065",
+        "weekIndex": 1,
+        "oppElo": 975.6
+      },
+      {
+        "opponent": "Seahawks",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784060",
+        "weekIndex": 2,
+        "oppElo": 1029.0
+      },
+      {
+        "opponent": "Packers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784032",
+        "weekIndex": 3,
+        "oppElo": 1052.0
+      },
+      {
+        "opponent": "Jaguars",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784028",
+        "weekIndex": 4,
+        "oppElo": 1084.7
+      },
+      {
+        "opponent": "Falcons",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784003",
+        "weekIndex": 5,
+        "oppElo": 1004.7
+      },
+      {
+        "opponent": "Saints",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783979",
+        "weekIndex": 7,
+        "oppElo": 984.6
+      },
+      {
+        "opponent": "Titans",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783961",
+        "weekIndex": 8,
+        "oppElo": 911.5
+      },
+      {
+        "opponent": "Falcons",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783954",
+        "weekIndex": 9,
+        "oppElo": 1004.7
+      },
+      {
+        "opponent": "Giants",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783934",
+        "weekIndex": 10,
+        "oppElo": 1068.8
+      },
+      {
+        "opponent": "Patriots",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783924",
+        "weekIndex": 11,
+        "oppElo": 1049.1
+      },
+      {
+        "opponent": "Panthers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783911",
+        "weekIndex": 12,
+        "oppElo": 929.1
+      },
+      {
+        "opponent": "Commanders",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783889",
+        "weekIndex": 13,
+        "oppElo": 973.5
+      },
+      {
+        "opponent": "Saints",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783873",
+        "weekIndex": 14,
+        "oppElo": 984.6
+      },
+      {
+        "opponent": "Eagles",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783854",
+        "weekIndex": 15,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Panthers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783841",
+        "weekIndex": 16,
+        "oppElo": 929.1
+      },
+      {
+        "opponent": "Cowboys",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783824",
+        "weekIndex": 17,
+        "oppElo": 1062.2
+      }
+    ]
+  },
+  "Colts": {
+    "team": "Colts",
+    "conference": "AFC",
+    "division": "AFC South",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Buccaneers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784078",
+        "weekIndex": 0,
+        "oppElo": 1030.2
+      },
+      {
+        "opponent": "Titans",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784075",
+        "weekIndex": 1,
+        "oppElo": 911.5
+      },
+      {
+        "opponent": "Patriots",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784053",
+        "weekIndex": 2,
+        "oppElo": 1049.1
+      },
+      {
+        "opponent": "Jets",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784031",
+        "weekIndex": 3,
+        "oppElo": 1015.8
+      },
+      {
+        "opponent": "Titans",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784024",
+        "weekIndex": 4,
+        "oppElo": 911.5
+      },
+      {
+        "opponent": "Panthers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784010",
+        "weekIndex": 5,
+        "oppElo": 929.1
+      },
+      {
+        "opponent": "Raiders",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783988",
+        "weekIndex": 6,
+        "oppElo": 984.9
+      },
+      {
+        "opponent": "Jaguars",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783971",
+        "weekIndex": 7,
+        "oppElo": 1084.7
+      },
+      {
+        "opponent": "Texans",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783963",
+        "weekIndex": 8,
+        "oppElo": 975.6
+      },
+      {
+        "opponent": "Cardinals",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783944",
+        "weekIndex": 9,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Jaguars",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783927",
+        "weekIndex": 10,
+        "oppElo": 1084.7
+      },
+      {
+        "opponent": "Bills",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783923",
+        "weekIndex": 11,
+        "oppElo": 944.8
+      },
+      {
+        "opponent": "Saints",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783894",
+        "weekIndex": 13,
+        "oppElo": 984.6
+      },
+      {
+        "opponent": "Bengals",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783867",
+        "weekIndex": 14,
+        "oppElo": 997.9
+      },
+      {
+        "opponent": "Dolphins",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783859",
+        "weekIndex": 15,
+        "oppElo": 980.6
+      },
+      {
+        "opponent": "Texans",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783848",
+        "weekIndex": 16,
+        "oppElo": 975.6
+      },
+      {
+        "opponent": "Falcons",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783822",
+        "weekIndex": 17,
+        "oppElo": 1004.7
+      }
+    ]
+  },
+  "Saints": {
+    "team": "Saints",
+    "conference": "NFC",
+    "division": "NFC South",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Eagles",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784084",
+        "weekIndex": 0,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Cowboys",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784074",
+        "weekIndex": 1,
+        "oppElo": 1062.2
+      },
+      {
+        "opponent": "Lions",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784055",
+        "weekIndex": 2,
+        "oppElo": 1031.4
+      },
+      {
+        "opponent": "Panthers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784038",
+        "weekIndex": 3,
+        "oppElo": 929.1
+      },
+      {
+        "opponent": "Falcons",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784015",
+        "weekIndex": 4,
+        "oppElo": 1004.7
+      },
+      {
+        "opponent": "Cardinals",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783999",
+        "weekIndex": 5,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Buccaneers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783979",
+        "weekIndex": 7,
+        "oppElo": 1030.2
+      },
+      {
+        "opponent": "Falcons",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783960",
+        "weekIndex": 8,
+        "oppElo": 1004.7
+      },
+      {
+        "opponent": "Texans",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783953",
+        "weekIndex": 9,
+        "oppElo": 975.6
+      },
+      {
+        "opponent": "Dolphins",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783929",
+        "weekIndex": 10,
+        "oppElo": 980.6
+      },
+      {
+        "opponent": "Commanders",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783917",
+        "weekIndex": 11,
+        "oppElo": 973.5
+      },
+      {
+        "opponent": "Jaguars",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783901",
+        "weekIndex": 12,
+        "oppElo": 1084.7
+      },
+      {
+        "opponent": "Colts",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783894",
+        "weekIndex": 13,
+        "oppElo": 1009.2
+      },
+      {
+        "opponent": "Buccaneers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783873",
+        "weekIndex": 14,
+        "oppElo": 1030.2
+      },
+      {
+        "opponent": "Panthers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783857",
+        "weekIndex": 15,
+        "oppElo": 929.1
+      },
+      {
+        "opponent": "Giants",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783835",
+        "weekIndex": 16,
+        "oppElo": 1068.8
+      },
+      {
+        "opponent": "Titans",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783830",
+        "weekIndex": 17,
+        "oppElo": 911.5
+      }
+    ]
+  },
+  "Eagles": {
+    "team": "Eagles",
+    "conference": "NFC",
+    "division": "NFC East",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Saints",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784084",
+        "weekIndex": 0,
+        "oppElo": 984.6
+      },
+      {
+        "opponent": "Falcons",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784072",
+        "weekIndex": 1,
+        "oppElo": 1004.7
+      },
+      {
+        "opponent": "Giants",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784057",
+        "weekIndex": 2,
+        "oppElo": 1068.8
+      },
+      {
+        "opponent": "Broncos",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784029",
+        "weekIndex": 3,
+        "oppElo": 954.7
+      },
+      {
+        "opponent": "Dolphins",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784020",
+        "weekIndex": 4,
+        "oppElo": 980.6
+      },
+      {
+        "opponent": "Giants",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784012",
+        "weekIndex": 5,
+        "oppElo": 1068.8
+      },
+      {
+        "opponent": "Panthers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783993",
+        "weekIndex": 6,
+        "oppElo": 929.1
+      },
+      {
+        "opponent": "Bears",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783973",
+        "weekIndex": 7,
+        "oppElo": 982.7
+      },
+      {
+        "opponent": "Bills",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783964",
+        "weekIndex": 8,
+        "oppElo": 944.8
+      },
+      {
+        "opponent": "Patriots",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783952",
+        "weekIndex": 9,
+        "oppElo": 1049.1
+      },
+      {
+        "opponent": "Commanders",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783928",
+        "weekIndex": 10,
+        "oppElo": 973.5
+      },
+      {
+        "opponent": "Cowboys",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783920",
+        "weekIndex": 11,
+        "oppElo": 1062.2
+      },
+      {
+        "opponent": "49ers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783884",
+        "weekIndex": 13,
+        "oppElo": 907.8
+      },
+      {
+        "opponent": "Jets",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783879",
+        "weekIndex": 14,
+        "oppElo": 1015.8
+      },
+      {
+        "opponent": "Buccaneers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783854",
+        "weekIndex": 15,
+        "oppElo": 1030.2
+      },
+      {
+        "opponent": "Cowboys",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783844",
+        "weekIndex": 16,
+        "oppElo": 1062.2
+      },
+      {
+        "opponent": "Commanders",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783829",
+        "weekIndex": 17,
+        "oppElo": 973.5
+      }
+    ]
+  },
+  "Lions": {
+    "team": "Lions",
+    "conference": "NFC",
+    "division": "NFC North",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Rams",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784085",
+        "weekIndex": 0,
+        "oppElo": 1014.6
+      },
+      {
+        "opponent": "Chargers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784061",
+        "weekIndex": 1,
+        "oppElo": 1058.6
+      },
+      {
+        "opponent": "Saints",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784055",
+        "weekIndex": 2,
+        "oppElo": 984.6
+      },
+      {
+        "opponent": "Bengals",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784043",
+        "weekIndex": 3,
+        "oppElo": 997.9
+      },
+      {
+        "opponent": "Vikings",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784014",
+        "weekIndex": 4,
+        "oppElo": 1013.5
+      },
+      {
+        "opponent": "Commanders",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784002",
+        "weekIndex": 5,
+        "oppElo": 973.5
+      },
+      {
+        "opponent": "Bears",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783992",
+        "weekIndex": 6,
+        "oppElo": 982.7
+      },
+      {
+        "opponent": "49ers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783978",
+        "weekIndex": 7,
+        "oppElo": 907.8
+      },
+      {
+        "opponent": "Raiders",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783959",
+        "weekIndex": 8,
+        "oppElo": 984.9
+      },
+      {
+        "opponent": "Cardinals",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783933",
+        "weekIndex": 10,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Bears",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783915",
+        "weekIndex": 11,
+        "oppElo": 982.7
+      },
+      {
+        "opponent": "Packers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783898",
+        "weekIndex": 12,
+        "oppElo": 1052.0
+      },
+      {
+        "opponent": "Vikings",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783892",
+        "weekIndex": 13,
+        "oppElo": 1013.5
+      },
+      {
+        "opponent": "Chiefs",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783880",
+        "weekIndex": 14,
+        "oppElo": 1089.1
+      },
+      {
+        "opponent": "Seahawks",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783852",
+        "weekIndex": 15,
+        "oppElo": 1029.0
+      },
+      {
+        "opponent": "Broncos",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783836",
+        "weekIndex": 16,
+        "oppElo": 954.7
+      },
+      {
+        "opponent": "Packers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783833",
+        "weekIndex": 17,
+        "oppElo": 1052.0
+      }
+    ]
+  },
+  "Rams": {
+    "team": "Rams",
+    "conference": "NFC",
+    "division": "NFC West",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Lions",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784085",
+        "weekIndex": 0,
+        "oppElo": 1031.4
+      },
+      {
+        "opponent": "Giants",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784073",
+        "weekIndex": 1,
+        "oppElo": 1068.8
+      },
+      {
+        "opponent": "Texans",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784052",
+        "weekIndex": 2,
+        "oppElo": 975.6
+      },
+      {
+        "opponent": "Falcons",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784033",
+        "weekIndex": 3,
+        "oppElo": 1004.7
+      },
+      {
+        "opponent": "Seahawks",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784021",
+        "weekIndex": 4,
+        "oppElo": 1029.0
+      },
+      {
+        "opponent": "Packers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784008",
+        "weekIndex": 5,
+        "oppElo": 1052.0
+      },
+      {
+        "opponent": "Bengals",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783994",
+        "weekIndex": 6,
+        "oppElo": 997.9
+      },
+      {
+        "opponent": "Cardinals",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783965",
+        "weekIndex": 8,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Vikings",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783946",
+        "weekIndex": 9,
+        "oppElo": 1013.5
+      },
+      {
+        "opponent": "49ers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783939",
+        "weekIndex": 10,
+        "oppElo": 907.8
+      },
+      {
+        "opponent": "Steelers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783913",
+        "weekIndex": 11,
+        "oppElo": 1047.3
+      },
+      {
+        "opponent": "Seahawks",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783909",
+        "weekIndex": 12,
+        "oppElo": 1029.0
+      },
+      {
+        "opponent": "Browns",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783891",
+        "weekIndex": 13,
+        "oppElo": 1054.3
+      },
+      {
+        "opponent": "Cardinals",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783883",
+        "weekIndex": 14,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Bears",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783865",
+        "weekIndex": 15,
+        "oppElo": 982.7
+      },
+      {
+        "opponent": "Ravens",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783849",
+        "weekIndex": 16,
+        "oppElo": 966.3
+      },
+      {
+        "opponent": "49ers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783828",
+        "weekIndex": 17,
+        "oppElo": 907.8
+      }
+    ]
+  },
+  "Dolphins": {
+    "team": "Dolphins",
+    "conference": "AFC",
+    "division": "AFC East",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Raiders",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784087",
+        "weekIndex": 0,
+        "oppElo": 984.9
+      },
+      {
+        "opponent": "Patriots",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784069",
+        "weekIndex": 1,
+        "oppElo": 1049.1
+      },
+      {
+        "opponent": "Titans",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784054",
+        "weekIndex": 2,
+        "oppElo": 911.5
+      },
+      {
+        "opponent": "Texans",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784034",
+        "weekIndex": 3,
+        "oppElo": 975.6
+      },
+      {
+        "opponent": "Eagles",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784020",
+        "weekIndex": 4,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Bengals",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784011",
+        "weekIndex": 5,
+        "oppElo": 997.9
+      },
+      {
+        "opponent": "Jaguars",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783990",
+        "weekIndex": 6,
+        "oppElo": 1084.7
+      },
+      {
+        "opponent": "Patriots",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783972",
+        "weekIndex": 7,
+        "oppElo": 1049.1
+      },
+      {
+        "opponent": "Giants",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783968",
+        "weekIndex": 8,
+        "oppElo": 1068.8
+      },
+      {
+        "opponent": "Cowboys",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783947",
+        "weekIndex": 9,
+        "oppElo": 1062.2
+      },
+      {
+        "opponent": "Saints",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783929",
+        "weekIndex": 10,
+        "oppElo": 984.6
+      },
+      {
+        "opponent": "Commanders",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783905",
+        "weekIndex": 12,
+        "oppElo": 973.5
+      },
+      {
+        "opponent": "Jets",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783888",
+        "weekIndex": 13,
+        "oppElo": 1015.8
+      },
+      {
+        "opponent": "Bills",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783872",
+        "weekIndex": 14,
+        "oppElo": 944.8
+      },
+      {
+        "opponent": "Colts",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783859",
+        "weekIndex": 15,
+        "oppElo": 1009.2
+      },
+      {
+        "opponent": "Jets",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783847",
+        "weekIndex": 16,
+        "oppElo": 1015.8
+      },
+      {
+        "opponent": "Bills",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783819",
+        "weekIndex": 17,
+        "oppElo": 944.8
+      }
+    ]
+  },
+  "Raiders": {
+    "team": "Raiders",
+    "conference": "AFC",
+    "division": "AFC West",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Dolphins",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784087",
+        "weekIndex": 0,
+        "oppElo": 980.6
+      },
+      {
+        "opponent": "Broncos",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784068",
+        "weekIndex": 1,
+        "oppElo": 954.7
+      },
+      {
+        "opponent": "Bears",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784046",
+        "weekIndex": 2,
+        "oppElo": 982.7
+      },
+      {
+        "opponent": "Chiefs",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784039",
+        "weekIndex": 3,
+        "oppElo": 1089.1
+      },
+      {
+        "opponent": "Bengals",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784013",
+        "weekIndex": 4,
+        "oppElo": 997.9
+      },
+      {
+        "opponent": "Chargers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784006",
+        "weekIndex": 5,
+        "oppElo": 1058.6
+      },
+      {
+        "opponent": "Colts",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783988",
+        "weekIndex": 6,
+        "oppElo": 1009.2
+      },
+      {
+        "opponent": "Steelers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783977",
+        "weekIndex": 7,
+        "oppElo": 1047.3
+      },
+      {
+        "opponent": "Lions",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783959",
+        "weekIndex": 8,
+        "oppElo": 1031.4
+      },
+      {
+        "opponent": "Commanders",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783945",
+        "weekIndex": 9,
+        "oppElo": 973.5
+      },
+      {
+        "opponent": "Vikings",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783918",
+        "weekIndex": 11,
+        "oppElo": 1013.5
+      },
+      {
+        "opponent": "Browns",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783906",
+        "weekIndex": 12,
+        "oppElo": 1054.3
+      },
+      {
+        "opponent": "Chargers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783896",
+        "weekIndex": 13,
+        "oppElo": 1058.6
+      },
+      {
+        "opponent": "Broncos",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783877",
+        "weekIndex": 14,
+        "oppElo": 954.7
+      },
+      {
+        "opponent": "Packers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783858",
+        "weekIndex": 15,
+        "oppElo": 1052.0
+      },
+      {
+        "opponent": "Chiefs",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783842",
+        "weekIndex": 16,
+        "oppElo": 1089.1
+      },
+      {
+        "opponent": "Ravens",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783825",
+        "weekIndex": 17,
+        "oppElo": 966.3
+      }
+    ]
+  },
+  "Jets": {
+    "team": "Jets",
+    "conference": "AFC",
+    "division": "AFC East",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Titans",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784088",
+        "weekIndex": 0,
+        "oppElo": 911.5
+      },
+      {
+        "opponent": "Bills",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784066",
+        "weekIndex": 1,
+        "oppElo": 944.8
+      },
+      {
+        "opponent": "Cowboys",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784050",
+        "weekIndex": 2,
+        "oppElo": 1062.2
+      },
+      {
+        "opponent": "Colts",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784031",
+        "weekIndex": 3,
+        "oppElo": 1009.2
+      },
+      {
+        "opponent": "Chargers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784017",
+        "weekIndex": 4,
+        "oppElo": 1058.6
+      },
+      {
+        "opponent": "Patriots",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784001",
+        "weekIndex": 5,
+        "oppElo": 1049.1
+      },
+      {
+        "opponent": "Bills",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783998",
+        "weekIndex": 6,
+        "oppElo": 944.8
+      },
+      {
+        "opponent": "Commanders",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783969",
+        "weekIndex": 8,
+        "oppElo": 973.5
+      },
+      {
+        "opponent": "Browns",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783949",
+        "weekIndex": 9,
+        "oppElo": 1054.3
+      },
+      {
+        "opponent": "Patriots",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783936",
+        "weekIndex": 10,
+        "oppElo": 1049.1
+      },
+      {
+        "opponent": "Jaguars",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783925",
+        "weekIndex": 11,
+        "oppElo": 1084.7
+      },
+      {
+        "opponent": "Falcons",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783908",
+        "weekIndex": 12,
+        "oppElo": 1004.7
+      },
+      {
+        "opponent": "Dolphins",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783888",
+        "weekIndex": 13,
+        "oppElo": 980.6
+      },
+      {
+        "opponent": "Eagles",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783879",
+        "weekIndex": 14,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Giants",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783853",
+        "weekIndex": 15,
+        "oppElo": 1068.8
+      },
+      {
+        "opponent": "Dolphins",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783847",
+        "weekIndex": 16,
+        "oppElo": 980.6
+      },
+      {
+        "opponent": "Texans",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783823",
+        "weekIndex": 17,
+        "oppElo": 975.6
+      }
+    ]
+  },
+  "Titans": {
+    "team": "Titans",
+    "conference": "AFC",
+    "division": "AFC South",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Jets",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784088",
+        "weekIndex": 0,
+        "oppElo": 1015.8
+      },
+      {
+        "opponent": "Colts",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784075",
+        "weekIndex": 1,
+        "oppElo": 1009.2
+      },
+      {
+        "opponent": "Dolphins",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784054",
+        "weekIndex": 2,
+        "oppElo": 980.6
+      },
+      {
+        "opponent": "Jaguars",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784030",
+        "weekIndex": 3,
+        "oppElo": 1084.7
+      },
+      {
+        "opponent": "Colts",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784024",
+        "weekIndex": 4,
+        "oppElo": 1009.2
+      },
+      {
+        "opponent": "Broncos",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784009",
+        "weekIndex": 5,
+        "oppElo": 954.7
+      },
+      {
+        "opponent": "49ers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783997",
+        "weekIndex": 6,
+        "oppElo": 907.8
+      },
+      {
+        "opponent": "Ravens",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783975",
+        "weekIndex": 7,
+        "oppElo": 966.3
+      },
+      {
+        "opponent": "Buccaneers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783961",
+        "weekIndex": 8,
+        "oppElo": 1030.2
+      },
+      {
+        "opponent": "Panthers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783941",
+        "weekIndex": 10,
+        "oppElo": 929.1
+      },
+      {
+        "opponent": "Texans",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783914",
+        "weekIndex": 11,
+        "oppElo": 975.6
+      },
+      {
+        "opponent": "Bills",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783899",
+        "weekIndex": 12,
+        "oppElo": 944.8
+      },
+      {
+        "opponent": "Patriots",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783897",
+        "weekIndex": 13,
+        "oppElo": 1049.1
+      },
+      {
+        "opponent": "Texans",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783882",
+        "weekIndex": 14,
+        "oppElo": 975.6
+      },
+      {
+        "opponent": "Falcons",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783862",
+        "weekIndex": 15,
+        "oppElo": 1004.7
+      },
+      {
+        "opponent": "Jaguars",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783845",
+        "weekIndex": 16,
+        "oppElo": 1084.7
+      },
+      {
+        "opponent": "Saints",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783830",
+        "weekIndex": 17,
+        "oppElo": 984.6
+      }
+    ]
+  },
+  "Texans": {
+    "team": "Texans",
+    "conference": "AFC",
+    "division": "AFC South",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Patriots",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784089",
+        "weekIndex": 0,
+        "oppElo": 1049.1
+      },
+      {
+        "opponent": "Buccaneers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784065",
+        "weekIndex": 1,
+        "oppElo": 1030.2
+      },
+      {
+        "opponent": "Rams",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784052",
+        "weekIndex": 2,
+        "oppElo": 1014.6
+      },
+      {
+        "opponent": "Dolphins",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784034",
+        "weekIndex": 3,
+        "oppElo": 980.6
+      },
+      {
+        "opponent": "Panthers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784025",
+        "weekIndex": 4,
+        "oppElo": 929.1
+      },
+      {
+        "opponent": "Jaguars",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784007",
+        "weekIndex": 5,
+        "oppElo": 1084.7
+      },
+      {
+        "opponent": "Chargers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783991",
+        "weekIndex": 6,
+        "oppElo": 1058.6
+      },
+      {
+        "opponent": "Browns",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783983",
+        "weekIndex": 7,
+        "oppElo": 1054.3
+      },
+      {
+        "opponent": "Colts",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783963",
+        "weekIndex": 8,
+        "oppElo": 1009.2
+      },
+      {
+        "opponent": "Saints",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783953",
+        "weekIndex": 9,
+        "oppElo": 984.6
+      },
+      {
+        "opponent": "Falcons",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783938",
+        "weekIndex": 10,
+        "oppElo": 1004.7
+      },
+      {
+        "opponent": "Titans",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783914",
+        "weekIndex": 11,
+        "oppElo": 911.5
+      },
+      {
+        "opponent": "Jaguars",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783887",
+        "weekIndex": 13,
+        "oppElo": 1084.7
+      },
+      {
+        "opponent": "Titans",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783882",
+        "weekIndex": 14,
+        "oppElo": 911.5
+      },
+      {
+        "opponent": "Bills",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783855",
+        "weekIndex": 15,
+        "oppElo": 944.8
+      },
+      {
+        "opponent": "Colts",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783848",
+        "weekIndex": 16,
+        "oppElo": 1009.2
+      },
+      {
+        "opponent": "Jets",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783823",
+        "weekIndex": 17,
+        "oppElo": 1015.8
+      }
+    ]
+  },
+  "Patriots": {
+    "team": "Patriots",
+    "conference": "AFC",
+    "division": "AFC East",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Texans",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784089",
+        "weekIndex": 0,
+        "oppElo": 975.6
+      },
+      {
+        "opponent": "Dolphins",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784069",
+        "weekIndex": 1,
+        "oppElo": 980.6
+      },
+      {
+        "opponent": "Colts",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784053",
+        "weekIndex": 2,
+        "oppElo": 1009.2
+      },
+      {
+        "opponent": "Commanders",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784037",
+        "weekIndex": 3,
+        "oppElo": 973.5
+      },
+      {
+        "opponent": "Bills",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784023",
+        "weekIndex": 4,
+        "oppElo": 944.8
+      },
+      {
+        "opponent": "Jets",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784001",
+        "weekIndex": 5,
+        "oppElo": 1015.8
+      },
+      {
+        "opponent": "Dolphins",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783972",
+        "weekIndex": 7,
+        "oppElo": 980.6
+      },
+      {
+        "opponent": "Cowboys",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783958",
+        "weekIndex": 8,
+        "oppElo": 1062.2
+      },
+      {
+        "opponent": "Eagles",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783952",
+        "weekIndex": 9,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Jets",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783936",
+        "weekIndex": 10,
+        "oppElo": 1015.8
+      },
+      {
+        "opponent": "Buccaneers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783924",
+        "weekIndex": 11,
+        "oppElo": 1030.2
+      },
+      {
+        "opponent": "Chiefs",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783910",
+        "weekIndex": 12,
+        "oppElo": 1089.1
+      },
+      {
+        "opponent": "Titans",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783897",
+        "weekIndex": 13,
+        "oppElo": 911.5
+      },
+      {
+        "opponent": "Jaguars",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783876",
+        "weekIndex": 14,
+        "oppElo": 1084.7
+      },
+      {
+        "opponent": "Steelers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783861",
+        "weekIndex": 15,
+        "oppElo": 1047.3
+      },
+      {
+        "opponent": "Bills",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783837",
+        "weekIndex": 16,
+        "oppElo": 944.8
+      },
+      {
+        "opponent": "Giants",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783827",
+        "weekIndex": 17,
+        "oppElo": 1068.8
+      }
+    ]
+  },
+  "Bills": {
+    "team": "Bills",
+    "conference": "AFC",
+    "division": "AFC East",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Commanders",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784077",
+        "weekIndex": 0,
+        "oppElo": 973.5
+      },
+      {
+        "opponent": "Jets",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784066",
+        "weekIndex": 1,
+        "oppElo": 1015.8
+      },
+      {
+        "opponent": "Jaguars",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784058",
+        "weekIndex": 2,
+        "oppElo": 1084.7
+      },
+      {
+        "opponent": "Giants",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784035",
+        "weekIndex": 3,
+        "oppElo": 1068.8
+      },
+      {
+        "opponent": "Patriots",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784023",
+        "weekIndex": 4,
+        "oppElo": 1049.1
+      },
+      {
+        "opponent": "Cowboys",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784005",
+        "weekIndex": 5,
+        "oppElo": 1062.2
+      },
+      {
+        "opponent": "Jets",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783998",
+        "weekIndex": 6,
+        "oppElo": 1015.8
+      },
+      {
+        "opponent": "Panthers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783976",
+        "weekIndex": 7,
+        "oppElo": 929.1
+      },
+      {
+        "opponent": "Eagles",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783964",
+        "weekIndex": 8,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Ravens",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783951",
+        "weekIndex": 9,
+        "oppElo": 966.3
+      },
+      {
+        "opponent": "Broncos",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783931",
+        "weekIndex": 10,
+        "oppElo": 954.7
+      },
+      {
+        "opponent": "Colts",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783923",
+        "weekIndex": 11,
+        "oppElo": 1009.2
+      },
+      {
+        "opponent": "Titans",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783899",
+        "weekIndex": 12,
+        "oppElo": 911.5
+      },
+      {
+        "opponent": "Dolphins",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783872",
+        "weekIndex": 14,
+        "oppElo": 980.6
+      },
+      {
+        "opponent": "Texans",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783855",
+        "weekIndex": 15,
+        "oppElo": 975.6
+      },
+      {
+        "opponent": "Patriots",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783837",
+        "weekIndex": 16,
+        "oppElo": 1049.1
+      },
+      {
+        "opponent": "Dolphins",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783819",
+        "weekIndex": 17,
+        "oppElo": 980.6
+      }
+    ]
+  },
+  "Commanders": {
+    "team": "Commanders",
+    "conference": "NFC",
+    "division": "NFC East",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Bills",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784077",
+        "weekIndex": 0,
+        "oppElo": 944.8
+      },
+      {
+        "opponent": "Panthers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784076",
+        "weekIndex": 1,
+        "oppElo": 929.1
+      },
+      {
+        "opponent": "Cardinals",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784048",
+        "weekIndex": 2,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Patriots",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784037",
+        "weekIndex": 3,
+        "oppElo": 1049.1
+      },
+      {
+        "opponent": "Giants",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784018",
+        "weekIndex": 4,
+        "oppElo": 1068.8
+      },
+      {
+        "opponent": "Lions",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784002",
+        "weekIndex": 5,
+        "oppElo": 1031.4
+      },
+      {
+        "opponent": "Cowboys",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783984",
+        "weekIndex": 7,
+        "oppElo": 1062.2
+      },
+      {
+        "opponent": "Jets",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783969",
+        "weekIndex": 8,
+        "oppElo": 1015.8
+      },
+      {
+        "opponent": "Raiders",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783945",
+        "weekIndex": 9,
+        "oppElo": 984.9
+      },
+      {
+        "opponent": "Eagles",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783928",
+        "weekIndex": 10,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Saints",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783917",
+        "weekIndex": 11,
+        "oppElo": 984.6
+      },
+      {
+        "opponent": "Dolphins",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783905",
+        "weekIndex": 12,
+        "oppElo": 980.6
+      },
+      {
+        "opponent": "Buccaneers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783889",
+        "weekIndex": 13,
+        "oppElo": 1030.2
+      },
+      {
+        "opponent": "Giants",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783868",
+        "weekIndex": 14,
+        "oppElo": 1068.8
+      },
+      {
+        "opponent": "Cowboys",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783856",
+        "weekIndex": 15,
+        "oppElo": 1062.2
+      },
+      {
+        "opponent": "Falcons",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783838",
+        "weekIndex": 16,
+        "oppElo": 1004.7
+      },
+      {
+        "opponent": "Eagles",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783829",
+        "weekIndex": 17,
+        "oppElo": 958.3
+      }
+    ]
+  },
+  "Jaguars": {
+    "team": "Jaguars",
+    "conference": "AFC",
+    "division": "AFC South",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Falcons",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784079",
+        "weekIndex": 0,
+        "oppElo": 1004.7
+      },
+      {
+        "opponent": "Steelers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784063",
+        "weekIndex": 1,
+        "oppElo": 1047.3
+      },
+      {
+        "opponent": "Bills",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784058",
+        "weekIndex": 2,
+        "oppElo": 944.8
+      },
+      {
+        "opponent": "Titans",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784030",
+        "weekIndex": 3,
+        "oppElo": 911.5
+      },
+      {
+        "opponent": "Buccaneers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784028",
+        "weekIndex": 4,
+        "oppElo": 1030.2
+      },
+      {
+        "opponent": "Texans",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784007",
+        "weekIndex": 5,
+        "oppElo": 975.6
+      },
+      {
+        "opponent": "Dolphins",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783990",
+        "weekIndex": 6,
+        "oppElo": 980.6
+      },
+      {
+        "opponent": "Colts",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783971",
+        "weekIndex": 7,
+        "oppElo": 1009.2
+      },
+      {
+        "opponent": "Seahawks",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783942",
+        "weekIndex": 9,
+        "oppElo": 1029.0
+      },
+      {
+        "opponent": "Colts",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783927",
+        "weekIndex": 10,
+        "oppElo": 1009.2
+      },
+      {
+        "opponent": "Jets",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783925",
+        "weekIndex": 11,
+        "oppElo": 1015.8
+      },
+      {
+        "opponent": "Saints",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783901",
+        "weekIndex": 12,
+        "oppElo": 984.6
+      },
+      {
+        "opponent": "Texans",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783887",
+        "weekIndex": 13,
+        "oppElo": 975.6
+      },
+      {
+        "opponent": "Patriots",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783876",
+        "weekIndex": 14,
+        "oppElo": 1049.1
+      },
+      {
+        "opponent": "Chiefs",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783860",
+        "weekIndex": 15,
+        "oppElo": 1089.1
+      },
+      {
+        "opponent": "Titans",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783845",
+        "weekIndex": 16,
+        "oppElo": 911.5
+      },
+      {
+        "opponent": "Panthers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783832",
+        "weekIndex": 17,
+        "oppElo": 929.1
+      }
+    ]
+  },
+  "Falcons": {
+    "team": "Falcons",
+    "conference": "NFC",
+    "division": "NFC South",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Jaguars",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784079",
+        "weekIndex": 0,
+        "oppElo": 1084.7
+      },
+      {
+        "opponent": "Eagles",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784072",
+        "weekIndex": 1,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Panthers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784056",
+        "weekIndex": 2,
+        "oppElo": 929.1
+      },
+      {
+        "opponent": "Rams",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784033",
+        "weekIndex": 3,
+        "oppElo": 1014.6
+      },
+      {
+        "opponent": "Saints",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784015",
+        "weekIndex": 4,
+        "oppElo": 984.6
+      },
+      {
+        "opponent": "Buccaneers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784003",
+        "weekIndex": 5,
+        "oppElo": 1030.2
+      },
+      {
+        "opponent": "Cowboys",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783995",
+        "weekIndex": 6,
+        "oppElo": 1062.2
+      },
+      {
+        "opponent": "Giants",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783980",
+        "weekIndex": 7,
+        "oppElo": 1068.8
+      },
+      {
+        "opponent": "Saints",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783960",
+        "weekIndex": 8,
+        "oppElo": 984.6
+      },
+      {
+        "opponent": "Buccaneers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783954",
+        "weekIndex": 9,
+        "oppElo": 1030.2
+      },
+      {
+        "opponent": "Texans",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783938",
+        "weekIndex": 10,
+        "oppElo": 975.6
+      },
+      {
+        "opponent": "Jets",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783908",
+        "weekIndex": 12,
+        "oppElo": 1015.8
+      },
+      {
+        "opponent": "Panthers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783885",
+        "weekIndex": 13,
+        "oppElo": 929.1
+      },
+      {
+        "opponent": "Vikings",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783878",
+        "weekIndex": 14,
+        "oppElo": 1013.5
+      },
+      {
+        "opponent": "Titans",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783862",
+        "weekIndex": 15,
+        "oppElo": 911.5
+      },
+      {
+        "opponent": "Commanders",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783838",
+        "weekIndex": 16,
+        "oppElo": 973.5
+      },
+      {
+        "opponent": "Colts",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783822",
+        "weekIndex": 17,
+        "oppElo": 1009.2
+      }
+    ]
+  },
+  "49ers": {
+    "team": "49ers",
+    "conference": "NFC",
+    "division": "NFC West",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Browns",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784081",
+        "weekIndex": 0,
+        "oppElo": 1054.3
+      },
+      {
+        "opponent": "Vikings",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784071",
+        "weekIndex": 1,
+        "oppElo": 1013.5
+      },
+      {
+        "opponent": "Packers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784059",
+        "weekIndex": 2,
+        "oppElo": 1052.0
+      },
+      {
+        "opponent": "Cardinals",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784042",
+        "weekIndex": 3,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Bears",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784019",
+        "weekIndex": 4,
+        "oppElo": 982.7
+      },
+      {
+        "opponent": "Titans",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783997",
+        "weekIndex": 6,
+        "oppElo": 911.5
+      },
+      {
+        "opponent": "Lions",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783978",
+        "weekIndex": 7,
+        "oppElo": 1031.4
+      },
+      {
+        "opponent": "Panthers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783962",
+        "weekIndex": 8,
+        "oppElo": 929.1
+      },
+      {
+        "opponent": "Bengals",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783955",
+        "weekIndex": 9,
+        "oppElo": 997.9
+      },
+      {
+        "opponent": "Rams",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783939",
+        "weekIndex": 10,
+        "oppElo": 1014.6
+      },
+      {
+        "opponent": "Seahawks",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783926",
+        "weekIndex": 11,
+        "oppElo": 1029.0
+      },
+      {
+        "opponent": "Steelers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783903",
+        "weekIndex": 12,
+        "oppElo": 1047.3
+      },
+      {
+        "opponent": "Eagles",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783884",
+        "weekIndex": 13,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Ravens",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783874",
+        "weekIndex": 14,
+        "oppElo": 966.3
+      },
+      {
+        "opponent": "Cardinals",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783851",
+        "weekIndex": 15,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Seahawks",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783850",
+        "weekIndex": 16,
+        "oppElo": 1029.0
+      },
+      {
+        "opponent": "Rams",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783828",
+        "weekIndex": 17,
+        "oppElo": 1014.6
+      }
+    ]
+  },
+  "Browns": {
+    "team": "Browns",
+    "conference": "AFC",
+    "division": "AFC North",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "49ers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784081",
+        "weekIndex": 0,
+        "oppElo": 907.8
+      },
+      {
+        "opponent": "Bengals",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784070",
+        "weekIndex": 1,
+        "oppElo": 997.9
+      },
+      {
+        "opponent": "Steelers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784049",
+        "weekIndex": 2,
+        "oppElo": 1047.3
+      },
+      {
+        "opponent": "Ravens",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784036",
+        "weekIndex": 3,
+        "oppElo": 966.3
+      },
+      {
+        "opponent": "Cardinals",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784016",
+        "weekIndex": 4,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Chiefs",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783996",
+        "weekIndex": 6,
+        "oppElo": 1089.1
+      },
+      {
+        "opponent": "Texans",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783983",
+        "weekIndex": 7,
+        "oppElo": 975.6
+      },
+      {
+        "opponent": "Seahawks",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783956",
+        "weekIndex": 8,
+        "oppElo": 1029.0
+      },
+      {
+        "opponent": "Jets",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783949",
+        "weekIndex": 9,
+        "oppElo": 1015.8
+      },
+      {
+        "opponent": "Bengals",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783932",
+        "weekIndex": 10,
+        "oppElo": 997.9
+      },
+      {
+        "opponent": "Broncos",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783916",
+        "weekIndex": 11,
+        "oppElo": 954.7
+      },
+      {
+        "opponent": "Raiders",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783906",
+        "weekIndex": 12,
+        "oppElo": 984.9
+      },
+      {
+        "opponent": "Rams",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783891",
+        "weekIndex": 13,
+        "oppElo": 1014.6
+      },
+      {
+        "opponent": "Chargers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783869",
+        "weekIndex": 14,
+        "oppElo": 1058.6
+      },
+      {
+        "opponent": "Ravens",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783864",
+        "weekIndex": 15,
+        "oppElo": 966.3
+      },
+      {
+        "opponent": "Steelers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783843",
+        "weekIndex": 16,
+        "oppElo": 1047.3
+      },
+      {
+        "opponent": "Vikings",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783818",
+        "weekIndex": 17,
+        "oppElo": 1013.5
+      }
+    ]
+  },
+  "Chargers": {
+    "team": "Chargers",
+    "conference": "AFC",
+    "division": "AFC West",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Ravens",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784086",
+        "weekIndex": 0,
+        "oppElo": 966.3
+      },
+      {
+        "opponent": "Lions",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784061",
+        "weekIndex": 1,
+        "oppElo": 1031.4
+      },
+      {
+        "opponent": "Chiefs",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784051",
+        "weekIndex": 2,
+        "oppElo": 1089.1
+      },
+      {
+        "opponent": "Steelers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784041",
+        "weekIndex": 3,
+        "oppElo": 1047.3
+      },
+      {
+        "opponent": "Jets",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784017",
+        "weekIndex": 4,
+        "oppElo": 1015.8
+      },
+      {
+        "opponent": "Raiders",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784006",
+        "weekIndex": 5,
+        "oppElo": 984.9
+      },
+      {
+        "opponent": "Texans",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783991",
+        "weekIndex": 6,
+        "oppElo": 975.6
+      },
+      {
+        "opponent": "Broncos",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783985",
+        "weekIndex": 7,
+        "oppElo": 954.7
+      },
+      {
+        "opponent": "Giants",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783948",
+        "weekIndex": 9,
+        "oppElo": 1068.8
+      },
+      {
+        "opponent": "Bears",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783935",
+        "weekIndex": 10,
+        "oppElo": 982.7
+      },
+      {
+        "opponent": "Packers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783922",
+        "weekIndex": 11,
+        "oppElo": 1052.0
+      },
+      {
+        "opponent": "Broncos",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783902",
+        "weekIndex": 12,
+        "oppElo": 954.7
+      },
+      {
+        "opponent": "Raiders",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783896",
+        "weekIndex": 13,
+        "oppElo": 984.9
+      },
+      {
+        "opponent": "Browns",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783869",
+        "weekIndex": 14,
+        "oppElo": 1054.3
+      },
+      {
+        "opponent": "Vikings",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783863",
+        "weekIndex": 15,
+        "oppElo": 1013.5
+      },
+      {
+        "opponent": "Bengals",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783839",
+        "weekIndex": 16,
+        "oppElo": 997.9
+      },
+      {
+        "opponent": "Chiefs",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783834",
+        "weekIndex": 17,
+        "oppElo": 1089.1
+      }
+    ]
+  },
+  "Ravens": {
+    "team": "Ravens",
+    "conference": "AFC",
+    "division": "AFC North",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Chargers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784086",
+        "weekIndex": 0,
+        "oppElo": 1058.6
+      },
+      {
+        "opponent": "Seahawks",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784067",
+        "weekIndex": 1,
+        "oppElo": 1029.0
+      },
+      {
+        "opponent": "Bengals",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784047",
+        "weekIndex": 2,
+        "oppElo": 997.9
+      },
+      {
+        "opponent": "Browns",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784036",
+        "weekIndex": 3,
+        "oppElo": 1054.3
+      },
+      {
+        "opponent": "Steelers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784027",
+        "weekIndex": 4,
+        "oppElo": 1047.3
+      },
+      {
+        "opponent": "Broncos",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783986",
+        "weekIndex": 6,
+        "oppElo": 954.7
+      },
+      {
+        "opponent": "Titans",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783975",
+        "weekIndex": 7,
+        "oppElo": 911.5
+      },
+      {
+        "opponent": "Bengals",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783966",
+        "weekIndex": 8,
+        "oppElo": 997.9
+      },
+      {
+        "opponent": "Bills",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783951",
+        "weekIndex": 9,
+        "oppElo": 944.8
+      },
+      {
+        "opponent": "Steelers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783930",
+        "weekIndex": 10,
+        "oppElo": 1047.3
+      },
+      {
+        "opponent": "Chiefs",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783912",
+        "weekIndex": 11,
+        "oppElo": 1089.1
+      },
+      {
+        "opponent": "Bears",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783904",
+        "weekIndex": 12,
+        "oppElo": 982.7
+      },
+      {
+        "opponent": "Cardinals",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783893",
+        "weekIndex": 13,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "49ers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783874",
+        "weekIndex": 14,
+        "oppElo": 907.8
+      },
+      {
+        "opponent": "Browns",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783864",
+        "weekIndex": 15,
+        "oppElo": 1054.3
+      },
+      {
+        "opponent": "Rams",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783849",
+        "weekIndex": 16,
+        "oppElo": 1014.6
+      },
+      {
+        "opponent": "Raiders",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783825",
+        "weekIndex": 17,
+        "oppElo": 984.9
+      }
+    ]
+  },
+  "Seahawks": {
+    "team": "Seahawks",
+    "conference": "NFC",
+    "division": "NFC West",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Bengals",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784080",
+        "weekIndex": 0,
+        "oppElo": 997.9
+      },
+      {
+        "opponent": "Ravens",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784067",
+        "weekIndex": 1,
+        "oppElo": 966.3
+      },
+      {
+        "opponent": "Buccaneers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784060",
+        "weekIndex": 2,
+        "oppElo": 1030.2
+      },
+      {
+        "opponent": "Cowboys",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784040",
+        "weekIndex": 3,
+        "oppElo": 1062.2
+      },
+      {
+        "opponent": "Rams",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784021",
+        "weekIndex": 4,
+        "oppElo": 1014.6
+      },
+      {
+        "opponent": "Vikings",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784004",
+        "weekIndex": 5,
+        "oppElo": 1013.5
+      },
+      {
+        "opponent": "Steelers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783987",
+        "weekIndex": 6,
+        "oppElo": 1047.3
+      },
+      {
+        "opponent": "Cardinals",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783970",
+        "weekIndex": 7,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Browns",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783956",
+        "weekIndex": 8,
+        "oppElo": 1054.3
+      },
+      {
+        "opponent": "Jaguars",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783942",
+        "weekIndex": 9,
+        "oppElo": 1084.7
+      },
+      {
+        "opponent": "Packers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783940",
+        "weekIndex": 10,
+        "oppElo": 1052.0
+      },
+      {
+        "opponent": "49ers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783926",
+        "weekIndex": 11,
+        "oppElo": 907.8
+      },
+      {
+        "opponent": "Rams",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783909",
+        "weekIndex": 12,
+        "oppElo": 1014.6
+      },
+      {
+        "opponent": "Bears",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783870",
+        "weekIndex": 14,
+        "oppElo": 982.7
+      },
+      {
+        "opponent": "Lions",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783852",
+        "weekIndex": 15,
+        "oppElo": 1031.4
+      },
+      {
+        "opponent": "49ers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783850",
+        "weekIndex": 16,
+        "oppElo": 907.8
+      },
+      {
+        "opponent": "Cardinals",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783831",
+        "weekIndex": 17,
+        "oppElo": 958.3
+      }
+    ]
+  },
+  "Bengals": {
+    "team": "Bengals",
+    "conference": "AFC",
+    "division": "AFC North",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Seahawks",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784080",
+        "weekIndex": 0,
+        "oppElo": 1029.0
+      },
+      {
+        "opponent": "Browns",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784070",
+        "weekIndex": 1,
+        "oppElo": 1054.3
+      },
+      {
+        "opponent": "Ravens",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784047",
+        "weekIndex": 2,
+        "oppElo": 966.3
+      },
+      {
+        "opponent": "Lions",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784043",
+        "weekIndex": 3,
+        "oppElo": 1031.4
+      },
+      {
+        "opponent": "Raiders",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784013",
+        "weekIndex": 4,
+        "oppElo": 984.9
+      },
+      {
+        "opponent": "Dolphins",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784011",
+        "weekIndex": 5,
+        "oppElo": 980.6
+      },
+      {
+        "opponent": "Rams",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783994",
+        "weekIndex": 6,
+        "oppElo": 1014.6
+      },
+      {
+        "opponent": "Chiefs",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783982",
+        "weekIndex": 7,
+        "oppElo": 1089.1
+      },
+      {
+        "opponent": "Ravens",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783966",
+        "weekIndex": 8,
+        "oppElo": 966.3
+      },
+      {
+        "opponent": "49ers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783955",
+        "weekIndex": 9,
+        "oppElo": 907.8
+      },
+      {
+        "opponent": "Browns",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783932",
+        "weekIndex": 10,
+        "oppElo": 1054.3
+      },
+      {
+        "opponent": "Cardinals",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783919",
+        "weekIndex": 11,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Steelers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783886",
+        "weekIndex": 13,
+        "oppElo": 1047.3
+      },
+      {
+        "opponent": "Colts",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783867",
+        "weekIndex": 14,
+        "oppElo": 1009.2
+      },
+      {
+        "opponent": "Broncos",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783866",
+        "weekIndex": 15,
+        "oppElo": 954.7
+      },
+      {
+        "opponent": "Chargers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783839",
+        "weekIndex": 16,
+        "oppElo": 1058.6
+      },
+      {
+        "opponent": "Steelers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783826",
+        "weekIndex": 17,
+        "oppElo": 1047.3
+      }
+    ]
+  },
+  "Vikings": {
+    "team": "Vikings",
+    "conference": "NFC",
+    "division": "NFC North",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Packers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784090",
+        "weekIndex": 0,
+        "oppElo": 1052.0
+      },
+      {
+        "opponent": "49ers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784071",
+        "weekIndex": 1,
+        "oppElo": 907.8
+      },
+      {
+        "opponent": "Broncos",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784045",
+        "weekIndex": 2,
+        "oppElo": 954.7
+      },
+      {
+        "opponent": "Bears",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784044",
+        "weekIndex": 3,
+        "oppElo": 982.7
+      },
+      {
+        "opponent": "Lions",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784014",
+        "weekIndex": 4,
+        "oppElo": 1031.4
+      },
+      {
+        "opponent": "Seahawks",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784004",
+        "weekIndex": 5,
+        "oppElo": 1029.0
+      },
+      {
+        "opponent": "Giants",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783989",
+        "weekIndex": 6,
+        "oppElo": 1068.8
+      },
+      {
+        "opponent": "Packers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783981",
+        "weekIndex": 7,
+        "oppElo": 1052.0
+      },
+      {
+        "opponent": "Rams",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783946",
+        "weekIndex": 9,
+        "oppElo": 1014.6
+      },
+      {
+        "opponent": "Chiefs",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783937",
+        "weekIndex": 10,
+        "oppElo": 1089.1
+      },
+      {
+        "opponent": "Raiders",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783918",
+        "weekIndex": 11,
+        "oppElo": 984.9
+      },
+      {
+        "opponent": "Cardinals",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783900",
+        "weekIndex": 12,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Lions",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783892",
+        "weekIndex": 13,
+        "oppElo": 1031.4
+      },
+      {
+        "opponent": "Falcons",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783878",
+        "weekIndex": 14,
+        "oppElo": 1004.7
+      },
+      {
+        "opponent": "Chargers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783863",
+        "weekIndex": 15,
+        "oppElo": 1058.6
+      },
+      {
+        "opponent": "Bears",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783846",
+        "weekIndex": 16,
+        "oppElo": 982.7
+      },
+      {
+        "opponent": "Browns",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783818",
+        "weekIndex": 17,
+        "oppElo": 1054.3
+      }
+    ]
+  },
+  "Packers": {
+    "team": "Packers",
+    "conference": "NFC",
+    "division": "NFC North",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Vikings",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784090",
+        "weekIndex": 0,
+        "oppElo": 1013.5
+      },
+      {
+        "opponent": "Chiefs",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784062",
+        "weekIndex": 1,
+        "oppElo": 1089.1
+      },
+      {
+        "opponent": "49ers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784059",
+        "weekIndex": 2,
+        "oppElo": 907.8
+      },
+      {
+        "opponent": "Buccaneers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784032",
+        "weekIndex": 3,
+        "oppElo": 1030.2
+      },
+      {
+        "opponent": "Cowboys",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784026",
+        "weekIndex": 4,
+        "oppElo": 1062.2
+      },
+      {
+        "opponent": "Rams",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784008",
+        "weekIndex": 5,
+        "oppElo": 1014.6
+      },
+      {
+        "opponent": "Vikings",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783981",
+        "weekIndex": 7,
+        "oppElo": 1013.5
+      },
+      {
+        "opponent": "Bears",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783967",
+        "weekIndex": 8,
+        "oppElo": 982.7
+      },
+      {
+        "opponent": "Broncos",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783943",
+        "weekIndex": 9,
+        "oppElo": 954.7
+      },
+      {
+        "opponent": "Seahawks",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783940",
+        "weekIndex": 10,
+        "oppElo": 1029.0
+      },
+      {
+        "opponent": "Chargers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783922",
+        "weekIndex": 11,
+        "oppElo": 1058.6
+      },
+      {
+        "opponent": "Lions",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783898",
+        "weekIndex": 12,
+        "oppElo": 1031.4
+      },
+      {
+        "opponent": "Bears",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783890",
+        "weekIndex": 13,
+        "oppElo": 982.7
+      },
+      {
+        "opponent": "Steelers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783871",
+        "weekIndex": 14,
+        "oppElo": 1047.3
+      },
+      {
+        "opponent": "Raiders",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783858",
+        "weekIndex": 15,
+        "oppElo": 984.9
+      },
+      {
+        "opponent": "Cardinals",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783840",
+        "weekIndex": 16,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Lions",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783833",
+        "weekIndex": 17,
+        "oppElo": 1031.4
+      }
+    ]
+  },
+  "Cowboys": {
+    "team": "Cowboys",
+    "conference": "NFC",
+    "division": "NFC East",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Giants",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784091",
+        "weekIndex": 0,
+        "oppElo": 1068.8
+      },
+      {
+        "opponent": "Saints",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784074",
+        "weekIndex": 1,
+        "oppElo": 984.6
+      },
+      {
+        "opponent": "Jets",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784050",
+        "weekIndex": 2,
+        "oppElo": 1015.8
+      },
+      {
+        "opponent": "Seahawks",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784040",
+        "weekIndex": 3,
+        "oppElo": 1029.0
+      },
+      {
+        "opponent": "Packers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784026",
+        "weekIndex": 4,
+        "oppElo": 1052.0
+      },
+      {
+        "opponent": "Bills",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784005",
+        "weekIndex": 5,
+        "oppElo": 944.8
+      },
+      {
+        "opponent": "Falcons",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783995",
+        "weekIndex": 6,
+        "oppElo": 1004.7
+      },
+      {
+        "opponent": "Commanders",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783984",
+        "weekIndex": 7,
+        "oppElo": 973.5
+      },
+      {
+        "opponent": "Patriots",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783958",
+        "weekIndex": 8,
+        "oppElo": 1049.1
+      },
+      {
+        "opponent": "Dolphins",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783947",
+        "weekIndex": 9,
+        "oppElo": 980.6
+      },
+      {
+        "opponent": "Eagles",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783920",
+        "weekIndex": 11,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Giants",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783907",
+        "weekIndex": 12,
+        "oppElo": 1068.8
+      },
+      {
+        "opponent": "Chiefs",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783895",
+        "weekIndex": 13,
+        "oppElo": 1089.1
+      },
+      {
+        "opponent": "Panthers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783875",
+        "weekIndex": 14,
+        "oppElo": 929.1
+      },
+      {
+        "opponent": "Commanders",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783856",
+        "weekIndex": 15,
+        "oppElo": 973.5
+      },
+      {
+        "opponent": "Eagles",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783844",
+        "weekIndex": 16,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Buccaneers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783824",
+        "weekIndex": 17,
+        "oppElo": 1030.2
+      }
+    ]
+  },
+  "Giants": {
+    "team": "Giants",
+    "conference": "NFC",
+    "division": "NFC East",
+    "games": 17,
+    "schedule": [
+      {
+        "opponent": "Cowboys",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784091",
+        "weekIndex": 0,
+        "oppElo": 1062.2
+      },
+      {
+        "opponent": "Rams",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784073",
+        "weekIndex": 1,
+        "oppElo": 1014.6
+      },
+      {
+        "opponent": "Eagles",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784057",
+        "weekIndex": 2,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Bills",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784035",
+        "weekIndex": 3,
+        "oppElo": 944.8
+      },
+      {
+        "opponent": "Commanders",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545784018",
+        "weekIndex": 4,
+        "oppElo": 973.5
+      },
+      {
+        "opponent": "Eagles",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545784012",
+        "weekIndex": 5,
+        "oppElo": 958.3
+      },
+      {
+        "opponent": "Vikings",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783989",
+        "weekIndex": 6,
+        "oppElo": 1013.5
+      },
+      {
+        "opponent": "Falcons",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783980",
+        "weekIndex": 7,
+        "oppElo": 1004.7
+      },
+      {
+        "opponent": "Dolphins",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783968",
+        "weekIndex": 8,
+        "oppElo": 980.6
+      },
+      {
+        "opponent": "Chargers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783948",
+        "weekIndex": 9,
+        "oppElo": 1058.6
+      },
+      {
+        "opponent": "Buccaneers",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783934",
+        "weekIndex": 10,
+        "oppElo": 1030.2
+      },
+      {
+        "opponent": "Panthers",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783921",
+        "weekIndex": 11,
+        "oppElo": 929.1
+      },
+      {
+        "opponent": "Cowboys",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783907",
+        "weekIndex": 12,
+        "oppElo": 1062.2
+      },
+      {
+        "opponent": "Commanders",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783868",
+        "weekIndex": 14,
+        "oppElo": 973.5
+      },
+      {
+        "opponent": "Jets",
+        "homeAway": "home",
+        "date": "",
+        "gameId": "545783853",
+        "weekIndex": 15,
+        "oppElo": 1015.8
+      },
+      {
+        "opponent": "Saints",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783835",
+        "weekIndex": 16,
+        "oppElo": 984.6
+      },
+      {
+        "opponent": "Patriots",
+        "homeAway": "away",
+        "date": "",
+        "gameId": "545783827",
+        "weekIndex": 17,
+        "oppElo": 1049.1
+      }
+    ]
+  }
+}

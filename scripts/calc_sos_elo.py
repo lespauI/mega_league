@@ -30,6 +30,7 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 from common import normalize_team_name, read_elo_map, read_team_meta
+from mega.inputs.games import is_regular_season_game
 from mega.inputs.performance import excluded_game
 
 def read_games(games_csv: str, start_row: int, season_index: int) -> List[Dict[str, Any]]:
@@ -57,8 +58,7 @@ def read_games(games_csv: str, start_row: int, season_index: int) -> List[Dict[s
             for col in needed_cols:
                 normalized.setdefault(col, "")
             csv_season_index = str(normalized.get("seasonIndex", "")).strip()
-            stage_index = str(normalized.get("stageIndex", "")).strip()
-            if csv_season_index == str(season_index - 1) and stage_index == "1":
+            if csv_season_index == str(season_index - 1) and is_regular_season_game(normalized):
                 if not excluded_game(normalized):
                     rows.append(normalized)
 
