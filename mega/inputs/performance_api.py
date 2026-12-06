@@ -13,7 +13,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, urlopen
 
-from mega.inputs.games import flag
+from mega.inputs.cycle import CycleContext
+from mega.inputs.games import flag, is_regular_season_game
 from mega.inputs.evidence_bundle import evidence_source, pack_evidence
 from mega.stats.performance import COUNTS, MAXIMA, TEAM_YARDS, build_performance
 
@@ -138,7 +139,7 @@ def history_evidence(player_id, season, year, get, date):
         if not isinstance(data, dict) or not isinstance(data.get('results'), list):
             raise ValueError('Unexpected player-history API schema')
         for row in data['results']:
-            if int(row['seasonIndex']) != season or int(row['stageIndex']) != 1:
+            if int(row['seasonIndex']) != season or not is_regular_season_game(row):
                 continue
             week = int(row['weekIndex'])
             team = row['team']
@@ -168,7 +169,7 @@ def seal_evidence(root):
     season = int(metadata['seasonIndex'])
     with (root / 'MEGA_games.csv').open() as stream:
         games = [g for g in csv.DictReader(stream) if g['seasonIndex'] == str(season)
-                 and g['stageIndex'] == '1' and g['status'] in {'2', '3', '4'} and not flag(g['is_superseded'])]
+                 and is_regular_season_game(g) and g['status'] in {'2', '3', '4'} and not flag(g['is_superseded'])]
     if not games:
         raise ValueError('No completed active-season games; refusing empty evidence')
     for game in games:
@@ -241,14 +242,27 @@ def collect(root, get=None, workers=3, progress=print, full_refresh=False):
     if workers not in range(1, 5):
         raise ValueError('Use 1–4 API workers')
     get = get or APIClient().get
-    hashes = {name: digest(root / name) for name in (*INPUTS, 'spec/performance_policy.json')}
     metadata = json.loads((root / 'docs/data/import_metadata.json').read_text())
     season, year = int(metadata['seasonIndex']), int(metadata['calendarYear'])
     with (root / 'MEGA_games.csv').open() as stream:
         games = [g for g in csv.DictReader(stream) if g['seasonIndex'] == str(season)
-                 and g['stageIndex'] == '1' and g['status'] in {'2', '3', '4'} and not flag(g['is_superseded'])]
-    if not games or len({g['id'] for g in games}) != len(games):
-        raise ValueError('Empty or duplicate completed-game inventory')
+                 and is_regular_season_game(g) and g['status'] in {'2', '3', '4'} and not flag(g['is_superseded'])]
+    if not games:
+        context = CycleContext.from_metadata(metadata, root)
+        if context.has_regular_season_results:
+            raise ValueError('No completed games in the active export')
+        for status in (2, 3, 4):
+            url = (API + f'games/?seasonIndex={season}&stageIndex=1&weekIndex__lt=18'
+                   f'&is_superseded=false&status={status}&size=1')
+            response = get(url)
+            if not isinstance(response, dict) or type(response.get('count')) is not int:
+                raise ValueError('Unexpected completed-game inventory from NeonSportz')
+            if response['count'] != 0:
+                raise ValueError('NeonSportz has completed regular-season games; refresh both exports')
+        return None
+    if len({g['id'] for g in games}) != len(games):
+        raise ValueError('Duplicate completed-game inventory')
+    hashes = {name: digest(root / name) for name in (*INPUTS, 'spec/performance_policy.json')}
     date = datetime.now(timezone.utc).date().isoformat()
     previous = root / 'data/performance_evidence'
     if not full_refresh and (previous / 'manifest.json').is_file():

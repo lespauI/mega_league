@@ -8,6 +8,7 @@ import tempfile
 from pathlib import Path
 
 from .artifacts import PROTECTED_OUTPUT_FILES, clear_owned_artifacts, is_owned_artifact
+from .artifacts import REGULAR_SEASON_ARCHIVE_PAGE
 
 
 _TEXT_ARTIFACT_SUFFIXES = frozenset({".csv", ".json", ".html", ".md", ".js", ".css"})
@@ -73,6 +74,11 @@ def create_staging_workspace(repository_root: Path) -> tuple[Path, Path, dict[st
         }
 
     shutil.copytree(repository_root, workspace, ignore=ignore)
+    archive_page = repository_root / REGULAR_SEASON_ARCHIVE_PAGE
+    if archive_page.is_file():
+        staged_archive_page = workspace / REGULAR_SEASON_ARCHIVE_PAGE
+        staged_archive_page.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(archive_page, staged_archive_page)
     staged_output = workspace / "output"
     staged_output.mkdir(parents=True, exist_ok=True)
     for relative in protected:

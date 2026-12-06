@@ -1,4 +1,4 @@
-> **Madden 27 current cycle:** Season 1 (`seasonIndex=0`), results through Week 16, using the supplied Week 15 ELO ratings. Current runners accept `--season-index 0`. See the root README and AGENTS.md for import details; historical examples below may still refer to Madden 26 seasons.
+> **Madden 27 current cycle:** Season 2 (`seasonIndex=1`), Preseason Week 1, with season-opening ELO. Runners default to the active import. Regular-season reports become available after the first completed regular-season game and a new export.
 
 # Docs & Dashboards Overview
 
@@ -8,12 +8,12 @@ The `docs/` folder is the static site for the MEGA League project. The maintaine
 
 | Page                          | Purpose                                                     | How to (re)generate                                                               |
 |-------------------------------|-------------------------------------------------------------|-----------------------------------------------------------------------------------|
-| `playoff_race.html`          | Generated playoff race report for the active snapshot       | `python3 scripts/run_all.py --season-index 0` or the playoff selector after a full build |
+| `playoff_race.html`          | Generated playoff race report for the active snapshot       | `python3 scripts/run_all.py` or the playoff selector after a full build |
 | `playoff_race_table.html`    | Generated AFC/NFC playoff probabilities and remaining SoS   | Shared pipeline task; checks the active artifact manifest      |
-| `sos_season1.html`           | Season 1 SoS (ELO) table and charts                         | Uses current SoS outputs and the declared-week `docs/data/current_elo.csv`; old season pages remain available by URL |
+| `sos_season1.html`           | Season 1 SoS (ELO) table and charts                         | Uses current data when Season 1 is active |
 | `sos_graphs.html`            | Rankings-based SoS visualizations                            | Uses the active rankings SoS output                            |
 | `sos_season2.html`, `sos_season3.html`, `sos_season4.html` | Preserved season-specific pages | Retained for compatibility; a mismatched active season shows a clear error. Shared ELO data loading preserves the extra roster-power views in seasons 3/4; rankings SoS remains a separate model |
-| `week18_simulator.html`      | Week 18 matchup simulator for the active snapshot           | Full/playoff pipeline, or `python3 scripts/week18_simulator.py --season-index 0` |
+| `week18_simulator.html`      | Week 18 matchup simulator for the active snapshot           | Full/playoff pipeline, or `python3 scripts/week18_simulator.py --season-index 1` |
 | `playoff_dashboard.html`     | Legacy bracket and community-prediction page             | Not enabled for Madden 27; configure a separate prediction store before generating current data |
 
 
@@ -40,7 +40,7 @@ python3 scripts/run_all_stats.py
 | Page                                   | Purpose                                                | How to (re)generate / update data                                                 |
 |----------------------------------------|--------------------------------------------------------|-----------------------------------------------------------------------------------|
 | `roster_cap_tool/index.html`          | Interactive Spotrac‑style roster & cap manager         | Static JS app; resolves current root CSVs through the browser data manifest          |
-| `power_rankings_roster.html`          | Generated roster power rankings report (table + narrative) | `python3 scripts/run_all.py --season-index 0` (writes CSV + HTML in staging) |
+| `power_rankings_roster.html`          | Generated roster power rankings report (table + narrative) | `python3 scripts/run_all.py` (writes CSV + HTML in staging) |
 | `power_rankings_roster_charts.html`   | X/Y scatter charts from roster power scores            | Reads `output/power_rankings_roster.csv` produced by `scripts/power_rankings_roster.py` |
 
 For full details on the roster cap tool, see `docs/roster_cap_tool/USAGE.md`.

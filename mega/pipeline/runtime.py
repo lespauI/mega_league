@@ -44,15 +44,24 @@ def publish_browser_data(season_index, root=Path(".")):
     destination = root / "docs/data"
     destination.mkdir(parents=True, exist_ok=True)
     season = season_index + 1
+    context = CycleContext.from_file(destination / "import_metadata.json", root)
+    if context.csv_season_index != season_index:
+        raise ValueError(
+            f"browser data seasonIndex={season_index} does not match cycle metadata "
+            f"seasonIndex={context.csv_season_index}"
+        )
+
     sources = {
         "MEGA_teams.csv": "MEGA_teams.csv",
         "MEGA_users.csv": "MEGA_users.csv",
         "mega_elo.csv": "mega_elo.csv",
-        "output/playoff_probabilities.json": "playoff_probabilities.json",
         f"output/sos/season{season}_elo.csv": f"season{season}_elo.csv",
         f"output/schedules/season{season}/all_schedules.json": f"schedules_season{season}.json",
-        "output/ranked_sos_by_conference.csv": f"ranked_sos_by_conference_season{season}.csv",
     }
+    if context.has_regular_season_results:
+        sources["output/playoff_probabilities.json"] = "playoff_probabilities.json"
+        sources["output/ranked_sos_by_conference.csv"] = f"ranked_sos_by_conference_season{season}.csv"
+
     resolved_sources = {source: root / source for source in sources}
     missing = [path for path in resolved_sources.values() if not path.is_file()]
     if missing:
@@ -60,12 +69,6 @@ def publish_browser_data(season_index, root=Path(".")):
     for source, name in sources.items():
         shutil.copyfile(resolved_sources[source], destination / name)
 
-    context = CycleContext.from_file(destination / "import_metadata.json", root)
-    if context.csv_season_index != season_index:
-        raise ValueError(
-            f"browser data seasonIndex={season_index} does not match cycle metadata "
-            f"seasonIndex={context.csv_season_index}"
-        )
     source_week = context.elo_source_week
     ratings = read_elo_map(
         str(root / "mega_elo.csv"), source_week=source_week,

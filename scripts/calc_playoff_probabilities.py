@@ -15,6 +15,7 @@ import json
 import random
 from mega.standings.match_probability import win_probability
 from pathlib import Path
+from mega.inputs.games import is_regular_season_game
 from mega.inputs.performance import analytics_path, excluded_game
 
 DEFAULT_NUM_SIMULATIONS = 10000
@@ -107,7 +108,7 @@ def load_data(season_index=0, elo_source_week=None):
         for row in reader:
             if int(row.get('seasonIndex', 0)) != season_index:
                 continue
-            if int(row.get('stageIndex', 0)) != 1:
+            if not is_regular_season_game(row):
                 continue
             status = int(row['status']) if row['status'] else 1
             games.append({

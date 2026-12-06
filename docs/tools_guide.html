@@ -80,16 +80,6 @@
       font-weight: 600;
       color: #111827;
     }
-    .tool-link {
-      font-size: 0.86rem;
-      color: #2563eb;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-    .tool-link::after {
-      content: " ↗";
-      font-size: 0.85em;
-    }
     .tool-desc {
       font-size: 0.9rem;
       color: #4b5563;
@@ -131,8 +121,8 @@
     <p class="subtitle">Quick overview of the interactive CSV‑powered tools and how to use them.</p>
 
     <div class="intro">
-      This page is a human‑friendly map of the MEGA League tools. Each card links to an HTML report that is
-      fully driven by the CSV exports in this repo – pick a tool, follow the “How to use” steps, and explore.
+      Find the tools available for the active season in the <a href="../index.html">dashboard catalog</a>.
+      The guides below explain how to use them once their data is available.
     </div>
 
     <h2 class="section-title">Game Planning & Matchups</h2>
@@ -140,7 +130,6 @@
       <div class="tool-card">
         <div class="tool-header">
           <div class="tool-name">Matchup Gameplan Advisor</div>
-          <a href="matchup_gameplan.html" class="tool-link">Open tool</a>
         </div>
         <p class="tool-desc">
           Compare any two teams using season‑long and recent‑form stats, with automatic strength/weakness labels
@@ -158,7 +147,6 @@
       <div class="tool-card">
         <div class="tool-header">
           <div class="tool-name">Week 18 Playoff Simulator</div>
-          <a href="week18_simulator.html" class="tool-link">Open tool</a>
         </div>
         <p class="tool-desc">
           Interactive what‑if simulator for the final week of the season that uses team and game CSVs to
@@ -179,7 +167,6 @@
       <div class="tool-card">
         <div class="tool-header">
           <div class="tool-name">Stats Dashboard Hub</div>
-          <a href="stats_dashboard.html" class="tool-link">Open hub</a>
         </div>
         <p class="tool-desc">
           Visual landing page that connects all major analytics views built from the team‑level CSV exports.
@@ -196,7 +183,6 @@
       <div class="tool-card">
         <div class="tool-header">
           <div class="tool-name">Team Stats Explorer</div>
-          <a href="team_stats_explorer.html" class="tool-link">Open tool</a>
         </div>
         <p class="tool-desc">
           Scatter‑plot explorer that shows how different offensive and defensive metrics correlate with win
@@ -214,7 +200,6 @@
       <div class="tool-card">
         <div class="tool-header">
           <div class="tool-name">Cross‑Metric Correlations</div>
-          <a href="team_stats_correlations.html" class="tool-link">Open tool</a>
         </div>
         <p class="tool-desc">
           Pre‑built correlation views that compare offense vs defense, passing vs rushing, and other metric pairs.
@@ -234,7 +219,6 @@
       <div class="tool-card">
         <div class="tool-header">
           <div class="tool-name">Player Usage Distribution</div>
-          <a href="team_player_usage.html" class="tool-link">Open tool</a>
         </div>
         <p class="tool-desc">
           Breaks down how each team allocates targets and touches across WRs, TEs, and RBs using the
@@ -252,7 +236,6 @@
       <div class="tool-card">
         <div class="tool-header">
           <div class="tool-name">Trades & Multi‑Team Players</div>
-          <a href="trade_dashboard.html" class="tool-link">Open tool</a>
         </div>
         <p class="tool-desc">
           Highlights players who logged stats for multiple teams and shows how their production is split
@@ -270,7 +253,6 @@
       <div class="tool-card">
         <div class="tool-header">
           <div class="tool-name">Rankings Explorer</div>
-          <a href="rankings_explorer.html" class="tool-link">Open tool</a>
         </div>
         <p class="tool-desc">
           Combines power rankings, cap data, and performance metrics to show team philosophies and
@@ -291,7 +273,6 @@
       <div class="tool-card">
         <div class="tool-header">
           <div class="tool-name">Strength of Schedule Analysis</div>
-          <a href="sos_graphs.html" class="tool-link">Open tool</a>
         </div>
         <p class="tool-desc">
           Visualizes completed and remaining strength of schedule, tying opponent difficulty back to win%
@@ -309,7 +290,7 @@
 
     <div class="footer">
       All tools read directly from the CSV exports in this repo. Regenerate them with
-      <code>python3 scripts/run_all_stats.py</code> before a new season or data refresh.
+      <code>python3 scripts/run_all.py</code> after importing a new season or refreshing the exports.
     </div>
   </div>
 </body>

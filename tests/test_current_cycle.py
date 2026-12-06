@@ -78,7 +78,7 @@ class CurrentCycleTests(unittest.TestCase):
              patch.object(pipeline_tasks.os, "chdir"), \
              contextlib.redirect_stdout(io.StringIO()):
             with self.assertRaises(SystemExit):
-                run_all.main(season_index=0, staged=False)
+                run_all.main(staged=False)
         runner.assert_called_once()
         publish.assert_not_called()
 

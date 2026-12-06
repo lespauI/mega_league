@@ -22,6 +22,7 @@ class Week18InputTests(unittest.TestCase):
             {"id": "regular", "seasonIndex": "0", "stageIndex": "1", "weekIndex": "0", "status": "2", "homeTeam": "A", "awayTeam": "B", "homeScore": "14", "awayScore": "7"},
             {"id": "week18", "seasonIndex": "0", "stageIndex": "1", "weekIndex": "17", "status": "1", "homeTeam": "B", "awayTeam": "A", "homeScore": "0", "awayScore": "0"},
             {"id": "post", "seasonIndex": "0", "stageIndex": "2", "weekIndex": "18", "status": "2", "homeTeam": "A", "awayTeam": "B", "homeScore": "0", "awayScore": "28"},
+            {"id": "wild-card", "seasonIndex": "0", "stageIndex": "1", "weekIndex": "18", "status": "2", "homeTeam": "A", "awayTeam": "B", "homeScore": "0", "awayScore": "28"},
             {"id": "other-season", "seasonIndex": "1", "stageIndex": "1", "weekIndex": "0", "status": "2", "homeTeam": "B", "awayTeam": "A", "homeScore": "35", "awayScore": "0"},
         ]
         with tempfile.TemporaryDirectory() as temp:

@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "edition": "Madden 27",
+  "seasonIndex": 0,
+  "seasonNumber": 1,
+  "calendarYear": 2026,
+  "scope": "regular-season",
+  "capturedDate": "2026-11-11",
+  "snapshotId": "93295d41fe4d0a25",
+  "teams": 32,
+  "completedGames": 272,
+  "lastWeek": 18,
+  "forceWins": 29,
+  "eloSourceWeek": 15,
+  "sourceExports": {
+    "MEGA_neonsportz_basic.zip": {
+      "receivedAtUtc": "2026-11-11T13:58:23Z",
+      "scope": "Basic Info including scheduled Wild Card fixtures"
+    },
+    "MEGA_neonsportz_stats.zip": {
+      "receivedAtUtc": "2026-11-11T13:57:23Z",
+      "scope": "2026 season statistics, Regular Season scope"
+    }
+  },
+  "entries": [
+    {
+      "path": "MEGA_neonsportz_basic.zip",
+      "bytes": 509569,
+      "sha256": "d7e03f2c16647adbf5b25140b3628cac595337267b3b44658fe27096c8384088"
+    },
+    {
+      "path": "MEGA_neonsportz_stats.zip",
+      "bytes": 58088,
+      "sha256": "6d9bf433f3aeac65cfb33132c4f59478e8458b0ffc8cf1fb2dc21a2256720dad"
+    },
+    {
+      "path": "MEGA_users.csv",
+      "bytes": 1475,
+      "sha256": "70e7b069f6592e2d7a0f1ce7e869e9acdcf728e168ef474dfdc47f80be754eaa"
+    },
+    {
+      "path": "elo-sos.csv",
+      "bytes": 3316,
+      "sha256": "167d67bbfaf91cf88ea35ccd024d141e80aad33316704fe3abe1ef1427b77030"
+    },
+    {
+      "path": "games.csv",
+      "bytes": 17093,
+      "sha256": "e85a0c9f92124ef9efccd8a835a4d091c29cf6a0566187ebe00ca4c492c61203"
+    },
+    {
+      "path": "import_metadata.json",
+      "bytes": 5385,
+      "sha256": "d8cc4fff376d3fe6d7d4e9e66109df4d1d4d0dcc19fe17d40522c7ea94109724"
+    },
+    {
+      "path": "index.html",
+      "bytes": 7641,
+      "sha256": "62741c6d3f9054ae9414b3e1fded49eb9c8816f865ffe4c04f31150dd5d6ff7c"
+    },
+    {
+      "path": "mega_elo.csv",
+      "bytes": 1508,
+      "sha256": "c8cf0c0583b83482b82dda983b2d62dbfb215387726e8ec5942a1c8403a4311c"
+    },
+    {
+      "path": "standings.csv",
+      "bytes": 1372,
+      "sha256": "0f3fa0f2a2bca2dc37fb4aaccc054228c30876a9415e6a192201d71774e89aa1"
+    }
+  ]
+}

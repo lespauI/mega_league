@@ -119,6 +119,28 @@ class ImportValidationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "exported display week"):
                 CycleContext.from_metadata(metadata, Path(temp))
 
+    def test_wild_card_results_do_not_advance_regular_season_metadata(self):
+        with tempfile.TemporaryDirectory() as temp:
+            basic_zip, stats_zip, elo, users = make_export_zips(Path(temp))
+            with zipfile.ZipFile(basic_zip) as archive:
+                files = {name: archive.read(name) for name in archive.namelist()}
+            for name in ("MEGA_teams.csv", "MEGA_rankings.csv", "MEGA_games.csv"):
+                path = f"export/{name}"
+                rows = list(csv.DictReader(io.StringIO(files[path].decode("utf-8"))))
+                for row in rows:
+                    row["weekIndex"] = "17" if name == "MEGA_games.csv" else "18"
+                if name == "MEGA_games.csv":
+                    rows.append(dict(rows[0], id="2", gameId="g2", weekIndex="18"))
+                files[path] = csv_bytes(list(rows[0]), rows)
+            with zipfile.ZipFile(basic_zip, "w") as archive:
+                for name, data in files.items():
+                    archive.writestr(name, data)
+
+            working, metadata = validate_snapshot(basic_zip, stats_zip, elo, users, season_index=0, elo_source_week=8)
+            self.assertEqual(metadata["completedThroughWeek"], 18)
+            self.assertEqual(metadata["nextScheduledWeek"], 19)
+            self.assertEqual(len(list(csv.DictReader(io.StringIO(working["MEGA_games.csv"].decode())))), 2)
+
     def test_valid_fixture_creates_separate_source_and_working_hashes(self):
         with tempfile.TemporaryDirectory() as temp:
             basic_zip, stats_zip, elo, users = make_export_zips(Path(temp))
@@ -133,6 +155,38 @@ class ImportValidationTests(unittest.TestCase):
                 self.assertNotIn("MEGA_users.csv", [Path(name).name for name in archive.namelist()])
             self.assertEqual(metadata["independentSourceFiles"]["usersCsv"]["path"], "MEGA_users.csv")
             self.assertIn("Week 12+", working["mega_elo.csv"].decode("utf-8"))
+
+    def test_season_opening_import_accepts_only_genuinely_empty_regular_season_stats(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            basic_zip, stats_zip, elo, users = make_export_zips(root)
+            with zipfile.ZipFile(stats_zip, "w"):
+                pass
+            with self.assertRaisesRegex(ValueError, "empty despite completed"):
+                validate_snapshot(basic_zip, stats_zip, elo, users, season_index=0, elo_source_week=8)
+
+            with zipfile.ZipFile(basic_zip) as archive:
+                files = {name: archive.read(name) for name in archive.namelist()}
+            for name in ("MEGA_games.csv", "MEGA_rankings.csv"):
+                path = f"export/{name}"
+                rows = list(csv.DictReader(io.StringIO(files[path].decode())))
+                for row in rows:
+                    if name == "MEGA_games.csv":
+                        row.update(status="1", homeScore="0", awayScore="0")
+                    else:
+                        row["stageIndex"] = "0"
+                files[path] = csv_bytes(list(rows[0]), rows)
+            with zipfile.ZipFile(basic_zip, "w") as archive:
+                for name, data in files.items():
+                    archive.writestr(name, data)
+
+            stale_stats = root / "MEGA_passing.csv"
+            stale_stats.write_text("prior-season statistics")
+            working, metadata = validate_snapshot(basic_zip, stats_zip, elo, users, season_index=0, elo_source_week=8)
+            self.assertEqual(metadata["completedThroughWeek"], 0)
+            self.assertFalse(working.keys() & STATS_FILES.keys())
+            activate_snapshot(root, working, metadata)
+            self.assertFalse(stale_stats.exists())
 
     def test_invalid_import_does_not_change_active_files(self):
         with tempfile.TemporaryDirectory() as temp:

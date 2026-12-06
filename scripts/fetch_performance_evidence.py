@@ -21,6 +21,9 @@ def main():
     except (OSError, ValueError, KeyError, TypeError) as exc:
         print(f'API refresh failed; previous evidence retained: {exc}', file=sys.stderr)
         return 1
+    if result is None:
+        print("NeonSportz confirmed no completed regular-season games. Evidence will be collected after the first result.")
+        return 0
     print(f"Validated API evidence installed: {result['completedGames']} games, "
           f"{result['excludedGames']} Force Wins, {len(result['tradeCorrections'])} trade corrections. "
           'Run scripts/run_all.py to rebuild the site.')

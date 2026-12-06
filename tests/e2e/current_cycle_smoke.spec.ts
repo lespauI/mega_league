@@ -3,7 +3,9 @@ import { test, expect } from './fixtures';
 // These checks derive their cycle and team expectations from the current import,
 // rather than relying on a player, team assignment, or franchise calendar year.
 test.describe('Current-cycle publication', () => {
-  test('performance excludes Force Wins and explains the policy', async ({ page }) => {
+  test('performance excludes Force Wins and explains the policy', async ({ page, request }) => {
+    const metadata = await (await request.get('/docs/data/import_metadata.json')).json();
+    test.skip(metadata.completedThroughWeek === 0, 'Regular-season performance is pending.');
     await page.goto('/docs/matchup_gameplan.html');
     const result = await page.evaluate(async () => {
       const data = (globalThis as any).MegaData;
@@ -31,6 +33,7 @@ test.describe('Current-cycle publication', () => {
   test('playoff table labels the active snapshot week', async ({ page, request }) => {
     const response = await request.get('/docs/data/import_metadata.json');
     const metadata = await response.json();
+    test.skip(metadata.completedThroughWeek === 0, 'Regular-season results are pending.');
     await page.goto('/docs/playoff_race_table.html');
     await expect(page.locator('.subtitle')).toHaveText(
       `Week ${metadata.completedThroughWeek} Standings & Playoff Probabilities`
@@ -43,7 +46,11 @@ test.describe('Current-cycle publication', () => {
     'rankings_explorer', 'power_rankings_roster_charts', 'team_elo_correlations',
     'sos_graphs', 'sos_graphs_season1',
   ]) {
-    test(`${dashboard} renders current-data charts`, async ({ page }) => {
+    test(`${dashboard} renders current-data charts`, async ({ page, request }) => {
+      const metadata = await (await request.get('/docs/data/import_metadata.json')).json();
+      test.skip(metadata.completedThroughWeek === 0 && dashboard !== 'power_rankings_roster_charts',
+        'Regular-season results are pending.');
+      test.skip(dashboard === 'sos_graphs_season1' && metadata.seasonNumber !== 1, 'Season 1 is historical.');
       const errors: string[] = [];
       page.on('pageerror', error => errors.push(error.message));
       await page.goto(`/docs/${dashboard}.html`);
@@ -52,21 +59,55 @@ test.describe('Current-cycle publication', () => {
     });
   }
 
-  test('active ELO table renders current teams', async ({ page }) => {
+  test('active ELO table renders current teams', async ({ page, request }) => {
+    const metadata = await (await request.get('/docs/data/import_metadata.json')).json();
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.goto('/docs/sos_season1.html');
+    await page.goto(`/docs/sos_season${metadata.seasonNumber}.html`);
     await expect(page.locator('#tbody tr').first()).toBeVisible({ timeout: 15_000 });
     await expect(page.locator('#error')).toHaveText('');
-    await expect(page.locator('#elo-source-label')).toContainText('Week');
+    await expect(page.locator('#elo-source-label')).toContainText(
+      metadata.eloSourceWeek === 0 ? 'season-opening ratings' : `Week ${metadata.eloSourceWeek}`
+    );
+    if ([1, 2].includes(metadata.seasonNumber)) {
+      const teams = await page.locator('#tbody tr').count();
+      await page.getByText('Opponents', { exact: true }).click();
+      const colors = await page.locator('#opp-tbody .opp-badge').evaluateAll(
+        badges => new Set(badges.map(badge => (badge as HTMLElement).style.backgroundColor)).size
+      );
+      expect(colors).toBeGreaterThan(1);
+      await page.getByText('Scatter', { exact: true }).click();
+      const scatter = page.locator('#scatter-root svg');
+      await expect(scatter.locator('.pt')).toHaveCount(teams);
+      expect(await scatter.evaluate((svg: SVGSVGElement) => {
+        const bounds = svg.getBoundingClientRect();
+        return Array.from(svg.querySelectorAll('.pt')).every(point => {
+          const marker = point.getBoundingClientRect();
+          return marker.left >= bounds.left && marker.right <= bounds.right &&
+            marker.top >= bounds.top && marker.bottom <= bounds.bottom;
+        });
+      })).toBe(true);
+    }
     expect(errors).toEqual([]);
   });
 
-  test('matchup helper populates its team selectors', async ({ page }) => {
+  test('matchup helper populates its team selectors', async ({ page, request }) => {
+    const metadata = await (await request.get('/docs/data/import_metadata.json')).json();
+    test.skip(metadata.completedThroughWeek === 0, 'Regular-season performance is pending.');
     await page.goto('/docs/matchup_gameplan.html');
     await expect(page.locator('#my-team-select option')).not.toHaveCount(0);
     await expect(page.locator('#opp-team-select option')).not.toHaveCount(0);
     await expect(page.locator('#matchup-overview')).not.toContainText('Error loading');
+  });
+
+  test('season-opening navigation shows the schedule and pending reports', async ({ page, request }) => {
+    const metadata = await (await request.get('/docs/data/import_metadata.json')).json();
+    test.skip(metadata.completedThroughWeek !== 0, 'The regular season has results.');
+    await page.goto('/index.html');
+    await expect(page.getByRole('heading', { name: new RegExp(`Season ${metadata.seasonNumber}`) })).toBeVisible();
+    await expect(page.locator(`a[href="docs/sos_season${metadata.seasonNumber}.html"]`)).toBeVisible();
+    await expect(page.getByText('Regular-season statistics and playoff reports will be available after games are played.')).toBeVisible();
+    await expect(page.locator('a[href="docs/playoff_race_table.html"]')).toHaveCount(0);
   });
 
   test('every declared browser dataset is available', async ({ request, baseURL }) => {

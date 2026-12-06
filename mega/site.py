@@ -87,6 +87,8 @@ def validate_site(root: Path, *, context: CycleContext | None = None) -> list[st
     for entry in inventory["pages"]:
         if entry.get("feature") and entry["feature"] not in context.enabled_features:
             continue
+        if entry.get("requiresRegularSeasonResults") and not context.has_regular_season_results:
+            continue
         if entry.get("seasonScoped"):
             season = re.search(r"season(\d+)", entry.get("path", ""))
             if not season or int(season.group(1)) != context.display_season:
