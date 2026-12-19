@@ -51,7 +51,7 @@
         function redraw() {
           clear(root);
           const rows = allRows;
-          charts.forEach((chart, index) => drawScatter(root, rows, { ...chart, open: index === 0 }));
+          charts.forEach(chart => drawScatter(root, rows, chart));
         }
         redraw();
       } catch (error) {

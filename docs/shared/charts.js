@@ -109,13 +109,13 @@
     }
   }
 
-  function drawScatter(holder, rows, { xKey, yKey, title, inverted, extra, open = false, period }) {
+  function drawScatter(holder, rows, { xKey, yKey, title, inverted, extra, period }) {
     const xLabel = definitions[xKey].label;
     const yLabel = definitions[yKey].label;
     const points = rows.map(row => ({row, x: value(row, xKey), y: value(row, yKey)}));
     const data = points.filter(({x, y}) => x !== null && y !== null);
     const trend = linearFit(data);
-    const panel = holder.append('details').attr('class', 'panel').property('open', open);
+    const panel = holder.append('details').attr('class', 'panel').property('open', true);
     const summary = panel.append('summary');
     summary.append('span').text(title || `${xLabel} vs ${yLabel}`);
     summary.append('span').attr('class', 'chart-sample').text(`${data.length} of ${rows.length} teams`);

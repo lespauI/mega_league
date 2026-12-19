@@ -114,6 +114,14 @@ test.describe('Current-cycle publication', () => {
       page.on('pageerror', error => errors.push(error.message));
       await page.goto(`/docs/${dashboard}.html`);
       await expect(page.locator('svg').first()).toBeVisible({ timeout: 15_000 });
+      if (dashboard !== 'sos_graphs_season1') {
+        const panels = page.locator('details.panel');
+        await expect(panels.first()).toBeVisible();
+        await expect(page.locator('details.panel:not([open])')).toHaveCount(0);
+        await panels.first().locator(':scope > summary').click();
+        await expect(panels.first()).toHaveJSProperty('open', false);
+        await expect(panels.last()).toHaveJSProperty('open', true);
+      }
       expect(errors).toEqual([]);
     });
   }
