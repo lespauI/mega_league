@@ -6,6 +6,7 @@
   <title>Season 1 Strength of Schedule — Table + Bars + Opponents</title>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="shared/data.js"></script>
+  <link rel="stylesheet" href="shared/league.css">
   <style>
     :root {
       --bg: #f7f7f7;
@@ -62,21 +63,44 @@
     .opp-row { display: flex; flex-wrap: wrap; }
     .opp-legend { display: flex; gap: 12px; align-items: center; font-size: 12px; color: #555; padding: 8px 0; }
     .opp-swatch { width: 14px; height: 14px; border-radius: 3px; display: inline-block; border: 1px solid rgba(0,0,0,.12); margin-right: 6px; }
+    .tabs, .opp-legend, .legend { flex-wrap:wrap }
+    .tab { font:600 14px system-ui; min-height:42px }
+    .tab.active { box-shadow:inset 0 -3px #18795b }
+    .table-wrap { overflow-x:auto }
+    .table-wrap th:first-child, .table-wrap td:first-child { position:sticky; left:0; background:#fff }
+    .opp-row { min-width:155px }
+    .opp-badge { border-radius:6px; font-size:13px }
+    .chart-wrap { box-sizing:border-box }
+    .tooltip { position:fixed; max-width:210px }
+    .pt:focus, .bar:focus { outline:2px solid #19755f }
+    .legend { line-height:1.55 }
+    @media (max-width:580px) {
+      body { margin:8px }
+      .container { padding:10px }
+      .tabs { gap:3px }
+      .tab { padding:6px 8px; font-size:13px }
+      .team-cell { flex-wrap:wrap; gap:4px }
+      tbody td { padding:8px 4px }
+      .opp-badge { margin:2px; padding:4px 5px }
+      #opps-view td { vertical-align:top }
+      #opps-view .team-cell { position:sticky; top:8px }
+    }
   </style>
   <!-- Serve from repo root: python3 -m http.server 8000 -->
   <script src="shared/sos_elo_season.js"></script>
 </head>
 <body data-display-season="1">
+  <a class="mega-home" href="../index.html">← MEGA League</a>
   <div data-performance-summary role="status" style="margin:12px;padding:10px;border:1px solid #777;border-radius:6px;font:13px system-ui">Loading performance policy…</div>
   <div class="container">
     <h1>Season 1 Strength of Schedule — Combined</h1>
     <div class="subtitle" id="elo-source-label">Loading declared ELO source from cycle metadata…</div>
 
     <div class="tabs">
-      <div class="tab active" data-tab="table-view">Table</div>
-      <div class="tab" data-tab="bars-view">Bars</div>
-      <div class="tab" data-tab="opps-view">Opponents</div>
-      <div class="tab" data-tab="scatter-view">Scatter</div>
+      <button class="tab active" type="button" data-tab="table-view">Table</button>
+      <button class="tab" type="button" data-tab="bars-view">Bars</button>
+      <button class="tab" type="button" data-tab="opps-view">Opponents</button>
+      <button class="tab" type="button" data-tab="scatter-view">Scatter</button>
     </div>
 
     <div id="table-view" class="view active">
@@ -92,7 +116,7 @@
         <div class="muted">Rows: <span id="rowcount">0</span></div>
         <div id="error" class="muted"></div>
       </div>
-      <div class="table-wrap">
+      <div class="table-wrap" tabindex="0">
         <table>
           <thead>
             <tr>
@@ -136,6 +160,10 @@
     <div id="opps-view" class="view">
       <div class="controls">
         <div>
+          <label for="o_team">Team</label>
+          <select id="o_team"></select>
+        </div>
+        <div>
           <label for="o_conf">Conference</label>
           <select id="o_conf"></select>
         </div>
@@ -146,12 +174,12 @@
         <div class="muted">Rows: <span id="opp-rowcount">0</span></div>
       </div>
       <div class="opp-legend" aria-label="Opponent ELO ranges"></div>
-      <div class="table-wrap">
+      <div class="table-wrap" tabindex="0">
         <table>
           <thead>
             <tr>
               <th>Team</th>
-              <th>Opponents (ELO-colored)</th>
+              <th>Week · opponent · ELO</th>
             </tr>
           </thead>
           <tbody id="opp-tbody"></tbody>
@@ -173,7 +201,7 @@
       </div>
       <div class="legend" id="scatter-legend"></div>
       <div id="scatter-root"></div>
-      <div class="subtitle" style="margin-top:8px">X: Own ELO, Y: Avg Opponent ELO (SoS). Dotted lines = league averages; gray line = trend; purple dashed line = parity (schedule equals team ELO). Red = above trend (harder), Blue = below trend (easier).</div>
+      <div class="subtitle" style="margin-top:8px">X: Own ELO, Y: Avg Opponent ELO (SoS). Dotted lines = league averages; gray line = trend; purple dashed line = parity (equal deviations from the two means). Red = above trend (harder), Blue = below trend (easier).</div>
       <div class="subtitle" style="margin-top:4px">Reading guide: Top-left = weak team + tough schedule; Top-right = strong + tough; Bottom-left = weak + easy; Bottom-right = strong + easy. Above purple parity line = schedule tougher than the team’s level; below it = easier for them.</div>
     </div>
   </div>

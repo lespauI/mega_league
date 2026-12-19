@@ -5,7 +5,7 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 800, height: 600 
     await page.setViewportSize(viewport);
     await page.goto('/docs/playoff_race.html');
     const frame = page.frameLocator('#tableFrame');
-    const trigger = frame.locator('tbody tr').filter({ has: frame.locator('img[alt="Giants"]') })
+    const trigger = frame.locator('tbody tr[data-team="Giants"]')
       .locator('td:last-child .prob-wrapper');
     await trigger.scrollIntoViewIfNeeded();
     await trigger.hover();

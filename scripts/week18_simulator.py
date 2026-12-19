@@ -2,15 +2,24 @@
 import csv
 import json
 import argparse
+from collections import Counter
+from pathlib import Path
+
 try:
     from .standings_domain import calculate_team_stats
 except ImportError:
     from standings_domain import calculate_team_stats
-from mega.inputs.games import is_regular_season_game
 
-def load_teams_data():
+from mega.inputs.games import (
+    REGULAR_SEASON_GAMES_PER_TEAM,
+    REGULAR_SEASON_WEEKS,
+    is_active_regular_season_game,
+    is_current_game,
+)
+
+def load_teams_data(csv_path='MEGA_teams.csv'):
     teams_info = {}
-    with open('MEGA_teams.csv', 'r', encoding='utf-8') as f:
+    with open(csv_path, 'r', encoding='utf-8-sig', newline='') as f:
         reader = csv.DictReader(f)
         for row in reader:
             team = row['displayName'].strip()
@@ -24,6 +33,7 @@ def load_teams_data():
     return teams_info
 
 REGULAR_SEASON_STAGE_INDEX = 1
+FINAL_WEEK_INDEX = REGULAR_SEASON_WEEKS - 1
 
 
 def load_games(season_index=0, stage_index=REGULAR_SEASON_STAGE_INDEX, csv_path='MEGA_games.csv'):
@@ -33,7 +43,10 @@ def load_games(season_index=0, stage_index=REGULAR_SEASON_STAGE_INDEX, csv_path=
         for row in reader:
             if int(row.get('seasonIndex') or 0) != season_index or int(row.get('stageIndex') or 0) != stage_index:
                 continue
-            if stage_index == REGULAR_SEASON_STAGE_INDEX and not is_regular_season_game(row):
+            if stage_index == REGULAR_SEASON_STAGE_INDEX:
+                if not is_active_regular_season_game(row, season_index):
+                    continue
+            elif not is_current_game(row):
                 continue
             status = int(row['status']) if row['status'] else 1
             week = int(row['weekIndex']) if row['weekIndex'] else 0
@@ -51,20 +64,57 @@ def load_games(season_index=0, stage_index=REGULAR_SEASON_STAGE_INDEX, csv_path=
             })
     return games
 
-def generate_html(season_index=0):
-    teams_info = load_teams_data()
-    games = load_games(season_index)
-    
+def week18_state(games, teams):
+    """Require the complete regular-season schedule and all pre-Week 18 results."""
+    earlier_games = [g for g in games if g['week'] < FINAL_WEEK_INDEX]
+    final_games = [g for g in games if g['week'] == FINAL_WEEK_INDEX]
+    if not teams or any(not game['completed'] for game in earlier_games):
+        return 'unavailable'
+
+    def appearances(schedule):
+        return Counter(team for game in schedule for team in (game['home'], game['away']))
+
+    earlier_counts = {team: REGULAR_SEASON_GAMES_PER_TEAM - 1 for team in teams}
+    final_counts = {team: 1 for team in teams}
+    team_weeks = {(team, game['week']) for game in games for team in (game['home'], game['away'])}
+    if (appearances(earlier_games) != earlier_counts
+            or appearances(final_games) != final_counts
+            or len(team_weeks) != 2 * len(games)
+            or len({game['id'] for game in games}) != len(games)):
+        return 'unavailable'
+
+    return 'complete' if all(game['completed'] for game in final_games) else 'open'
+
+
+def create_simulator_html(teams_info, games):
+    state = week18_state(games, teams_info)
+    if state == 'unavailable':
+        return '''<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Week 18 Playoff Simulator</title>
+    <style>
+        body { font: 1rem/1.5 system-ui, sans-serif; color: #1e293b; }
+        main { max-width: 46rem; margin: 2rem auto; padding: 1rem; }
+        a { color: #1d4ed8; }
+    </style>
+</head>
+<body>
+    <main>
+        <a href="../index.html">MEGA League home</a>
+        <h1>Week 18 Playoff Simulator</h1>
+        <p>The simulator opens when all games through Week 17 are final and the Week 18 schedule is available.</p>
+        <p><a href="team_scenarios.html">Explore Team Scenarios</a></p>
+    </main>
+</body>
+</html>
+'''
+
     completed_games = [g for g in games if g['completed']]
-    week18_games = [g for g in games if g['week'] == 17 and not g['completed']]
-    
-    current_stats = calculate_team_stats(teams_info, completed_games, include_game_results=True, include_touchdowns=True)
-    
-    week18_games_json = json.dumps([{
-        'id': g['id'],
-        'home': g['home'],
-        'away': g['away']
-    } for g in week18_games])
+    week18_games = [g for g in games if g['week'] == FINAL_WEEK_INDEX]
+    week18_games_json = json.dumps(week18_games)
     
     teams_info_json = json.dumps(teams_info)
     completed_games_json = json.dumps([{
@@ -74,22 +124,18 @@ def generate_html(season_index=0):
         'away_score': g['away_score']
     } for g in completed_games])
     
-    current_standings = {}
-    with open('MEGA_teams.csv', 'r', encoding='utf-8') as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            team = row['displayName'].strip()
-            w = int(row['totalWins']) if row['totalWins'] else 0
-            l = int(row['totalLosses']) if row['totalLosses'] else 0
-            t = int(row['totalTies']) if row['totalTies'] else 0
-            current_standings[team] = {
-                'W': w,
-                'L': l,
-                'T': t,
-                'win_pct': (w + 0.5 * t) / (w + l + t) if (w + l + t) > 0 else 0
-            }
-    
+    current_stats = calculate_team_stats(teams_info, completed_games)
+    current_standings = {
+        team: {field: stats[field] for field in ('W', 'L', 'T', 'win_pct')}
+        for team, stats in current_stats.items()
+    }
     standings_json = json.dumps(current_standings)
+    final_results = state == 'complete'
+    subtitle = (
+        'All regular-season games are final.'
+        if final_results
+        else 'Choose outcomes for the remaining games to see a playoff seeding scenario.'
+    )
     
     html = f'''<!DOCTYPE html>
 <html lang="en">
@@ -206,6 +252,7 @@ def generate_html(season_index=0):
         }}
         .action-buttons {{
             display: flex;
+            flex-wrap: wrap;
             gap: 15px;
             justify-content: center;
             margin: 30px 0;
@@ -347,8 +394,16 @@ def generate_html(season_index=0):
         }}
         @media (max-width: 1024px) {{
             .main-grid, .conference-results {{
-                grid-template-columns: 1fr;
+                grid-template-columns: minmax(0, 1fr);
             }}
+        }}
+        @media (max-width: 540px) {{
+            body {{ padding: 8px; }}
+            .container, .games-section, .results-section, .conference, .game-card {{ padding: 12px; }}
+            h1 {{ font-size: 1.8rem; }}
+            .game-matchup, .game-buttons, .seed-header {{ flex-wrap: wrap; gap: 8px; }}
+            .game-btn {{ min-width: 0; }}
+            .team {{ font-size: 1rem; }}
         }}
         .hidden {{
             display: none;
@@ -357,9 +412,9 @@ def generate_html(season_index=0):
 </head>
 <body>
     <div class="container">
+        <a href="../index.html">MEGA League home</a>
         <h1>🏈 Week 18 Playoff Simulator</h1>
-        <div class="subtitle">Select game outcomes to see playoff seeding with tiebreaker explanations</div>
-        {f'<p class="subtitle">No unplayed Week 18 games are present in this snapshot.</p>' if not week18_games else ''}
+        <p class="subtitle">{subtitle}</p>
         
         <div class="main-grid">
             <div class="games-section">
@@ -373,14 +428,14 @@ def generate_html(season_index=0):
             </div>
         </div>
         
-        <div class="action-buttons">
+        <div class="action-buttons{' hidden' if final_results else ''}">
             <button class="btn btn-primary" onclick="simulatePlayoffs()">Calculate Playoff Seeding</button>
             <button class="btn btn-secondary" onclick="randomizeGames()">Randomize All Games</button>
             <button class="btn btn-secondary" onclick="resetGames()">Reset Selections</button>
         </div>
         
         <div id="results" class="results-section hidden">
-            <h2>Playoff Seeding Results</h2>
+            <h2>{'Final Playoff Seeding' if final_results else 'Scenario Playoff Seeding'}</h2>
             <div class="conference-results">
                 <div class="conference">
                     <h3>AFC Playoffs</h3>
@@ -395,7 +450,8 @@ def generate_html(season_index=0):
     </div>
     
     <script>
-        const week18Games = {week18_games_json};
+        const week18Schedule = {week18_games_json};
+        const week18Games = week18Schedule.filter(game => !game.completed);
         const teamsInfo = {teams_info_json};
         const completedGames = {completed_games_json};
         const currentStandings = {standings_json};
@@ -406,7 +462,7 @@ def generate_html(season_index=0):
             const afcGames = document.getElementById('afc-games');
             const nfcGames = document.getElementById('nfc-games');
             
-            week18Games.forEach(game => {{
+            week18Schedule.forEach(game => {{
                 const homeConf = teamsInfo[game.home].conference;
                 const container = homeConf === 'AFC' ? afcGames : nfcGames;
                 
@@ -427,6 +483,7 @@ def generate_html(season_index=0):
                             ${{game.home}}
                         </span>
                     </div>
+                    ${{game.completed ? `<p>Final: ${{game.away}} ${{game.away_score}}, ${{game.home}} ${{game.home_score}}</p>` : `
                     <div class="game-buttons">
                         <button class="game-btn" onclick="selectWinner('${{game.id}}', '${{game.away}}')">
                             <img src="${{awayLogo}}" class="team-logo-small" alt="${{game.away}}">
@@ -437,6 +494,7 @@ def generate_html(season_index=0):
                             ${{game.home}} Wins
                         </button>
                     </div>
+                    `}}
                 `;
                 container.appendChild(gameCard);
             }});
@@ -1361,15 +1419,17 @@ def generate_html(season_index=0):
         }}
         
         initializeGames();
+        if (week18Games.length === 0) simulatePlayoffs();
     </script>
 </body>
 </html>
 '''
-    
-    
-    with open('docs/week18_simulator.html', 'w', encoding='utf-8') as f:
-        f.write(html)
-    
+    return html
+
+
+def generate_html(season_index=0):
+    html = create_simulator_html(load_teams_data(), load_games(season_index))
+    Path('docs/week18_simulator.html').write_text(html, encoding='utf-8')
     print("Week 18 simulator generated: docs/week18_simulator.html")
 
 if __name__ == '__main__':

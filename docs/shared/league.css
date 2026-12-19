@@ -1,0 +1,83 @@
+:root {
+  --ink: #12243a;
+  --field: #103f38;
+  --muted: #516475;
+  --line: #d3dddf;
+  --lime: #c4f57c;
+}
+body.league {
+  font: 16px/1.45 system-ui, sans-serif;
+  color: var(--ink);
+  background: #f3f6f6;
+  margin: 0;
+}
+.league *, .league *::before, .league *::after { box-sizing: border-box }
+.league .wrap { width: min(1120px, 92%); margin: auto }
+.league header { background: white; border-bottom: 1px solid var(--line) }
+.league header .wrap, .league .briefing, .league .report, .league .scores div {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.league header .wrap { padding: 18px 0 }
+.league .brand { display: flex; align-items: center; font-size: 24px; font-weight: 950; letter-spacing: -.05em; font-style: italic }
+.league .brand::before { content: ''; width: 22px; height: 24px; background: repeating-linear-gradient(90deg, #12725b 0 5px, transparent 5px 8px); transform: skew(-20deg); margin: 0 10px 0 4px }
+.league .brand span { font-weight: 550; margin-left: .25em }
+.league header small, .league .pick label, .league .scores small {
+  font-size: 12px; font-weight: 750; text-transform: uppercase; letter-spacing: .08em;
+}
+.league .briefing {
+  margin-top: 24px; gap: 20px; color: white; border-radius: 18px; padding: 30px 36px;
+  background: linear-gradient(110deg, #102d35 12%, transparent 85%),
+              repeating-linear-gradient(108deg, transparent 0 81px, #ffffff0f 81px 83px), var(--field);
+}
+.league .briefing h1 { margin: 0; font-size: 16px; font-weight: 550; color: #e2f2ef }
+.league .week { font-size: clamp(42px, 6vw, 66px); font-weight: 850; line-height: 1.15; letter-spacing: -.05em }
+.league .briefing p { margin: 8px 0 0; font-size: 15px }
+.league progress { appearance: none; display: block; width: 100%; height: 6px; border: 0; border-radius: 6px; overflow: hidden; background: #46716b; margin-top: 10px }
+.league progress::-webkit-progress-bar { background: #46716b }
+.league progress::-webkit-progress-value { background: var(--lime) }
+.league progress::-moz-progress-bar { background: var(--lime) }
+.league .pick { min-width: 32%; max-width: 100%; min-height: 105px }
+.league .pick label { color: var(--lime) }
+.league .pick select { font: inherit; color: var(--ink); width: 100%; display: block; padding: 11px 14px; margin-top: 5px; background: white; border-radius: 8px; border: none; font-weight: 650 }
+.league .stamp { font: 12px/1.4 system-ui; color: var(--muted); text-align: right; margin: 8px 0 16px }
+.league h2 { font-size: 23px; letter-spacing: -.035em; margin: 0 0 12px }
+.league section { margin: 32px 0 }
+.league #actions, .league .grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px }
+.league .report { background: white; padding: 19px; gap: 10px; align-items: flex-start; color: inherit; text-decoration: none; border: 1px solid var(--line); border-radius: 12px }
+.league .report strong { display: block; font-size: 18px; line-height: 1.25; letter-spacing: -.02em }
+.league .report small { display: block; font-size: 14px; color: var(--muted); margin-top: 6px }
+.league .report i { font: 20px/1 system-ui; color: #13725a }
+.league #actions .report { border-top: 4px solid #19755f }
+.league #actions strong { font-size: 21px }
+.league .report:hover, .league .report:focus-visible { background: #edfbf3; border-color: #1d7b61 }
+.league :focus-visible, .mega-home:focus-visible { outline: 3px solid #2376dc; outline-offset: 3px }
+.league .scores { list-style: none; display: flex; gap: 10px; overflow-x: auto; margin: 0; padding: 0 0 10px; scroll-snap-type: x proximity; font-variant-numeric: tabular-nums }
+.league .scores li { padding: 10px 14px; background: white; border-radius: 10px; border: 1px solid var(--line); min-width: 182px; scroll-snap-align: start }
+.league .scores small { color: var(--muted); font-size: 11px }
+.league .scores div { gap: 8px; font-weight: 550; font-size: 14px; margin-top: 5px }
+.league .scores b { margin-left: auto }
+.league footer { padding: 20px 0 42px; display: flex; flex-wrap: wrap; gap: 10px 24px; border-top: 1px solid var(--line) }
+.league footer a, .league a:not(.report) { font-size: 14px; color: #116450 }
+a.mega-home { display: block; width: fit-content; color: #116450; padding: 10px 0; font: 650 14px/1.5 system-ui; text-decoration: none }
+a.mega-home:hover { text-decoration: underline }
+[data-performance-summary] { font: 13px/1.45 system-ui !important; color: #405568; background: #edf4f2; border: 0 !important; border-radius: 8px; padding: 10px 14px !important; margin: 0 auto 12px !important; max-width: 1200px; box-sizing: border-box }
+@media (max-width: 860px) {
+  .league .grid { grid-template-columns: repeat(2, minmax(0,1fr)) }
+  .league .briefing { padding: 24px }
+  .league .report { padding: 14px }
+}
+@media (max-width: 650px) {
+  .league .brand { font-size: 20px }
+  .league header small { font-size: 10px }
+  .league header .wrap { padding: 12px 0 }
+  .league .briefing { margin-top: 14px; padding: 18px; display: block }
+  .league .briefing h1 { font-size: 14px }
+  .league .pick { margin-top: 16px; min-height: 0 }
+  .league .briefing p { font-size: 14px }
+  .league #actions, .league .grid { grid-template-columns: 1fr; gap: 8px }
+  .league #actions .report { border: 1px solid var(--line); border-left: 4px solid #19755f; align-items: center; padding: 12px 14px }
+  .league #actions strong { font-size: 18px }
+  .league #actions small { margin-top: 2px; font-size: 13px }
+  .league section { margin: 24px 0 }
+  .league h2 { font-size: 20px }
+}

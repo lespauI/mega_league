@@ -52,6 +52,7 @@ def aggregate_player_usage(base_path):
         usage_data['ties'] = safe_float(team_info.get('totalTies', 0))
         
         total_games = usage_data["wins"] + usage_data["losses"] + usage_data["ties"]
+        usage_data["team_games"] = total_games
         usage_data["win_pct"] = (
             (usage_data["wins"] + 0.5 * usage_data["ties"]) / total_games
             if total_games > 0
@@ -72,6 +73,7 @@ def aggregate_player_usage(base_path):
         ]
         
         total_catches = sum(safe_float(r.get('recTotalCatches')) for r in team_receiving)
+        usage_data['total_catches'] = total_catches
         total_rec_yds = sum(safe_float(r.get('recTotalYds')) for r in team_receiving)
         total_rec_tds = sum(safe_float(r.get('recTotalTDs')) for r in team_receiving)
         
@@ -129,6 +131,7 @@ def aggregate_player_usage(base_path):
         usage_data['te1_catches'] = te_sorted[0][0] if len(te_sorted) > 0 else 0
         
         total_rushes = sum(safe_float(r.get('rushTotalAtt')) for r in team_rushing)
+        usage_data['rushing_attempts'] = total_rushes
         total_rush_yds = sum(safe_float(r.get('rushTotalYds')) for r in team_rushing)
         total_rush_tds = sum(safe_float(r.get('rushTotalTDs')) for r in team_rushing)
         

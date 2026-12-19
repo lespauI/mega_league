@@ -1,10 +1,10 @@
-> Current operating contracts: [root README](../README.md), [agent guide](../AGENTS.md), [data inputs](data_inputs.md), and [orchestration](orchestration.md). Documents named `*PLAN.md` and exploratory proposals are design history; check the implementation before treating their task lists or season examples as current requirements. Formula references remain authoritative for their documented calculations.
+> Current operating contracts: [root README](../README.md), [agent guide](../AGENTS.md), [data inputs](data_inputs.md), and [orchestration](orchestration.md). Older documents named `*PLAN.md` inside `spec/` and exploratory proposals are design history; check the implementation before treating their task lists or season examples as current requirements. Formula references remain authoritative for their documented calculations.
 
 # MEGA League Project Specs
 
 This folder contains concise specifications for each feature in the MEGA League NFL Stats Analysis project. Each spec outlines purpose, inputs, outputs, behavior, run commands, and acceptance criteria.
 
-For a high-level map of domains, inputs, orchestrators, outputs, and dashboards, start with the **“Architecture at a Glance”** section in the root `README.md`, then use the files below for per-feature details.
+Start with the [architecture](../README.md#architecture), [league analytics guide](league_analytics.md) and [improvement plan](../REFACTOR_PLAN.md). The [performance contract](force_win_exclusion.md) describes the two result scopes and game evidence.
 
 Scope covers scripts in `scripts/` and `stats_scripts/`, generated HTML/MD assets in `docs/`, and orchestration entries.
 
@@ -14,7 +14,7 @@ Index:
 - spec/sos_remaining_winpct.md — Remaining SoS (win% based)
 - spec/playoff_probabilities.md — Monte Carlo playoff probabilities
 - spec/playoff_race_table.md — NYT-style playoff race table
-- spec/playoff_race_report.md — Playoff race HTML + MD report
+- spec/playoff_race_report.md — Playoff race HTML report
 - spec/playoff_race_visualizations.md — Playoff PNG visuals (optional)
 - spec/draft_pick_race.md — Draft pick race analysis
 - spec/generate_index.md — Root index generator

@@ -1,22 +1,15 @@
-End-to-End Tests — Playwright
+# End-to-end tests
 
-Quick start
-- Install deps: `npm i && npx playwright install --with-deps`
-- Run tests: `npx playwright test`
-- Headed mode: `npm run test:e2e:headed`
-- UI mode: `npm run test:e2e:ui`
+The active Playwright suite uses one Chromium project. Install dependencies and the Chromium browser, then run the current-cycle smoke tests:
 
-Harness details
-- Base URL: `http://127.0.0.1:8000`
-- Static server: Playwright starts `python3 -m http.server 8000` automatically.
-- Target app: `http://127.0.0.1:8000/docs/roster_cap_tool/`
+```bash
+npm ci
+npx playwright install chromium
+npm run test:e2e:smoke
+```
 
-Notes
-- The tests do not require a build; the tool is a static app under `docs/`.
- - By default tests run headless; traces attach on first retry.
-- If the server is already running, Playwright reuses it.
+The smoke suite expects a current full build and checks active pages and browser tools. To run the full active E2E suite, use `npm run test:e2e`. Playwright starts a static server at `http://127.0.0.1:8000`; serve the repository root because pages load root CSVs and files under `output/`.
 
-Troubleshooting
-- Port conflicts: the harness uses port `8000`. If occupied locally, stop the other server or change `webServer.port` and `use.baseURL` consistently.
-- Missing browsers: run `npm run pw:install` to install Playwright browsers and system deps.
-- Traces: to inspect a local failure captured on retry, open the trace via `npx playwright show-trace <path-to-trace.zip>` found in `test-results/`.
+The Roster Cap Tool and Depth Chart were retired on December 19, 2026. Their source and historical checks are preserved in `archive/madden-27/roster-tools-2026-12-19/source.zip` and are not part of active E2E tests. Roster rankings and charts remain active.
+
+If port 8000 is occupied, stop the other server or update `webServer.port` and `use.baseURL` together in `playwright.config.ts`. Traces from retries are available under `test-results/` and can be opened with `npx playwright show-trace <path-to-trace.zip>`.

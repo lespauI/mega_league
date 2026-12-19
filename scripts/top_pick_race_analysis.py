@@ -34,6 +34,7 @@ def read_standings():
                 'team': team,
                 'W': w,
                 'L': l,
+                'T': int(row.get('T') or 0),
                 'win_pct': w / (w + l) if (w + l) > 0 else 0,
                 'remaining_sos': float(row['ranked_sos_avg']),
                 'past_sos': float(row['past_ranked_sos_avg']),
@@ -74,70 +75,39 @@ def get_draft_race(afc_divs, nfc_divs):
     return all_teams[:16]
 
 def create_markdown_report(bottom_teams):
-    report = []
-    report.append("# 📉 NFL MEGA League Draft Pick Race - Current Standings")
-    report.append("")
-    report.append("## Current Draft Order (by record)")
-    report.append("")
-    
-    report.append("### Top 3 Picks - QB Territory")
-    report.append("")
-    for i, team in enumerate(bottom_teams[:3], 1):
-        sos_impact = "🟢 Easy (might win games!)" if team['remaining_sos'] < 0.45 else "🔴 Brutal (tank secure)" if team['remaining_sos'] > 0.55 else "🟡 Balanced"
-        report.append(f"- **Pick {i}:** {team['team']} ({team['conf']}) - {team['W']}-{team['L']} | Remaining SOS: {team['remaining_sos']:.3f} {sos_impact}")
-    
-    report.append("")
-    report.append("### Top 10 Picks - Premium Talent")
-    report.append("")
-    for i, team in enumerate(bottom_teams[3:10], 4):
-        sos_impact = "🟢 Easy (risk of winning)" if team['remaining_sos'] < 0.45 else "🔴 Brutal (stay bottom)" if team['remaining_sos'] > 0.55 else "🟡 Balanced"
-        report.append(f"- **Pick {i}:** {team['team']} ({team['conf']}) - {team['W']}-{team['L']} | Remaining SOS: {team['remaining_sos']:.3f} {sos_impact}")
-    
-    report.append("")
-    report.append("### Picks 11-16 - Still Solid Value")
-    report.append("")
-    for i, team in enumerate(bottom_teams[10:16], 11):
-        sos_impact = "🟢 Easy" if team['remaining_sos'] < 0.45 else "🔴 Brutal" if team['remaining_sos'] > 0.55 else "🟡 Balanced"
-        report.append(f"- **Pick {i}:** {team['team']} ({team['conf']}) - {team['W']}-{team['L']} | Remaining SOS: {team['remaining_sos']:.3f} {sos_impact}")
-    
-    report.append("")
-    report.append("---")
-    report.append("")
-    report.append("## Key Tank Battles to Watch")
-    report.append("")
-    
-    report.append("### The #1 Pick Race")
-    report.append("")
-    top3 = bottom_teams[:3]
-    report.append(f"**{len(top3)} teams fighting for the top spot:**")
-    report.append("")
-    for team in top3:
+    report = [
+        "# MEGA League Draft Pick Race",
+        "",
+        "## Estimated draft order",
+        "",
+        "This estimate ranks teams by wins divided by wins plus losses. Ties appear",
+        "in the record and are omitted from this percentage. A team with no wins or",
+        "losses has a value of zero. Equal percentages are ordered by remaining",
+        "schedule difficulty, hardest first. The league's official draft rules",
+        "determine the actual order.",
+        "",
+        "| Estimated position | Team | Record | Remaining SoS |",
+        "| --- | --- | --- | --- |",
+    ]
+    for i, team in enumerate(bottom_teams, 1):
+        record = f"{team['W']}-{team['L']}-{team['T']}"
+        report.append(f"| {i} | {team['team']} ({team['conf']}) | {record} | {team['remaining_sos']:.3f} |")
+
+    report.extend([
+        "",
+        "## Projected records for the first three teams",
+        "",
+        "This estimate weights remaining games by schedule difficulty. Existing ties",
+        "carry through the projection.",
+        "",
+    ])
+    for team in bottom_teams[:3]:
         expected_wins = team['W'] + (team['remaining_games'] * (1.0 - team['remaining_sos']))
-        report.append(f"- **{team['team']}** ({team['W']}-{team['L']}): Projected final record ~{expected_wins:.1f}-{team['L'] + (team['remaining_games'] * team['remaining_sos']):.1f}")
-    report.append("")
-    
-    report.append("### SOS Impact on Draft Position")
-    report.append("")
-    report.append("**Teams with EASY remaining schedule (danger of winning):**")
-    report.append("")
-    easy_sos = sorted([t for t in bottom_teams if t['remaining_sos'] < 0.45], key=lambda x: x['remaining_sos'])
-    for team in easy_sos[:5]:
-        report.append(f"- **{team['team']}**: SOS {team['remaining_sos']:.3f} - Currently {team['W']}-{team['L']} → Risk of sliding down draft board!")
-    
-    report.append("")
-    report.append("**Teams with BRUTAL remaining schedule (tank secure):**")
-    report.append("")
-    hard_sos = sorted([t for t in bottom_teams if t['remaining_sos'] > 0.55], key=lambda x: x['remaining_sos'], reverse=True)
-    for team in hard_sos[:5]:
-        report.append(f"- **{team['team']}**: SOS {team['remaining_sos']:.3f} - Currently {team['W']}-{team['L']} → Draft position locked in!")
-    
-    report.append("")
-    report.append("---")
-    report.append("")
-    report.append("*Lower SOS = Higher chance of winning games = Worse draft pick*")
-    report.append("*Higher SOS = Higher chance of losing = Better draft pick*")
-    
-    return '\n'.join(report)
+        expected_losses = team['L'] + (team['remaining_games'] * team['remaining_sos'])
+        report.append(f"- **{team['team']}** ~{expected_wins:.1f}-{expected_losses:.1f}-{team['T']}")
+
+    return '\n'.join(report) + '\n'
+
 
 def main():
     os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -156,10 +126,6 @@ def main():
     print("="*80)
     print("\nGenerated files:")
     print("  - output/draft_race/draft_race_report.md")
-    print("\nKey findings:")
-    print("  Top 3: Battle for #1 overall pick is tight!")
-    print("  Watch teams with low SOS - they might win games and lose draft position")
-    print("  Teams with brutal remaining schedules have their tank secured!")
 
 if __name__ == "__main__":
     main()

@@ -4,7 +4,7 @@ Script
 - `stats_scripts/aggregate_player_usage.py`
 
 Purpose
-- Calculate team-level distribution metrics for passing targets and rushing attempts; attach selected efficiency stats.
+- Calculate team-level distribution metrics for catches and rushing attempts; attach selected efficiency stats.
 
 Inputs
 - `output/player_team_stints.csv` (per-team/per-player offensive stints; adjusted for trades)
@@ -13,7 +13,8 @@ Inputs
 
 Outputs
 - `output/team_player_usage.csv` with columns including:
-  - wr/te/rb target shares, WR1/WR2/WR3 shares & names, top3_share
+  - `team_games`, `total_catches` and `rushing_attempts` provide eligible sample sizes.
+  - `*_target_share` fields measure shares of catches by position. The `wr1` through `wr3` fields identify leading receivers across positions with at least five catches. The rushing leaders need at least ten attempts. Shares use the full team total.
   - pass_concentration (HHI*10000), rush_concentration (HHI*10000)
   - TE1 name/catches, RB1/RB2 shares, RBBC flag
   - derived styles: pass_distribution_style, rush_distribution_style
@@ -28,16 +29,16 @@ Behavior
   - Uses the **adjusted** stint fields (`recTotalCatches`, `rushTotalAtt`, etc.) so that traded players’ contributions
     match the trade-aware splits used in `team_aggregated_stats.csv`.
 - Computes shares and concentration indices from stint rows that belong to each canonical team; a traded player only
-  contributes usage to the teams that appear in their stints, and their stints are already scaled when needed.
+  contributes usage to the teams that appear in their stints, and the [performance stage](force_win_exclusion.md) has already reconciled duplicate records.
 - Determines usage style heuristics (Concentrated/Balanced/Spread; Bellcow/RBBC/Feature Back).
 - Is consistent with the trade-aware contracts enforced by:
   - `output/player_team_stints.csv` (per-team/per-player season stints).
   - `scripts/verify_trade_stats.py` (invariant checks and traded-players report).
 
 Run
-- `python3 stats_scripts/aggregate_player_usage.py`
+- Use `python3 scripts/run_all.py` for a new snapshot or `python3 scripts/run_all_stats.py` after a matching full build.
 
 Acceptance Criteria
 - CSV exists with one row per team.
-- Shares sum logically (e.g., WR/TE/RB target shares ≈ 100% when data present).
+- Shares sum logically (e.g., WR/TE/RB catch shares ≈ 100% when data present).
 - Joins to aggregated team stats populate efficiency fields when available.

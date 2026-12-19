@@ -2,6 +2,29 @@
     // available so the dynamic module remains anchored under project subpaths.
     const ELO_SOS_MODULE_URL = new URL('./elo_sos.js', document.currentScript.src).href;
 
+    function chartWidth(holder) {
+      return Math.max(220, Math.min(1080, holder.node().clientWidth - 16));
+    }
+
+    function bindTooltip(marks, describe) {
+      const tip = d3.select('body').selectAll('.tooltip').data([0]).join('div')
+        .attr('class', 'tooltip').attr('role', 'tooltip').style('display', 'none');
+      function show(event, row) {
+        const box = event.currentTarget.getBoundingClientRect();
+        tip.text(describe(row)).style('display', 'block');
+        const rect = tip.node().getBoundingClientRect();
+        tip.style('left', Math.max(6, Math.min(box.left, innerWidth - rect.width - 6)) + 'px')
+          .style('top', Math.max(6, box.top - rect.height - 8) + 'px');
+      }
+      const close = () => tip.style('display', 'none');
+      marks.attr('tabindex', 0).attr('aria-label', describe)
+        .on('mouseenter focus click', show).on('mouseleave blur', close)
+        .on('keydown', (event, row) => {
+          if (event.key === 'Escape') close();
+          if (event.key === 'Enter') show(event, row);
+        });
+    }
+
     // Shared helpers
     function fmt3(x) { return d3.format('.3f')(x); }
     function fmt1(x) { return d3.format('.1f')(x); }
@@ -70,9 +93,10 @@
     // BARS RENDERING
     function drawBars(holder, rows, cfg) {
       const data = rows.slice().sort((a,b) => (+a.rank) - (+b.rank));
-      const margin = { top: 14, right: 24, bottom: 10, left: 180 };
+      if (!data.length) return;
+      const width = chartWidth(holder);
+      const margin = { top: 28, right: 22, bottom: 10, left: width < 500 ? 124 : 180 };
       const rowH = 26;
-      const width = 1080;
       const height = margin.top + margin.bottom + rowH * data.length + 10;
       const innerW = width - margin.left - margin.right;
 
@@ -85,7 +109,7 @@
 
       g.append('g')
         .attr('transform', `translate(0,0)`) 
-        .call(d3.axisTop(x).ticks(6).tickSize(-rowH * data.length).tickPadding(6))
+        .call(d3.axisTop(x).ticks(width < 500 ? 2 : 6).tickSize(-rowH * data.length).tickPadding(6))
         .call(s => s.selectAll('.tick line').attr('stroke', '#efefef'))
         .call(s => s.select('.domain').attr('stroke', '#dcdcdc'));
 
@@ -93,9 +117,8 @@
       const avgX = x(leagueAvg);
       g.append('line').attr('x1', avgX).attr('x2', avgX).attr('y1', 0).attr('y2', rowH * data.length)
         .attr('stroke', '#999').attr('stroke-dasharray', '6,4').attr('stroke-width', 1.5);
-      g.append('text').attr('x', avgX + 6).attr('y', 12).attr('class','avgLineLabel').text('League Avg ' + fmt3(leagueAvg));
+      holder.append('p').text('League average · ' + fmt3(leagueAvg));
 
-      const tip = d3.select('body').append('div').attr('class','tooltip').style('display', 'none');
 
       const bar = g.selectAll('.bar').data(data, d => d.team).join('g').attr('class','bar')
         .attr('transform', d => `translate(0,${y(d.team)})`);
@@ -106,19 +129,10 @@
         .attr('width', d => x(+d.avg_opp_elo))
         .attr('height', y.bandwidth())
         .attr('fill', d => (+d.plus_minus_vs_avg >= 0) ? 'var(--red)' : 'var(--blue)')
-        .attr('opacity', 0.75)
-        .on('mouseenter', function(evt, d){
-          const html = `<strong>${d.team}</strong>`+
-            `<br>Rank: ${d.rank}`+
-            `<br>Games: ${d.games}`+
-            `<br>Avg Opp ELO: ${fmt3(+d.avg_opp_elo)}`+
-            `<br>+/- vs Avg: ${(+d.plus_minus_vs_avg>=0?'+':'') + fmt3(+d.plus_minus_vs_avg)}`;
-          tip.style('display','block').html(html);
-        })
-        .on('mousemove', (evt)=> tip.style('left', (evt.pageX+12)+'px').style('top',(evt.pageY-28)+'px'))
-        .on('mouseleave', ()=> tip.style('display','none'));
+        .attr('opacity', 0.75);
+      bindTooltip(bar, d => `${d.team} · #${d.rank} · ${d.games} games · Avg opponent ELO ${fmt3(d.avg_opp_elo)} · Δ ${fmt3(d.plus_minus_vs_avg)}`);
 
-      const labels = svg.append('g').attr('transform', `translate(12,${margin.top})`);
+      const labels = svg.append('g').attr('transform', `translate(3,${margin.top})`);
       const lab = labels.selectAll('.label').data(data, d => d.team).join('g').attr('class','label')
         .attr('transform', d => `translate(0,${y(d.team) + (y.bandwidth()/2)})`);
       lab.append('image')
@@ -132,7 +146,7 @@
         .attr('x', 26)
         .attr('y', 4)
         .attr('fill', '#333')
-        .attr('font-size', 13)
+        .attr('font-size', width < 500 ? 11 : 13)
         .text(d => `#${d.rank}  ${d.team}`);
 
       if (cfg && cfg.title) {
@@ -144,7 +158,10 @@
     function setup() {
       // Tabs behavior
       function activate(tabId) {
-        document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab===tabId));
+        document.querySelectorAll('.tab').forEach(t => {
+          t.classList.toggle('active', t.dataset.tab === tabId);
+          t.setAttribute('aria-pressed', String(t.dataset.tab === tabId));
+        });
         document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id===tabId));
       }
 
@@ -273,6 +290,9 @@
         legendBands.append('span')
           .text(color => opponentColor.invertExtent(color).map(legendFormat).join('–'));
 
+        const oTeam = d3.select('#o_team');
+        oTeam.append('option').attr('value','').text('All teams');
+        allRows.map(row => row.team).sort().forEach(name => oTeam.append('option').text(name));
         const oConfSel = d3.select('#o_conf');
         const oDivSel = d3.select('#o_div');
         oConfSel.append('option').attr('value','ALL').text('All Conferences');
@@ -301,7 +321,9 @@
             const oppCell = row.append('td');
             const wrap = oppCell.append('div').attr('class','opp-row');
             opps.forEach(g => {
-              const badge = wrap.append('div').attr('class','opp-badge').style('background', opponentColor(g.elo)).style('border-color', 'rgba(0,0,0,.12)');
+              const badge = wrap.append('div').attr('class','opp-badge').style('border-color', 'rgba(0,0,0,.12)');
+              badge.style('background', d3.interpolateRgb(opponentColor(g.elo), '#fff')(0.7));
+              badge.append('b').text(`W${g.week + 1} ${g.homeAway === 'away' ? '@' : 'vs'}`);
               if (g.logoUrl) badge.append('img').attr('class','opp-logo').attr('src', g.logoUrl).attr('alt', g.opponent);
               badge.append('span').text(g.opponent);
               badge.append('span').attr('class','opp-elo').text((g.elo != null && isFinite(+g.elo) && +g.elo !== 0) ? fmt1(+g.elo) : '—');
@@ -310,13 +332,23 @@
         }
         function redrawOppTable() {
           let rows = applyFilters(allRows, oConfSel.node(), oDivSel.node());
-          // Enrich with logoUrl if not already
-          rows = rows.map(r => r);
+          const team = oTeam.property('value');
+          if (team) rows = rows.filter(row => row.team === team);
           renderOppTable(rows);
           d3.select('#opp-rowcount').text(rows.length);
         }
-        oConfSel.on('change', () => { refreshODivisions(); redrawOppTable(); });
-        oDivSel.on('change', () => redrawOppTable());
+        oTeam.on('change', () => {
+          oConfSel.property('value', 'ALL');
+          refreshODivisions();
+          redrawOppTable();
+        });
+        oConfSel.on('change', () => { oTeam.property('value',''); refreshODivisions(); redrawOppTable(); });
+        oDivSel.on('change', () => { oTeam.property('value',''); redrawOppTable(); });
+        const requestedTeam = new URLSearchParams(location.search).get('team');
+        if (allRows.some(row => row.team === requestedTeam)) {
+          oTeam.property('value', requestedTeam);
+          activate('opps-view');
+        }
         redrawOppTable();
 
         // SCATTER INIT (Own ELO vs SoS)
@@ -338,8 +370,8 @@
           const data = rows.filter(d => Number.isFinite(d.own_elo) && Number.isFinite(d.avg_opp_elo));
           if (!data.length) return;
           const margin = { top: 24, right: 32, bottom: 48, left: 60 };
-          const width = 1080;
-          const height = 600;
+          const width = chartWidth(holder);
+          const height = width < 500 ? 350 : 600;
           const innerW = width - margin.left - margin.right;
           const innerH = height - margin.top - margin.bottom;
 
@@ -354,7 +386,7 @@
           // Grid
           g.append('g')
             .attr('transform', `translate(0,${innerH})`)
-            .call(d3.axisBottom(x).ticks(6).tickSize(-innerH).tickPadding(6))
+            .call(d3.axisBottom(x).ticks(width < 500 ? 3 : 6).tickSize(-innerH).tickPadding(6))
             .call(s => s.selectAll('.tick line').attr('stroke', '#efefef'))
             .call(s => s.select('.domain').attr('stroke', '#dcdcdc'));
           g.append('g')
@@ -418,7 +450,6 @@
             .attr('x2', x(xR)).attr('y2', y(m*xR + b))
             .attr('stroke', '#777').attr('stroke-width', 2).attr('opacity', .95);
 
-          const tip = d3.select('body').append('div').attr('class','tooltip').style('display','none');
 
           const node = g.selectAll('.pt').data(data, d => d.team).join('g').attr('class','pt')
             .attr('transform', d => `translate(${x(+d.own_elo)},${y(+d.avg_opp_elo)})`);
@@ -434,18 +465,8 @@
             .attr('y', -14)
             .attr('width', 28)
             .attr('height', 28)
-            .attr('opacity', 0.95)
-            .on('mouseenter', function(evt, d){
-              const trend = m * +d.own_elo + b;
-              const delta = (+d.avg_opp_elo - trend);
-              const html = `<strong>${d.team}</strong>`+
-                `<br>Own ELO: ${fmt1(+d.own_elo)}`+
-                `<br>Avg Opp ELO: ${fmt1(+d.avg_opp_elo)}`+
-                `<br>Δ vs trend: ${(delta>=0?'+':'') + fmt1(delta)}`;
-              tip.style('display','block').html(html);
-            })
-            .on('mousemove', (evt)=> tip.style('left', (evt.pageX+12)+'px').style('top',(evt.pageY-28)+'px'))
-            .on('mouseleave', ()=> tip.style('display','none'));
+            .attr('opacity', 0.95);
+          bindTooltip(node, d => `${d.team} · ELO ${fmt1(d.own_elo)} · Avg opponent ${fmt1(d.avg_opp_elo)} · Δ vs trend ${fmt1(d.avg_opp_elo - (m*d.own_elo + b))}`);
 
           const legend = d3.select('#scatter-legend');
           legend.html('');
@@ -470,6 +491,29 @@
         sConfSel.on('change', () => { refreshSDivisions(); redrawScatter(); });
         sDivSel.on('change', () => redrawScatter());
         redrawScatter();
+        // Recompute axes when a hidden tab becomes visible or its container changes width.
+        const sizes = new WeakMap();
+        const observer = new ResizeObserver(entries => {
+          for (const {target, contentRect} of entries) {
+            const width = Math.floor(contentRect.width);
+            if (!width || sizes.get(target) === width) continue;
+            sizes.set(target, width);
+            if (target.id === 'bars-root') redrawBars();
+            else redrawScatter();
+          }
+        });
+        observer.observe(document.querySelector('#bars-root'));
+        observer.observe(document.querySelector('#scatter-root'));
+        document.querySelectorAll('th[data-key]').forEach(th => {
+          th.tabIndex = 0;
+          th.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); th.click(); }
+          });
+        });
+        document.addEventListener('pointerdown', event => {
+          if (!event.target.closest('.pt,.bar')) d3.select('.tooltip').style('display', 'none');
+        });
+        window.addEventListener('scroll', () => d3.select('.tooltip').style('display','none'), true);
       }).catch(err => {
         console.error(err);
         d3.select('#error').text('Error loading data: ' + err);
