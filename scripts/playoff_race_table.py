@@ -8,6 +8,8 @@ except ImportError:
 import os
 import json
 import random
+from html import escape
+from urllib.parse import urlencode
 from collections import defaultdict
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -35,7 +37,7 @@ GAME_WIN_PROB_MAX = 0.75
 
 
 from pathlib import Path
-from mega.inputs.games import is_regular_season_game
+from mega.inputs.games import is_active_regular_season_game
 from mega.inputs.performance import analytics_path
 
 def load_power_rankings(season_index=0):
@@ -100,8 +102,7 @@ def read_standings(season_index=0, elo_source_week=None):
         reader = csv.DictReader(f)
         for row in reader:
             status = row.get('status', '').strip()
-            row_season_index = int(row.get('seasonIndex', -1))
-            if status == '1' and row_season_index == season_index and is_regular_season_game(row):
+            if status == '1' and is_active_regular_season_game(row, season_index):
                 home = row['homeTeam'].strip()
                 away = row['awayTeam'].strip()
                 week_index = int(row.get('weekIndex', 0))
@@ -172,11 +173,18 @@ def read_standings(season_index=0, elo_source_week=None):
     
     return afc_divs, nfc_divs, teams_div
 
-def get_division_leader_prob(team_name, div_teams, probabilities):
-    return probabilities.get(team_name, {}).get('division_win_probability', 0)
+def simulation_estimate(team_probabilities, key):
+    return team_probabilities.get('simulation_probabilities', {}).get(key, team_probabilities.get(key))
 
-def get_round1_bye_prob(team_name, all_div_leaders, probabilities):
-    return probabilities.get(team_name, {}).get('bye_probability', 0)
+
+def format_probability(probability, decimals=0):
+    if probability is None:
+        return '—'
+    if 0 < probability < 1:
+        return '&lt;1%'
+    if 99 < probability < 100:
+        return '&gt;99%'
+    return f'{probability:.{decimals}f}%'
 
 def calculate_superbowl_probabilities(season_index=0, elo_source_week=None, simulations=10000):
     try:
@@ -205,16 +213,16 @@ def get_playoff_tooltip(playoff_prob, team_name, team_data):
     wins = team_data['W']
     losses = team_data['L']
     ties = team_data['T']
-    remaining = team_data['remaining_games']
+    remaining = len(team_data.get('remaining_opponents', []))
     
     record_str = f"{wins}-{losses}-{ties}" if ties > 0 else f"{wins}-{losses}"
     
     return f'''<div class="prob-tooltip">
-        <strong>Вероятность выхода в плей-офф: {playoff_prob:.0f}%</strong><br><br>
+        <strong>Вероятность выхода в плей-офф: {format_probability(playoff_prob)}</strong><br><br>
         Рассчитано методом Монте-Карло (10 000 симуляций):<br>
         • Текущий счёт: {record_str}<br>
         • Осталось игр: {remaining}<br>
-        • В {playoff_prob:.0f}% симуляций команда попала в топ-7 конференции<br><br>
+        • В {format_probability(playoff_prob)} симуляций команда попала в топ-7 конференции<br><br>
         Сила команды: 70% Win% + 30% SoS (без Force Win). Вероятность — отношение силы команды к сумме сил, в пределах 25–75%.
     </div>'''
 
@@ -229,31 +237,29 @@ def get_division_tooltip(div_prob, team_name, div_teams, probabilities):
     
     leader = div_teams[0]
     leader_name = leader['team']
-    leader_prob = probabilities.get(leader_name, {}).get('division_win_probability', 0)
+    leader_prob = simulation_estimate(probabilities.get(leader_name, {}), 'division_win_probability')
     leader_record_str = f"{leader['W']}-{leader['L']}-{leader['T']}" if leader['T'] > 0 else f"{leader['W']}-{leader['L']}"
     
     if position == 1:
         return f'''<div class="prob-tooltip">
-            <strong>Вероятность победы в дивизионе: {div_prob:.0f}%</strong><br><br>
+            <strong>Вероятность победы в дивизионе: {format_probability(div_prob)}</strong><br><br>
             Рассчитано методом Монте-Карло (10 000 симуляций):<br>
             • Текущий счёт: {record_str}<br>
             • Лидер дивизиона<br>
-            • В {div_prob:.0f}% симуляций команда выиграла дивизион<br><br>
+            • В {format_probability(div_prob)} симуляций команда выиграла дивизион<br><br>
             Учитывается расписание, сила команд и тайбрейкеры.
         </div>'''
     else:
-        gap = leader['win_pct'] - team['win_pct']
         return f'''<div class="prob-tooltip">
-            <strong>Вероятность победы в дивизионе: {div_prob:.0f}%</strong><br><br>
+            <strong>Вероятность победы в дивизионе: {format_probability(div_prob)}</strong><br><br>
             Рассчитано методом Монте-Карло (10 000 симуляций):<br>
             • Текущий счёт: {record_str}<br>
-            • Лидер: {leader_name} ({leader_record_str}, {leader_prob:.0f}%)<br>
-            • В {div_prob:.0f}% симуляций команда выиграла дивизион<br><br>
+            • Лидер: {leader_name} ({leader_record_str}, {format_probability(leader_prob)})<br>
+            • В {format_probability(div_prob)} симуляций команда выиграла дивизион<br><br>
             Учитывается расписание, сила команд и тайбрейкеры.
         </div>'''
 
-def get_bye_tooltip(bye_prob, team_name, all_div_leaders, probabilities):
-    playoff_prob = probabilities.get(team_name, {}).get('playoff_probability', 0)
+def get_bye_tooltip(bye_prob, team_name, probabilities):
     team_wins = probabilities.get(team_name, {}).get('W', 0)
     
     if bye_prob == 0:
@@ -266,17 +272,16 @@ def get_bye_tooltip(bye_prob, team_name, all_div_leaders, probabilities):
         </div>'''
     
     return f'''<div class="prob-tooltip">
-        <strong>Вероятность первого раунда бай: {bye_prob:.0f}%</strong><br><br>
+        <strong>Вероятность первого раунда бай: {format_probability(bye_prob)}</strong><br><br>
         Рассчитано методом Монте-Карло (10 000 симуляций):<br>
         • Текущий счёт: {team_wins} побед<br>
-        • В {bye_prob:.0f}% симуляций команда была посевом #1<br><br>
+        • В {format_probability(bye_prob)} симуляций команда была посевом #1<br><br>
         Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
     </div>'''
 
-def get_superbowl_tooltip(sb_prob, playoff_prob, div_prob, bye_prob, team_elo, 
-                          is_top_seed):
+def get_superbowl_tooltip(sb_prob):
     return f'''<div class="prob-tooltip">
-        <strong>Выход в Супербоул: {sb_prob:.1f}%</strong><br><br>
+        <strong>Выход в Супербоул: {format_probability(sb_prob)}</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -314,7 +319,6 @@ def create_html_table(afc_divs, nfc_divs, probabilities, superbowl_probabilities
             padding: 0;
             margin: 0;
             color: #1a1a1a;
-            overflow-x: hidden;
         }
         .container { 
             max-width: 1400px; 
@@ -331,7 +335,7 @@ def create_html_table(afc_divs, nfc_divs, probabilities, superbowl_probabilities
         
         .conferences-wrapper {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 0;
         }
         h1 { 
@@ -351,6 +355,8 @@ def create_html_table(afc_divs, nfc_divs, probabilities, superbowl_probabilities
             margin-top: 4px;
         }
         
+        .table-scroll { overflow-x: auto; }
+        .table-scroll:focus-visible { outline: 2px solid #2563eb; outline-offset: -2px; }
         .conference-section {
             padding: 0;
             border-top: 2px solid #e5e5e5;
@@ -370,6 +376,7 @@ def create_html_table(afc_divs, nfc_divs, probabilities, superbowl_probabilities
         }
         
         table {
+            min-width: 35rem;
             width: 100%;
             border-collapse: collapse;
             font-size: 1em;
@@ -405,6 +412,7 @@ def create_html_table(afc_divs, nfc_divs, probabilities, superbowl_probabilities
         tbody tr:hover {
             background: #fafafa;
         }
+        tbody tr[aria-current="true"] { outline: 2px solid #2563eb; outline-offset: -2px; }
         
         .division-group {
             border-bottom: 2px solid #e5e5e5;
@@ -424,11 +432,11 @@ def create_html_table(afc_divs, nfc_divs, probabilities, superbowl_probabilities
             font-weight: 600;
             font-size: 1em;
             color: #1a1a1a;
-            cursor: pointer;
+            text-decoration: none;
             transition: color 0.2s;
         }
         
-        .team-cell:hover {
+        .team-cell:hover, .team-cell:focus-visible {
             color: #2563eb;
             text-decoration: underline;
         }
@@ -438,14 +446,6 @@ def create_html_table(afc_divs, nfc_divs, probabilities, superbowl_probabilities
             height: 28px;
             object-fit: contain;
         }
-        
-        .team-status {
-            font-size: 0.85em;
-            margin-left: 4px;
-        }
-        
-        .clinched { color: #16a34a; }
-        .eliminated { color: #dc2626; }
         
         .record-cell {
             text-align: center;
@@ -469,6 +469,7 @@ def create_html_table(afc_divs, nfc_divs, probabilities, superbowl_probabilities
         .sos-hard { background: #fee2e2; color: #991b1b; }
         
         .sos-tooltip {
+            display: none;
             position: absolute;
             bottom: 100%;
             left: 50%;
@@ -550,6 +551,7 @@ def create_html_table(afc_divs, nfc_divs, probabilities, superbowl_probabilities
         }
         
         .prob-tooltip {
+            display: none;
             position: absolute;
             bottom: 100%;
             left: 50%;
@@ -652,7 +654,7 @@ def create_html_table(afc_divs, nfc_divs, probabilities, superbowl_probabilities
         
         @media (max-width: 1200px) {
             .conferences-wrapper {
-                grid-template-columns: 1fr;
+                grid-template-columns: minmax(0, 1fr);
             }
             .conference-section:nth-child(2) {
                 border-left: none;
@@ -675,6 +677,7 @@ def create_html_table(afc_divs, nfc_divs, probabilities, superbowl_probabilities
             }
         }
         .floating-report-tooltip {
+            display: block;
             position: fixed !important;
             inset: auto;
             bottom: auto !important;
@@ -700,6 +703,7 @@ def create_html_table(afc_divs, nfc_divs, probabilities, superbowl_probabilities
 <body>
     <div class="container">
         <div class="header">
+            <a id="home-link" href="../index.html">MEGA League home</a>
             <h1>🏈 MEGA League Playoff Race</h1>
             <div class="subtitle">''' + (f'Week {week}' if week is not None else 'Current') + ''' Standings & Playoff Probabilities</div>
             <div class="updated">Updated ''' + now.strftime('%b %d, %Y at %I:%M %p ET') + '''</div>
@@ -709,27 +713,9 @@ def create_html_table(afc_divs, nfc_divs, probabilities, superbowl_probabilities
 ''')
     
     for conf_name, divs in [('AFC', afc_divs), ('NFC', nfc_divs)]:
-        all_div_leaders = []
-        for div_name in divs:
-            if divs[div_name]:
-                all_div_leaders.append(divs[div_name][0])
-        
-        all_conf_teams = []
-        for div_name in divs:
-            all_conf_teams.extend(divs[div_name])
-        
-        top_bye_team = None
-        max_bye_prob = 0
-        for team_data in all_conf_teams:
-            team_name = team_data['team']
-            bye_prob = get_round1_bye_prob(team_name, all_div_leaders, probabilities)
-            if bye_prob > max_bye_prob:
-                max_bye_prob = bye_prob
-                top_bye_team = team_name
-        
         html.append(f'        <div class="conference-section">')
         html.append(f'            <div class="conference-header">{conf_name}</div>')
-        html.append('            <table>')
+        html.append(f'            <div class="table-scroll" tabindex="0" role="region" aria-label="{conf_name} standings and probability table"><table>')
         html.append('                <thead>')
         html.append('                    <tr>')
         html.append('                        <th>DIV.</th>')
@@ -752,37 +738,25 @@ def create_html_table(afc_divs, nfc_divs, probabilities, superbowl_probabilities
                 team_name = team_data['team']
                 prob_data = probabilities.get(team_name, {})
                 
-                playoff_prob = prob_data.get('playoff_probability', 0)
-                div_prob = get_division_leader_prob(team_name, teams, probabilities)
-                bye_prob = get_round1_bye_prob(team_name, all_div_leaders, probabilities)
-                quality_of_wins = team_data.get('past_ranked_sos_avg', 0.5)
-                is_top_seed = (team_name == top_bye_team)
-                win_pct = team_data.get('performance_win_pct', team_data.get('win_pct', 0.5))
-                past_sos = quality_of_wins
-                win_streak = team_data.get('win_streak', 0)
-                power_rank = team_data.get('power_rank', 16)
-                team_elo = team_data.get('elo', 1200.0)
-                
+                playoff_prob = simulation_estimate(prob_data, 'playoff_probability')
+                div_prob = simulation_estimate(prob_data, 'division_win_probability')
+                bye_prob = simulation_estimate(prob_data, 'bye_probability')
+
                 sb_prob = superbowl_probabilities[team_name]
 
                 sos = team_data['remaining_sos']
                 logo_url = team_data.get('logo_url', '')
                 
                 def get_prob_class(prob):
+                    if prob is None: return 'prob-0'
                     if prob >= 100: return 'prob-100'
                     elif prob >= 90: return 'prob-90-99'
                     elif prob >= 75: return 'prob-75-89'
                     elif prob >= 50: return 'prob-50-74'
                     elif prob >= 25: return 'prob-25-49'
                     elif prob >= 10: return 'prob-10-24'
-                    elif prob >= 1: return 'prob-1-9'
+                    elif prob > 0: return 'prob-1-9'
                     else: return 'prob-0'
-                
-                status = ''
-                if playoff_prob >= 95:
-                    status = '<span class="team-status clinched">✓</span>'
-                elif playoff_prob < 5:
-                    status = '<span class="team-status eliminated">✗</span>'
                 
                 sos_badge_class = 'sos-badge'
                 if sos < 0.45:
@@ -806,31 +780,29 @@ def create_html_table(afc_divs, nfc_divs, probabilities, superbowl_probabilities
                 
                 row_class = 'division-group' if idx == len(teams) - 1 else ''
                 
-                logo_html = f'<img src="{logo_url}" class="team-logo" alt="{team_name}">' if logo_url else ''
+                logo_html = f'<img src="{logo_url}" class="team-logo" alt="">' if logo_url else ''
                 
                 playoff_tooltip = get_playoff_tooltip(playoff_prob, team_name, team_data)
                 div_tooltip = get_division_tooltip(div_prob, team_name, teams, probabilities)
-                bye_tooltip = get_bye_tooltip(bye_prob, team_name, all_div_leaders, probabilities)
-                sb_tooltip = get_superbowl_tooltip(
-                    sb_prob, playoff_prob, div_prob, bye_prob, team_elo, 
-                    is_top_seed
-                )
-                
+                bye_tooltip = get_bye_tooltip(bye_prob, team_name, probabilities)
+                sb_tooltip = get_superbowl_tooltip(sb_prob)
+                scenario_link = 'team_scenarios.html?' + urlencode({'team': team_name})
+
                 record_display = f'{team_data["W"]}-{team_data["L"]}-{team_data["T"]}' if team_data["T"] > 0 else f'{team_data["W"]}-{team_data["L"]}'
                 
-                html.append(f'                    <tr class="{row_class}">')
+                html.append(f'                    <tr class="{row_class}" data-team="{escape(team_name)}">')
                 html.append(f'                        <td class="div-cell">{div_short if idx == 0 else ""}</td>')
-                html.append(f'                        <td><div class="team-cell">{logo_html}<span>{team_name}{status}</span></div></td>')
+                html.append(f'                        <td><a class="team-cell" href="{scenario_link}" target="_top">{logo_html}<span>{escape(team_name)}</span></a></td>')
                 html.append(f'                        <td class="record-cell">{record_display}</td>')
                 html.append(f'                        <td class="record-cell"><span class="{sos_badge_class}">{sos:.3f}{tooltip_html}</span></td>')
-                html.append(f'                        <td class="prob-cell {get_prob_class(playoff_prob)}"><span class="prob-wrapper">{playoff_prob:.0f}%{playoff_tooltip}</span></td>')
-                html.append(f'                        <td class="prob-cell {get_prob_class(div_prob)}"><span class="prob-wrapper">{div_prob:.0f}%{div_tooltip}</span></td>')
-                html.append(f'                        <td class="prob-cell {get_prob_class(bye_prob)}"><span class="prob-wrapper">{bye_prob:.0f}%{bye_tooltip}</span></td>')
-                html.append(f'                        <td class="prob-cell {get_prob_class(sb_prob)}"><span class="prob-wrapper">{sb_prob:.0f}%{sb_tooltip}</span></td>')
+                html.append(f'                        <td class="prob-cell {get_prob_class(playoff_prob)}"><span class="prob-wrapper">{format_probability(playoff_prob)}{playoff_tooltip}</span></td>')
+                html.append(f'                        <td class="prob-cell {get_prob_class(div_prob)}"><span class="prob-wrapper">{format_probability(div_prob)}{div_tooltip}</span></td>')
+                html.append(f'                        <td class="prob-cell {get_prob_class(bye_prob)}"><span class="prob-wrapper">{format_probability(bye_prob)}{bye_tooltip}</span></td>')
+                html.append(f'                        <td class="prob-cell {get_prob_class(sb_prob)}"><span class="prob-wrapper">{format_probability(sb_prob)}{sb_tooltip}</span></td>')
                 html.append('                    </tr>')
         
         html.append('                </tbody>')
-        html.append('            </table>')
+        html.append('            </table></div>')
         html.append('        </div>')
     
     html.append('        </div>')
@@ -845,7 +817,7 @@ def create_html_table(afc_divs, nfc_divs, probabilities, superbowl_probabilities
                 </div>
                 <div class="legend-item">
                     <div class="legend-color prob-90-99"></div>
-                    <span>90-99%</span>
+                    <span>90% to &lt;100%</span>
                 </div>
                 <div class="legend-item">
                     <div class="legend-color prob-75-89"></div>
@@ -865,7 +837,7 @@ def create_html_table(afc_divs, nfc_divs, probabilities, superbowl_probabilities
                 </div>
                 <div class="legend-item">
                     <div class="legend-color prob-1-9"></div>
-                    <span>1-9%</span>
+                    <span>&gt;0% to &lt;10%</span>
                 </div>
                 <div class="legend-item">
                     <div class="legend-color prob-0"></div>
@@ -873,29 +845,32 @@ def create_html_table(afc_divs, nfc_divs, probabilities, superbowl_probabilities
                 </div>
             </div>
             <div style="margin-top: 12px; font-size: 0.75em; color: #666;">
-                <strong>✓</strong> Clinched playoff spot (≥95%) | 
-                <strong>✗</strong> Eliminated (&lt;5%)
+                Percentages show how often each outcome occurred in the model. A display of 0% or 100% describes the simulation sample.
             </div>
         </div>
     </div>
     <script src="shared/floating_tooltips.js"></script>
     <script>
         function resizeIframe() {
-            const height = document.documentElement.scrollHeight;
+            const height = document.querySelector('.container').offsetHeight;
             window.parent.postMessage({ type: 'resize', height: height }, '*');
         }
         
         window.addEventListener('load', resizeIframe);
         window.addEventListener('resize', resizeIframe);
         
-        document.addEventListener('DOMContentLoaded', function() {
-            const teamCells = document.querySelectorAll('.team-cell');
-            teamCells.forEach(cell => {
-                cell.addEventListener('click', function() {
-                    const teamName = this.querySelector('img').alt;
-                    window.location.href = 'team_scenarios.html?team=' + encodeURIComponent(teamName);
-                });
-            });
+        if (window.parent !== window) document.getElementById('home-link').hidden = true;
+        const selectedTeam = new URLSearchParams(location.search).get('team');
+        if (selectedTeam) {
+            const row = Array.from(document.querySelectorAll('tr[data-team]'))
+                .find(teamRow => teamRow.dataset.team === selectedTeam);
+            if (row) {
+                row.setAttribute('aria-current', 'true');
+                row.scrollIntoView({block: 'center', inline: 'nearest'});
+            }
+        }
+        document.querySelectorAll('.prob-wrapper, .sos-badge').forEach(trigger => {
+            trigger.addEventListener('click', () => trigger.focus());
         });
     </script>
 </body>

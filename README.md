@@ -2,13 +2,15 @@
 
 The current **Madden 27 Season 2** build uses the December 19, 2026 NeonSportz export at **Regular Season Week 4** (`seasonIndex=1`, franchise year 2027). The snapshot contains 56 completed regular-season games, including eight in Week 4, across the full 272-game schedule. The [Season 1 archive](archive/madden-27/season-1-regular-season/index.html) contains the final November 11 regular-season exports and standings.
 
-The full build publishes team and player performance, standings and playoff projections, ELO and rankings-based strength of schedule, and roster rankings. Cap and depth-chart tools use the current team and player exports.
+The full build publishes team and player performance, standings and playoff projections, ELO and rankings-based strength of schedule, and roster rankings. The Roster Cap Tool and Depth Chart were retired from the active site on December 19, 2026; their source snapshot is preserved at [archive/madden-27/roster-tools-2026-12-19/](archive/madden-27/roster-tools-2026-12-19/). Roster rankings and charts remain active.
 
 The [season-opening ELO image](docs/data/elo_season2_week0.jpg) supplies ratings and GM labels for all 32 teams. The active column in [`mega_elo.csv`](mega_elo.csv) is `Week 0+`. The Week 8 and 15 columns hold Season 1 ratings. [`MEGA_users.csv`](MEGA_users.csv) maps GM labels to the usernames from the new NeonSportz team export.
 
 In [import metadata](docs/data/import_metadata.json), `exportStageIndex` and `exportWeekIndex` describe the export's stage and zero-based week. `completedThroughWeek` is the latest regular-season week with a completed result, and `nextScheduledWeek` is the earliest week with an unplayed, non-superseded regular-season game. The two can be equal while a week is in progress. When the schedule is complete, `nextScheduledWeek` uses the latest completed week plus one.
 
 Madden 26 exports and results remain isolated in [the archive](archive/madden-26/README.md). Calculation formulas, cap math and OVR models are preserved; OVR calibration has not been revalidated for the new game.
+
+[Как читать статистику MEGA](spec/league_analytics.md) · [План улучшений и критерии проверки](REFACTOR_PLAN.md)
 
 ## Architecture
 
@@ -18,7 +20,7 @@ This is a Python analytics pipeline with a static HTML/JavaScript frontend. Ther
 Root NeonSportz CSV exports
   ├─ scripts/ + stats_scripts/ → output/ CSV/JSON → docs/ dashboards
   ├─ scripts/ report generators → docs/ HTML with embedded results
-  └─ docs/roster_cap_tool/ + docs/depth_chart/ → browser tools
+  └─ docs/ → active dashboards and reports
 
 scripts/generate_index.py → root index.html
 archive/madden-26/ → historical snapshot, isolated from current inputs
@@ -34,11 +36,11 @@ Reusable implementations live in the `mega/` Python package. `scripts/` and `sta
 | Stats and trades | `scripts/run_all_stats.py`, `mega/stats/` | Team statistics, player usage, rankings, trade-aware team stints |
 | ELO SoS | `scripts/calc_sos_elo.py` and season wrappers | Opponent ELO, schedules, strength-of-schedule tables |
 | Roster and draft reports | `mega/roster/`, `mega/draft/`, `mega/reporting/` | Roster scores, draft classes, player exports |
-| Salary cap | `docs/roster_cap_tool/` | Contracts, releases, trades, cap projections, saved scenarios |
-| Depth charts | `docs/depth_chart/` | Roster edits, positional slots, draft picks and export |
+| Roster rankings | `scripts/power_rankings_roster.py` | Roster scores, team exports and charts |
+| Archived roster tools | `archive/madden-27/roster-tools-2026-12-19/source.zip` | Retired Roster Cap Tool and Depth Chart source snapshot; see its README before inspection or restoration |
 | OVR research | `scripts/players_ovr/` | Position formulas, model training, position-change analysis |
 
-`docs/` contains both reusable application code and generated reports. The rendered Madden 26 reports moved to the archive; the applications stayed. Current playoff calculations read the ELO week from cycle metadata, and browser charts use the generated one-week `docs/data/current_elo.csv` view while retaining the raw multiweek ELO file. The cap and depth-chart apps share CSV loading and cycle-scoped browser storage; users can deliberately copy legacy data or import/export a backup. Formula references remain in `Formula.md` and `spec/`. Saved coefficients, the guard model, and the attribute reference remain under `output/` as explicit exceptions to clearing generated data.
+`docs/` contains both reusable application code and generated reports. The rendered Madden 26 reports moved to the archive; active applications remain in place, while the retired roster editors are archived separately. Current playoff calculations read the ELO week from cycle metadata, and browser charts use the generated one-week `docs/data/current_elo.csv` view while retaining the raw multiweek ELO file. Formula references remain in `Formula.md` and `spec/`. Saved coefficients, the guard model, and the attribute reference remain under `output/` as explicit exceptions to clearing generated data.
 
 See [AGENTS.md](AGENTS.md) for module responsibilities, data contracts, rollover constraints, and testing instructions. The [dashboard catalog](docs/README.md) and [script guide](scripts/README.md) describe the retained implementations. The [previous README](archive/madden-26/reference/README.md) retains the detailed Madden 26 workflows.
 
@@ -87,7 +89,7 @@ python3 scripts/run_all.py
 
 The shared task graph runs each prerequisite once, stops after a failure, and validates complete schedules and ELO coverage before browser publication. Playoff Monte Carlo tasks use seed 0, recorded in the build manifest, so full and subset runs reproduce the same simulation inputs. Full builds write a snapshot/schema manifest and publish from staging with rollback. See [the script guide](scripts/README.md) for task selectors.
 
-Cap and depth-chart saved data live in browser storage, outside this repository. Both tools now scope new data by edition, CSV season, and calendar year. They do not automatically apply old unscoped data. The in-page storage controls can export a backup, copy legacy entries into the selected cycle after confirmation, or import a backup without overwriting existing cycle values; legacy keys remain intact. The playoff dashboard's community-prediction integration still needs a separate Madden 27 store before use; remote Madden 26 votes were not migrated by this archive.
+The retired roster editors and their implementation details are preserved in the [roster-tools archive](archive/madden-27/roster-tools-2026-12-19/README.md). Their former browser storage is outside Git and was not included in the archive. The playoff dashboard community-prediction integration remains disabled until configured with a separate Madden 27 store.
 
 ## Verification
 
@@ -97,17 +99,13 @@ Run the fixture suite and Node checks from any working directory by passing the 
 python3 scripts/check.py
 ```
 
-The legacy cap projection test currently fails six assertions in scenarios B/C/D. The default check command reports failure. During structural refactoring, this explicit option accepts only that exact known failure set; any new failure still fails the run:
+Run the fixture suite, Node checks, full staged build, and assembled-site validation together:
 
 ```bash
-python3 scripts/check.py --allow-known-cap-failures
+python3 scripts/check.py --build --site
 ```
 
-For a full staged build, including active-page and browser-data validation without changing published files:
-
-```bash
-python3 scripts/check.py --build --allow-known-cap-failures
-```
+The `--allow-known-cap-failures` option is deprecated and has no effect. Archived cap-tool checks are not part of the active suite.
 
 After a full build has published locally, validate the assembled tree and run the current-cycle browser smoke suite:
 
@@ -120,7 +118,7 @@ npm run test:e2e:smoke
 
 An installed Chrome can be used explicitly with `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome npm run test:e2e:smoke`.
 
-`python3 scripts/check.py --site --browser --allow-known-cap-failures` combines fixture, Node, current-site and browser checks. The broader `npm run test:e2e` suite retains historical fixtures and is not the current-cycle smoke gate. The legacy draft KPI verifier also has expectations that need separate review; structural extraction preserves its original output.
+`python3 scripts/check.py --build --site --browser` combines fixture, Node, current-site and browser checks. The active E2E configuration uses a single Chromium project. Roster Cap Tool and Depth Chart checks are preserved only in the roster-tools archive.
 
 ## Publication policy
 

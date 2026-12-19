@@ -24,7 +24,7 @@ export default defineConfig({
 
   /* Start a local static server for the docs */
   webServer: {
-    command: 'python3 -m http.server 8000',
+    command: 'python3 -m http.server 8000 --bind 127.0.0.1',
     port: 8000,
     timeout: 120_000,
     reuseExistingServer: true,
@@ -32,22 +32,6 @@ export default defineConfig({
 
   /* Configure projects for major browsers */
   projects: [
-    {
-      name: 'chromium',
-      use: { 
-        ...devices['Desktop Chrome'],
-        clearStorage: true,
-      },
-      grepInvert: /persists after page reload/,
-    },
-    {
-      name: 'chromium-persist-storage',
-      use: { 
-        ...devices['Desktop Chrome'],
-        clearStorage: false,
-      },
-      grep: /persists after page reload/,
-    },
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
   ],
 });
-

@@ -4,14 +4,14 @@ Current implementation: `mega/pipeline/execution.py`; compatible API: `scripts/p
 
 ## Commands
 
-- `python3 scripts/run_all.py --season-index 0`: full staged build and local publication.
-- `python3 scripts/run_all.py --season-index 0 --validate-only`: identical staged calculations/checks, without publication.
+- `python3 scripts/run_all.py`: full staged build and local publication.
+- `python3 scripts/run_all.py --validate-only`: identical staged calculations/checks, without publication.
 - `python3 scripts/run_all_stats.py`: stats task selection after a successful full build for the same input snapshot.
-- `python3 scripts/run_all_playoff_analysis.py --season-index 0`: playoff task selection with the same prerequisite.
+- `python3 scripts/run_all_playoff_analysis.py`: playoff task selection with the same prerequisite.
 - `python3 scripts/verify_site.py --root PATH`: read-only validation of an assembled publication root.
-- `python3 scripts/check.py`: fixture and Node checks; add `--build`, `--site`, or `--browser` as needed. The existing cap B/C/D baseline stays visible; `--allow-known-cap-failures` permits only its exact six recorded assertions.
+- `python3 scripts/check.py --build --site`: recommended active gate for fixture/Node checks, a full staged build, and assembled-site validation. Add `--browser` for the current-cycle browser smoke test. `--allow-known-cap-failures` is deprecated and has no effect; archived roster-editor checks are excluded.
 
-Use the zero-based CSV season index. ELO artifact names use the one-based display season, derived from validated cycle metadata. The active export week and ELO source week remain separate.
+The runners default to the [active import](../docs/data/import_metadata.json). An explicit season override on the full or playoff runner uses the zero-based CSV season index. ELO artifact names use the one-based display season, derived from validated cycle metadata. The active export week and ELO source week remain separate.
 
 ## Execution
 
@@ -44,3 +44,5 @@ The browser loader resolves URLs relative to the manifest, preserving project-su
 Only registry-owned files can be published or removed. On a publication error, already-replaced files are rolled back. A validation-only build cleans its temporary workspace and does not change live output. Navigation generation only renders `index.html` after checking manifests.
 
 Keep publication manifests and required generated files together in Git for the current repository-root hosting setup. External deployment, changing hosting configuration, and Git publication require their own authorization.
+
+The Roster Cap Tool and Depth Chart are retired from the active publication. Their source snapshot is `archive/madden-27/roster-tools-2026-12-19/source.zip`; roster rankings and charts remain active.

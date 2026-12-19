@@ -1,5 +1,7 @@
 # How the Salary Cap Works in Madden: Complete Guide
 
+> Historical reference. The [roster editors](../archive/madden-27/roster-tools-2026-12-19/README.md) are retired. Contract projections remain unverified for Madden 27.
+
 ## Overview
 
 The salary cap in Madden Franchise Mode simulates the NFL's real-world financial system, requiring strategic management of player contracts, guaranteed money, and cap penalties. Understanding these mechanics is essential for building a sustainable, competitive team.

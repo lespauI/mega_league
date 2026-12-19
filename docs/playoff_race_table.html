@@ -12,7 +12,6 @@
             padding: 0;
             margin: 0;
             color: #1a1a1a;
-            overflow-x: hidden;
         }
         .container { 
             max-width: 1400px; 
@@ -29,7 +28,7 @@
         
         .conferences-wrapper {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 0;
         }
         h1 { 
@@ -49,6 +48,8 @@
             margin-top: 4px;
         }
         
+        .table-scroll { overflow-x: auto; }
+        .table-scroll:focus-visible { outline: 2px solid #2563eb; outline-offset: -2px; }
         .conference-section {
             padding: 0;
             border-top: 2px solid #e5e5e5;
@@ -68,6 +69,7 @@
         }
         
         table {
+            min-width: 35rem;
             width: 100%;
             border-collapse: collapse;
             font-size: 1em;
@@ -103,6 +105,7 @@
         tbody tr:hover {
             background: #fafafa;
         }
+        tbody tr[aria-current="true"] { outline: 2px solid #2563eb; outline-offset: -2px; }
         
         .division-group {
             border-bottom: 2px solid #e5e5e5;
@@ -122,11 +125,11 @@
             font-weight: 600;
             font-size: 1em;
             color: #1a1a1a;
-            cursor: pointer;
+            text-decoration: none;
             transition: color 0.2s;
         }
         
-        .team-cell:hover {
+        .team-cell:hover, .team-cell:focus-visible {
             color: #2563eb;
             text-decoration: underline;
         }
@@ -136,14 +139,6 @@
             height: 28px;
             object-fit: contain;
         }
-        
-        .team-status {
-            font-size: 0.85em;
-            margin-left: 4px;
-        }
-        
-        .clinched { color: #16a34a; }
-        .eliminated { color: #dc2626; }
         
         .record-cell {
             text-align: center;
@@ -167,6 +162,7 @@
         .sos-hard { background: #fee2e2; color: #991b1b; }
         
         .sos-tooltip {
+            display: none;
             position: absolute;
             bottom: 100%;
             left: 50%;
@@ -248,6 +244,7 @@
         }
         
         .prob-tooltip {
+            display: none;
             position: absolute;
             bottom: 100%;
             left: 50%;
@@ -350,7 +347,7 @@
         
         @media (max-width: 1200px) {
             .conferences-wrapper {
-                grid-template-columns: 1fr;
+                grid-template-columns: minmax(0, 1fr);
             }
             .conference-section:nth-child(2) {
                 border-left: none;
@@ -373,6 +370,7 @@
             }
         }
         .floating-report-tooltip {
+            display: block;
             position: fixed !important;
             inset: auto;
             bottom: auto !important;
@@ -398,16 +396,17 @@
 <body>
     <div class="container">
         <div class="header">
+            <a id="home-link" href="../index.html">MEGA League home</a>
             <h1>🏈 MEGA League Playoff Race</h1>
             <div class="subtitle">Week 4 Standings & Playoff Probabilities</div>
-            <div class="updated">Updated Dec 19, 2026 at 12:16 PM ET</div>
+            <div class="updated">Updated Dec 19, 2026 at 05:41 PM ET</div>
         </div>
 
         <div class="conferences-wrapper">
 
         <div class="conference-section">
             <div class="conference-header">AFC</div>
-            <table>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="AFC standings and probability table"><table>
                 <thead>
                     <tr>
                         <th>DIV.</th>
@@ -421,9 +420,9 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr class="">
+                    <tr class="" data-team="Jets">
                         <td class="div-cell">East</td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/17.png" class="team-logo" alt="Jets"><span>Jets</span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Jets" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/17.png" class="team-logo" alt=""><span>Jets</span></a></td>
                         <td class="record-cell">4-0</td>
                         <td class="record-cell"><span class="sos-badge sos-hard">0.617<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 5: Chargers</span><span class="opponent-details rank-elite">#7</span></div><div class="opponent-row"><span class="opponent-name">Week 6: Patriots</span><span class="opponent-details rank-weak">#22</span></div><div class="opponent-row"><span class="opponent-name">Week 7: Bills</span><span class="opponent-details rank-weak">#32</span></div><div class="opponent-row"><span class="opponent-name">Week 9: Commanders</span><span class="opponent-details rank-elite">#5</span></div><div class="opponent-row"><span class="opponent-name">Week 10: Browns</span><span class="opponent-details rank-elite">#1</span></div><div class="opponent-row"><span class="opponent-name">Week 11: Patriots</span><span class="opponent-details rank-weak">#22</span></div><div class="opponent-row"><span class="opponent-name">Week 12: Jaguars</span><span class="opponent-details rank-elite">#2</span></div><div class="opponent-row"><span class="opponent-name">Week 13: Falcons</span><span class="opponent-details rank-mid">#15</span></div><div class="opponent-row"><span class="opponent-name">Week 14: Dolphins</span><span class="opponent-details rank-elite">#9</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Eagles</span><span class="opponent-details rank-mid">#19</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Giants</span><span class="opponent-details rank-elite">#3</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Dolphins</span><span class="opponent-details rank-elite">#9</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Texans</span><span class="opponent-details rank-mid">#14</span></div></div></span></td>
                         <td class="prob-cell prob-90-99"><span class="prob-wrapper">92%<div class="prob-tooltip">
@@ -450,7 +449,7 @@
         Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
     </div></span></td>
                         <td class="prob-cell prob-10-24"><span class="prob-wrapper">20%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 19.9%</strong><br><br>
+        <strong>Выход в Супербоул: 20%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -462,9 +461,9 @@
         Это оценка модели, а не гарантия результата.
     </div></span></td>
                     </tr>
-                    <tr class="">
+                    <tr class="" data-team="Patriots">
                         <td class="div-cell"></td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/21.png" class="team-logo" alt="Patriots"><span>Patriots</span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Patriots" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/21.png" class="team-logo" alt=""><span>Patriots</span></a></td>
                         <td class="record-cell">2-1</td>
                         <td class="record-cell"><span class="sos-badge">0.511<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 4: Commanders</span><span class="opponent-details rank-elite">#5</span></div><div class="opponent-row"><span class="opponent-name">Week 5: Bills</span><span class="opponent-details rank-weak">#32</span></div><div class="opponent-row"><span class="opponent-name">Week 6: Jets</span><span class="opponent-details rank-elite">#4</span></div><div class="opponent-row"><span class="opponent-name">Week 8: Dolphins</span><span class="opponent-details rank-elite">#9</span></div><div class="opponent-row"><span class="opponent-name">Week 9: Cowboys</span><span class="opponent-details rank-weak">#24</span></div><div class="opponent-row"><span class="opponent-name">Week 10: Eagles</span><span class="opponent-details rank-mid">#19</span></div><div class="opponent-row"><span class="opponent-name">Week 11: Jets</span><span class="opponent-details rank-elite">#4</span></div><div class="opponent-row"><span class="opponent-name">Week 12: Buccaneers</span><span class="opponent-details rank-weak">#29</span></div><div class="opponent-row"><span class="opponent-name">Week 13: Chiefs</span><span class="opponent-details rank-mid">#11</span></div><div class="opponent-row"><span class="opponent-name">Week 14: Titans</span><span class="opponent-details rank-weak">#31</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Jaguars</span><span class="opponent-details rank-elite">#2</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Steelers</span><span class="opponent-details rank-mid">#16</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Bills</span><span class="opponent-details rank-weak">#32</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Giants</span><span class="opponent-details rank-elite">#3</span></div></div></span></td>
                         <td class="prob-cell prob-50-74"><span class="prob-wrapper">70%<div class="prob-tooltip">
@@ -475,12 +474,12 @@
         • В 70% симуляций команда попала в топ-7 конференции<br><br>
         Сила команды: 70% Win% + 30% SoS (без Force Win). Вероятность — отношение силы команды к сумме сил, в пределах 25–75%.
     </div></span></td>
-                        <td class="prob-cell prob-25-49"><span class="prob-wrapper">28%<div class="prob-tooltip">
-            <strong>Вероятность победы в дивизионе: 28%</strong><br><br>
+                        <td class="prob-cell prob-25-49"><span class="prob-wrapper">29%<div class="prob-tooltip">
+            <strong>Вероятность победы в дивизионе: 29%</strong><br><br>
             Рассчитано методом Монте-Карло (10 000 симуляций):<br>
             • Текущий счёт: 2-1<br>
             • Лидер: Jets (4-0, 70%)<br>
-            • В 28% симуляций команда выиграла дивизион<br><br>
+            • В 29% симуляций команда выиграла дивизион<br><br>
             Учитывается расписание, сила команд и тайбрейкеры.
         </div></span></td>
                         <td class="prob-cell prob-1-9"><span class="prob-wrapper">5%<div class="prob-tooltip">
@@ -491,7 +490,7 @@
         Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
     </div></span></td>
                         <td class="prob-cell prob-1-9"><span class="prob-wrapper">7%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 7.4%</strong><br><br>
+        <strong>Выход в Супербоул: 7%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -503,9 +502,9 @@
         Это оценка модели, а не гарантия результата.
     </div></span></td>
                     </tr>
-                    <tr class="">
+                    <tr class="" data-team="Dolphins">
                         <td class="div-cell"></td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/11.png" class="team-logo" alt="Dolphins"><span>Dolphins</span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Dolphins" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/11.png" class="team-logo" alt=""><span>Dolphins</span></a></td>
                         <td class="record-cell">1-2</td>
                         <td class="record-cell"><span class="sos-badge sos-hard">0.558<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 4: Texans</span><span class="opponent-details rank-mid">#14</span></div><div class="opponent-row"><span class="opponent-name">Week 5: Eagles</span><span class="opponent-details rank-mid">#19</span></div><div class="opponent-row"><span class="opponent-name">Week 6: Bengals</span><span class="opponent-details rank-weak">#23</span></div><div class="opponent-row"><span class="opponent-name">Week 7: Jaguars</span><span class="opponent-details rank-elite">#2</span></div><div class="opponent-row"><span class="opponent-name">Week 8: Patriots</span><span class="opponent-details rank-weak">#22</span></div><div class="opponent-row"><span class="opponent-name">Week 9: Giants</span><span class="opponent-details rank-elite">#3</span></div><div class="opponent-row"><span class="opponent-name">Week 10: Cowboys</span><span class="opponent-details rank-weak">#24</span></div><div class="opponent-row"><span class="opponent-name">Week 11: Saints</span><span class="opponent-details rank-mid">#13</span></div><div class="opponent-row"><span class="opponent-name">Week 13: Commanders</span><span class="opponent-details rank-elite">#5</span></div><div class="opponent-row"><span class="opponent-name">Week 14: Jets</span><span class="opponent-details rank-elite">#4</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Bills</span><span class="opponent-details rank-weak">#32</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Colts</span><span class="opponent-details rank-elite">#6</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Jets</span><span class="opponent-details rank-elite">#4</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Bills</span><span class="opponent-details rank-weak">#32</span></div></div></span></td>
                         <td class="prob-cell prob-1-9"><span class="prob-wrapper">8%<div class="prob-tooltip">
@@ -524,15 +523,15 @@
             • В 1% симуляций команда выиграла дивизион<br><br>
             Учитывается расписание, сила команд и тайбрейкеры.
         </div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-            <strong>Вероятность первого раунда бай: 0%</strong><br><br>
-            Рассчитано методом Монте-Карло (10 000 симуляций):<br>
-            • Текущий счёт: 1 побед<br>
-            • В 0% симуляций команда была посевом #1<br><br>
-            Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде.
-        </div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 0.2%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+        <strong>Вероятность первого раунда бай: &lt;1%</strong><br><br>
+        Рассчитано методом Монте-Карло (10 000 симуляций):<br>
+        • Текущий счёт: 1 побед<br>
+        • В &lt;1% симуляций команда была посевом #1<br><br>
+        Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
+    </div></span></td>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+        <strong>Выход в Супербоул: &lt;1%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -544,36 +543,36 @@
         Это оценка модели, а не гарантия результата.
     </div></span></td>
                     </tr>
-                    <tr class="division-group">
+                    <tr class="division-group" data-team="Bills">
                         <td class="div-cell"></td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/2.png" class="team-logo" alt="Bills"><span>Bills<span class="team-status eliminated">✗</span></span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Bills" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/2.png" class="team-logo" alt=""><span>Bills</span></a></td>
                         <td class="record-cell">0-4</td>
                         <td class="record-cell"><span class="sos-badge">0.514<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 5: Patriots</span><span class="opponent-details rank-weak">#22</span></div><div class="opponent-row"><span class="opponent-name">Week 6: Cowboys</span><span class="opponent-details rank-weak">#24</span></div><div class="opponent-row"><span class="opponent-name">Week 7: Jets</span><span class="opponent-details rank-elite">#4</span></div><div class="opponent-row"><span class="opponent-name">Week 8: Panthers</span><span class="opponent-details rank-weak">#27</span></div><div class="opponent-row"><span class="opponent-name">Week 9: Eagles</span><span class="opponent-details rank-mid">#19</span></div><div class="opponent-row"><span class="opponent-name">Week 10: Ravens</span><span class="opponent-details rank-weak">#30</span></div><div class="opponent-row"><span class="opponent-name">Week 11: Broncos</span><span class="opponent-details rank-mid">#20</span></div><div class="opponent-row"><span class="opponent-name">Week 12: Colts</span><span class="opponent-details rank-elite">#6</span></div><div class="opponent-row"><span class="opponent-name">Week 13: Titans</span><span class="opponent-details rank-weak">#31</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Dolphins</span><span class="opponent-details rank-elite">#9</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Texans</span><span class="opponent-details rank-mid">#14</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Patriots</span><span class="opponent-details rank-weak">#22</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Dolphins</span><span class="opponent-details rank-elite">#9</span></div></div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">1%<div class="prob-tooltip">
-        <strong>Вероятность выхода в плей-офф: 1%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+        <strong>Вероятность выхода в плей-офф: &lt;1%</strong><br><br>
         Рассчитано методом Монте-Карло (10 000 симуляций):<br>
         • Текущий счёт: 0-4<br>
         • Осталось игр: 13<br>
-        • В 1% симуляций команда попала в топ-7 конференции<br><br>
+        • В &lt;1% симуляций команда попала в топ-7 конференции<br><br>
         Сила команды: 70% Win% + 30% SoS (без Force Win). Вероятность — отношение силы команды к сумме сил, в пределах 25–75%.
     </div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-            <strong>Вероятность победы в дивизионе: 0%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+            <strong>Вероятность победы в дивизионе: &lt;1%</strong><br><br>
             Рассчитано методом Монте-Карло (10 000 симуляций):<br>
             • Текущий счёт: 0-4<br>
             • Лидер: Jets (4-0, 70%)<br>
-            • В 0% симуляций команда выиграла дивизион<br><br>
+            • В &lt;1% симуляций команда выиграла дивизион<br><br>
             Учитывается расписание, сила команд и тайбрейкеры.
         </div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-            <strong>Вероятность первого раунда бай: 0%</strong><br><br>
-            Рассчитано методом Монте-Карло (10 000 симуляций):<br>
-            • Текущий счёт: 0 побед<br>
-            • В 0% симуляций команда была посевом #1<br><br>
-            Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде.
-        </div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 0.0%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+        <strong>Вероятность первого раунда бай: &lt;1%</strong><br><br>
+        Рассчитано методом Монте-Карло (10 000 симуляций):<br>
+        • Текущий счёт: 0 побед<br>
+        • В &lt;1% симуляций команда была посевом #1<br><br>
+        Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
+    </div></span></td>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+        <strong>Выход в Супербоул: &lt;1%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -585,9 +584,9 @@
         Это оценка модели, а не гарантия результата.
     </div></span></td>
                     </tr>
-                    <tr class="">
+                    <tr class="" data-team="Browns">
                         <td class="div-cell">North</td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/4.png" class="team-logo" alt="Browns"><span>Browns<span class="team-status clinched">✓</span></span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Browns" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/4.png" class="team-logo" alt=""><span>Browns</span></a></td>
                         <td class="record-cell">4-0</td>
                         <td class="record-cell"><span class="sos-badge">0.530<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 5: Cardinals</span><span class="opponent-details rank-mid">#18</span></div><div class="opponent-row"><span class="opponent-name">Week 7: Chiefs</span><span class="opponent-details rank-mid">#11</span></div><div class="opponent-row"><span class="opponent-name">Week 8: Texans</span><span class="opponent-details rank-mid">#14</span></div><div class="opponent-row"><span class="opponent-name">Week 9: Seahawks</span><span class="opponent-details rank-mid">#12</span></div><div class="opponent-row"><span class="opponent-name">Week 10: Jets</span><span class="opponent-details rank-elite">#4</span></div><div class="opponent-row"><span class="opponent-name">Week 11: Bengals</span><span class="opponent-details rank-weak">#23</span></div><div class="opponent-row"><span class="opponent-name">Week 12: Broncos</span><span class="opponent-details rank-mid">#20</span></div><div class="opponent-row"><span class="opponent-name">Week 13: Raiders</span><span class="opponent-details rank-mid">#17</span></div><div class="opponent-row"><span class="opponent-name">Week 14: Rams</span><span class="opponent-details rank-weak">#26</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Chargers</span><span class="opponent-details rank-elite">#7</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Ravens</span><span class="opponent-details rank-weak">#30</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Steelers</span><span class="opponent-details rank-mid">#16</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Vikings</span><span class="opponent-details rank-elite">#8</span></div></div></span></td>
                         <td class="prob-cell prob-90-99"><span class="prob-wrapper">95%<div class="prob-tooltip">
@@ -614,7 +613,7 @@
         Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
     </div></span></td>
                         <td class="prob-cell prob-10-24"><span class="prob-wrapper">21%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 21.1%</strong><br><br>
+        <strong>Выход в Супербоул: 21%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -626,9 +625,9 @@
         Это оценка модели, а не гарантия результата.
     </div></span></td>
                     </tr>
-                    <tr class="">
+                    <tr class="" data-team="Bengals">
                         <td class="div-cell"></td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/1.png" class="team-logo" alt="Bengals"><span>Bengals</span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Bengals" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/1.png" class="team-logo" alt=""><span>Bengals</span></a></td>
                         <td class="record-cell">1-2</td>
                         <td class="record-cell"><span class="sos-badge">0.522<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 4: Lions</span><span class="opponent-details rank-weak">#25</span></div><div class="opponent-row"><span class="opponent-name">Week 5: Raiders</span><span class="opponent-details rank-mid">#17</span></div><div class="opponent-row"><span class="opponent-name">Week 6: Dolphins</span><span class="opponent-details rank-elite">#9</span></div><div class="opponent-row"><span class="opponent-name">Week 7: Rams</span><span class="opponent-details rank-weak">#26</span></div><div class="opponent-row"><span class="opponent-name">Week 8: Chiefs</span><span class="opponent-details rank-mid">#11</span></div><div class="opponent-row"><span class="opponent-name">Week 9: Ravens</span><span class="opponent-details rank-weak">#30</span></div><div class="opponent-row"><span class="opponent-name">Week 10: 49ers</span><span class="opponent-details rank-weak">#28</span></div><div class="opponent-row"><span class="opponent-name">Week 11: Browns</span><span class="opponent-details rank-elite">#1</span></div><div class="opponent-row"><span class="opponent-name">Week 12: Cardinals</span><span class="opponent-details rank-mid">#18</span></div><div class="opponent-row"><span class="opponent-name">Week 14: Steelers</span><span class="opponent-details rank-mid">#16</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Colts</span><span class="opponent-details rank-elite">#6</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Broncos</span><span class="opponent-details rank-mid">#20</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Chargers</span><span class="opponent-details rank-elite">#7</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Steelers</span><span class="opponent-details rank-mid">#16</span></div></div></span></td>
                         <td class="prob-cell prob-10-24"><span class="prob-wrapper">20%<div class="prob-tooltip">
@@ -647,15 +646,15 @@
             • В 4% симуляций команда выиграла дивизион<br><br>
             Учитывается расписание, сила команд и тайбрейкеры.
         </div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-        <strong>Вероятность первого раунда бай: 0%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+        <strong>Вероятность первого раунда бай: &lt;1%</strong><br><br>
         Рассчитано методом Монте-Карло (10 000 симуляций):<br>
         • Текущий счёт: 1 побед<br>
-        • В 0% симуляций команда была посевом #1<br><br>
+        • В &lt;1% симуляций команда была посевом #1<br><br>
         Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
     </div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 0.5%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+        <strong>Выход в Супербоул: &lt;1%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -667,9 +666,9 @@
         Это оценка модели, а не гарантия результата.
     </div></span></td>
                     </tr>
-                    <tr class="">
+                    <tr class="" data-team="Steelers">
                         <td class="div-cell"></td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/28.png" class="team-logo" alt="Steelers"><span>Steelers</span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Steelers" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/28.png" class="team-logo" alt=""><span>Steelers</span></a></td>
                         <td class="record-cell">1-2</td>
                         <td class="record-cell"><span class="sos-badge">0.486<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 4: Chargers</span><span class="opponent-details rank-elite">#7</span></div><div class="opponent-row"><span class="opponent-name">Week 5: Ravens</span><span class="opponent-details rank-weak">#30</span></div><div class="opponent-row"><span class="opponent-name">Week 6: Chiefs</span><span class="opponent-details rank-mid">#11</span></div><div class="opponent-row"><span class="opponent-name">Week 7: Seahawks</span><span class="opponent-details rank-mid">#12</span></div><div class="opponent-row"><span class="opponent-name">Week 8: Raiders</span><span class="opponent-details rank-mid">#17</span></div><div class="opponent-row"><span class="opponent-name">Week 9: Broncos</span><span class="opponent-details rank-mid">#20</span></div><div class="opponent-row"><span class="opponent-name">Week 11: Ravens</span><span class="opponent-details rank-weak">#30</span></div><div class="opponent-row"><span class="opponent-name">Week 12: Rams</span><span class="opponent-details rank-weak">#26</span></div><div class="opponent-row"><span class="opponent-name">Week 13: 49ers</span><span class="opponent-details rank-weak">#28</span></div><div class="opponent-row"><span class="opponent-name">Week 14: Bengals</span><span class="opponent-details rank-weak">#23</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Packers</span><span class="opponent-details rank-elite">#10</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Patriots</span><span class="opponent-details rank-weak">#22</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Browns</span><span class="opponent-details rank-elite">#1</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Bengals</span><span class="opponent-details rank-weak">#23</span></div></div></span></td>
                         <td class="prob-cell prob-10-24"><span class="prob-wrapper">22%<div class="prob-tooltip">
@@ -688,15 +687,15 @@
             • В 5% симуляций команда выиграла дивизион<br><br>
             Учитывается расписание, сила команд и тайбрейкеры.
         </div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-        <strong>Вероятность первого раунда бай: 0%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+        <strong>Вероятность первого раунда бай: &lt;1%</strong><br><br>
         Рассчитано методом Монте-Карло (10 000 симуляций):<br>
         • Текущий счёт: 1 побед<br>
-        • В 0% симуляций команда была посевом #1<br><br>
+        • В &lt;1% симуляций команда была посевом #1<br><br>
         Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
     </div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">1%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 0.8%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+        <strong>Выход в Супербоул: &lt;1%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -708,36 +707,36 @@
         Это оценка модели, а не гарантия результата.
     </div></span></td>
                     </tr>
-                    <tr class="division-group">
+                    <tr class="division-group" data-team="Ravens">
                         <td class="div-cell"></td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/24.png" class="team-logo" alt="Ravens"><span>Ravens<span class="team-status eliminated">✗</span></span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Ravens" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/24.png" class="team-logo" alt=""><span>Ravens</span></a></td>
                         <td class="record-cell">0-4</td>
                         <td class="record-cell"><span class="sos-badge sos-easy">0.433<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 5: Steelers</span><span class="opponent-details rank-mid">#16</span></div><div class="opponent-row"><span class="opponent-name">Week 7: Broncos</span><span class="opponent-details rank-mid">#20</span></div><div class="opponent-row"><span class="opponent-name">Week 8: Titans</span><span class="opponent-details rank-weak">#31</span></div><div class="opponent-row"><span class="opponent-name">Week 9: Bengals</span><span class="opponent-details rank-weak">#23</span></div><div class="opponent-row"><span class="opponent-name">Week 10: Bills</span><span class="opponent-details rank-weak">#32</span></div><div class="opponent-row"><span class="opponent-name">Week 11: Steelers</span><span class="opponent-details rank-mid">#16</span></div><div class="opponent-row"><span class="opponent-name">Week 12: Chiefs</span><span class="opponent-details rank-mid">#11</span></div><div class="opponent-row"><span class="opponent-name">Week 13: Bears</span><span class="opponent-details rank-weak">#21</span></div><div class="opponent-row"><span class="opponent-name">Week 14: Cardinals</span><span class="opponent-details rank-mid">#18</span></div><div class="opponent-row"><span class="opponent-name">Week 15: 49ers</span><span class="opponent-details rank-weak">#28</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Browns</span><span class="opponent-details rank-elite">#1</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Rams</span><span class="opponent-details rank-weak">#26</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Raiders</span><span class="opponent-details rank-mid">#17</span></div></div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-        <strong>Вероятность выхода в плей-офф: 0%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+        <strong>Вероятность выхода в плей-офф: &lt;1%</strong><br><br>
         Рассчитано методом Монте-Карло (10 000 симуляций):<br>
         • Текущий счёт: 0-4<br>
         • Осталось игр: 13<br>
-        • В 0% симуляций команда попала в топ-7 конференции<br><br>
+        • В &lt;1% симуляций команда попала в топ-7 конференции<br><br>
         Сила команды: 70% Win% + 30% SoS (без Force Win). Вероятность — отношение силы команды к сумме сил, в пределах 25–75%.
     </div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-            <strong>Вероятность победы в дивизионе: 0%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+            <strong>Вероятность победы в дивизионе: &lt;1%</strong><br><br>
             Рассчитано методом Монте-Карло (10 000 симуляций):<br>
             • Текущий счёт: 0-4<br>
             • Лидер: Browns (4-0, 91%)<br>
-            • В 0% симуляций команда выиграла дивизион<br><br>
+            • В &lt;1% симуляций команда выиграла дивизион<br><br>
             Учитывается расписание, сила команд и тайбрейкеры.
         </div></span></td>
                         <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-        <strong>Вероятность первого раунда бай: 0%</strong><br><br>
-        Рассчитано методом Монте-Карло (10 000 симуляций):<br>
-        • Текущий счёт: 0 побед<br>
-        • В 0% симуляций команда была посевом #1<br><br>
-        Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
-    </div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 0.0%</strong><br><br>
+            <strong>Вероятность первого раунда бай: 0%</strong><br><br>
+            Рассчитано методом Монте-Карло (10 000 симуляций):<br>
+            • Текущий счёт: 0 побед<br>
+            • В 0% симуляций команда была посевом #1<br><br>
+            Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде.
+        </div></span></td>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+        <strong>Выход в Супербоул: &lt;1%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -749,9 +748,9 @@
         Это оценка модели, а не гарантия результата.
     </div></span></td>
                     </tr>
-                    <tr class="">
+                    <tr class="" data-team="Jaguars">
                         <td class="div-cell">South</td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/16.png" class="team-logo" alt="Jaguars"><span>Jaguars</span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Jaguars" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/16.png" class="team-logo" alt=""><span>Jaguars</span></a></td>
                         <td class="record-cell">3-0</td>
                         <td class="record-cell"><span class="sos-badge">0.547<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 4: Titans</span><span class="opponent-details rank-weak">#31</span></div><div class="opponent-row"><span class="opponent-name">Week 5: Buccaneers</span><span class="opponent-details rank-weak">#29</span></div><div class="opponent-row"><span class="opponent-name">Week 6: Texans</span><span class="opponent-details rank-mid">#14</span></div><div class="opponent-row"><span class="opponent-name">Week 7: Dolphins</span><span class="opponent-details rank-elite">#9</span></div><div class="opponent-row"><span class="opponent-name">Week 8: Colts</span><span class="opponent-details rank-elite">#6</span></div><div class="opponent-row"><span class="opponent-name">Week 10: Seahawks</span><span class="opponent-details rank-mid">#12</span></div><div class="opponent-row"><span class="opponent-name">Week 11: Colts</span><span class="opponent-details rank-elite">#6</span></div><div class="opponent-row"><span class="opponent-name">Week 12: Jets</span><span class="opponent-details rank-elite">#4</span></div><div class="opponent-row"><span class="opponent-name">Week 13: Saints</span><span class="opponent-details rank-mid">#13</span></div><div class="opponent-row"><span class="opponent-name">Week 14: Texans</span><span class="opponent-details rank-mid">#14</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Patriots</span><span class="opponent-details rank-weak">#22</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Chiefs</span><span class="opponent-details rank-mid">#11</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Titans</span><span class="opponent-details rank-weak">#31</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Panthers</span><span class="opponent-details rank-weak">#27</span></div></div></span></td>
                         <td class="prob-cell prob-90-99"><span class="prob-wrapper">91%<div class="prob-tooltip">
@@ -778,7 +777,7 @@
         Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
     </div></span></td>
                         <td class="prob-cell prob-10-24"><span class="prob-wrapper">19%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 18.9%</strong><br><br>
+        <strong>Выход в Супербоул: 19%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -790,17 +789,17 @@
         Это оценка модели, а не гарантия результата.
     </div></span></td>
                     </tr>
-                    <tr class="">
+                    <tr class="" data-team="Colts">
                         <td class="div-cell"></td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/9.png" class="team-logo" alt="Colts"><span>Colts</span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Colts" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/9.png" class="team-logo" alt=""><span>Colts</span></a></td>
                         <td class="record-cell">3-1</td>
                         <td class="record-cell"><span class="sos-badge">0.532<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 5: Titans</span><span class="opponent-details rank-weak">#31</span></div><div class="opponent-row"><span class="opponent-name">Week 6: Panthers</span><span class="opponent-details rank-weak">#27</span></div><div class="opponent-row"><span class="opponent-name">Week 7: Raiders</span><span class="opponent-details rank-mid">#17</span></div><div class="opponent-row"><span class="opponent-name">Week 8: Jaguars</span><span class="opponent-details rank-elite">#2</span></div><div class="opponent-row"><span class="opponent-name">Week 9: Texans</span><span class="opponent-details rank-mid">#14</span></div><div class="opponent-row"><span class="opponent-name">Week 10: Cardinals</span><span class="opponent-details rank-mid">#18</span></div><div class="opponent-row"><span class="opponent-name">Week 11: Jaguars</span><span class="opponent-details rank-elite">#2</span></div><div class="opponent-row"><span class="opponent-name">Week 12: Bills</span><span class="opponent-details rank-weak">#32</span></div><div class="opponent-row"><span class="opponent-name">Week 14: Saints</span><span class="opponent-details rank-mid">#13</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Bengals</span><span class="opponent-details rank-weak">#23</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Dolphins</span><span class="opponent-details rank-elite">#9</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Texans</span><span class="opponent-details rank-mid">#14</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Falcons</span><span class="opponent-details rank-mid">#15</span></div></div></span></td>
-                        <td class="prob-cell prob-75-89"><span class="prob-wrapper">80%<div class="prob-tooltip">
-        <strong>Вероятность выхода в плей-офф: 80%</strong><br><br>
+                        <td class="prob-cell prob-75-89"><span class="prob-wrapper">79%<div class="prob-tooltip">
+        <strong>Вероятность выхода в плей-офф: 79%</strong><br><br>
         Рассчитано методом Монте-Карло (10 000 симуляций):<br>
         • Текущий счёт: 3-1<br>
         • Осталось игр: 13<br>
-        • В 80% симуляций команда попала в топ-7 конференции<br><br>
+        • В 79% симуляций команда попала в топ-7 конференции<br><br>
         Сила команды: 70% Win% + 30% SoS (без Force Win). Вероятность — отношение силы команды к сумме сил, в пределах 25–75%.
     </div></span></td>
                         <td class="prob-cell prob-25-49"><span class="prob-wrapper">36%<div class="prob-tooltip">
@@ -811,15 +810,15 @@
             • В 36% симуляций команда выиграла дивизион<br><br>
             Учитывается расписание, сила команд и тайбрейкеры.
         </div></span></td>
-                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">8%<div class="prob-tooltip">
-        <strong>Вероятность первого раунда бай: 8%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">7%<div class="prob-tooltip">
+        <strong>Вероятность первого раунда бай: 7%</strong><br><br>
         Рассчитано методом Монте-Карло (10 000 симуляций):<br>
         • Текущий счёт: 3 побед<br>
-        • В 8% симуляций команда была посевом #1<br><br>
+        • В 7% симуляций команда была посевом #1<br><br>
         Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
     </div></span></td>
                         <td class="prob-cell prob-1-9"><span class="prob-wrapper">8%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 8.3%</strong><br><br>
+        <strong>Выход в Супербоул: 8%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -831,9 +830,9 @@
         Это оценка модели, а не гарантия результата.
     </div></span></td>
                     </tr>
-                    <tr class="">
+                    <tr class="" data-team="Texans">
                         <td class="div-cell"></td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/31.png" class="team-logo" alt="Texans"><span>Texans</span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Texans" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/31.png" class="team-logo" alt=""><span>Texans</span></a></td>
                         <td class="record-cell">1-2</td>
                         <td class="record-cell"><span class="sos-badge sos-hard">0.591<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 4: Dolphins</span><span class="opponent-details rank-elite">#9</span></div><div class="opponent-row"><span class="opponent-name">Week 5: Panthers</span><span class="opponent-details rank-weak">#27</span></div><div class="opponent-row"><span class="opponent-name">Week 6: Jaguars</span><span class="opponent-details rank-elite">#2</span></div><div class="opponent-row"><span class="opponent-name">Week 7: Chargers</span><span class="opponent-details rank-elite">#7</span></div><div class="opponent-row"><span class="opponent-name">Week 8: Browns</span><span class="opponent-details rank-elite">#1</span></div><div class="opponent-row"><span class="opponent-name">Week 9: Colts</span><span class="opponent-details rank-elite">#6</span></div><div class="opponent-row"><span class="opponent-name">Week 10: Saints</span><span class="opponent-details rank-mid">#13</span></div><div class="opponent-row"><span class="opponent-name">Week 11: Falcons</span><span class="opponent-details rank-mid">#15</span></div><div class="opponent-row"><span class="opponent-name">Week 12: Titans</span><span class="opponent-details rank-weak">#31</span></div><div class="opponent-row"><span class="opponent-name">Week 14: Jaguars</span><span class="opponent-details rank-elite">#2</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Titans</span><span class="opponent-details rank-weak">#31</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Bills</span><span class="opponent-details rank-weak">#32</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Colts</span><span class="opponent-details rank-elite">#6</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Jets</span><span class="opponent-details rank-elite">#4</span></div></div></span></td>
                         <td class="prob-cell prob-1-9"><span class="prob-wrapper">9%<div class="prob-tooltip">
@@ -852,15 +851,15 @@
             • В 2% симуляций команда выиграла дивизион<br><br>
             Учитывается расписание, сила команд и тайбрейкеры.
         </div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-        <strong>Вероятность первого раунда бай: 0%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+        <strong>Вероятность первого раунда бай: &lt;1%</strong><br><br>
         Рассчитано методом Монте-Карло (10 000 симуляций):<br>
         • Текущий счёт: 1 побед<br>
-        • В 0% симуляций команда была посевом #1<br><br>
+        • В &lt;1% симуляций команда была посевом #1<br><br>
         Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
     </div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 0.2%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+        <strong>Выход в Супербоул: &lt;1%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -872,36 +871,36 @@
         Это оценка модели, а не гарантия результата.
     </div></span></td>
                     </tr>
-                    <tr class="division-group">
+                    <tr class="division-group" data-team="Titans">
                         <td class="div-cell"></td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/29.png" class="team-logo" alt="Titans"><span>Titans<span class="team-status eliminated">✗</span></span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Titans" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/29.png" class="team-logo" alt=""><span>Titans</span></a></td>
                         <td class="record-cell">0-3</td>
                         <td class="record-cell"><span class="sos-badge">0.502<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 4: Jaguars</span><span class="opponent-details rank-elite">#2</span></div><div class="opponent-row"><span class="opponent-name">Week 5: Colts</span><span class="opponent-details rank-elite">#6</span></div><div class="opponent-row"><span class="opponent-name">Week 6: Broncos</span><span class="opponent-details rank-mid">#20</span></div><div class="opponent-row"><span class="opponent-name">Week 7: 49ers</span><span class="opponent-details rank-weak">#28</span></div><div class="opponent-row"><span class="opponent-name">Week 8: Ravens</span><span class="opponent-details rank-weak">#30</span></div><div class="opponent-row"><span class="opponent-name">Week 9: Buccaneers</span><span class="opponent-details rank-weak">#29</span></div><div class="opponent-row"><span class="opponent-name">Week 11: Panthers</span><span class="opponent-details rank-weak">#27</span></div><div class="opponent-row"><span class="opponent-name">Week 12: Texans</span><span class="opponent-details rank-mid">#14</span></div><div class="opponent-row"><span class="opponent-name">Week 13: Bills</span><span class="opponent-details rank-weak">#32</span></div><div class="opponent-row"><span class="opponent-name">Week 14: Patriots</span><span class="opponent-details rank-weak">#22</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Texans</span><span class="opponent-details rank-mid">#14</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Falcons</span><span class="opponent-details rank-mid">#15</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Jaguars</span><span class="opponent-details rank-elite">#2</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Saints</span><span class="opponent-details rank-mid">#13</span></div></div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">1%<div class="prob-tooltip">
-        <strong>Вероятность выхода в плей-офф: 1%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+        <strong>Вероятность выхода в плей-офф: &lt;1%</strong><br><br>
         Рассчитано методом Монте-Карло (10 000 симуляций):<br>
         • Текущий счёт: 0-3<br>
         • Осталось игр: 14<br>
-        • В 1% симуляций команда попала в топ-7 конференции<br><br>
+        • В &lt;1% симуляций команда попала в топ-7 конференции<br><br>
         Сила команды: 70% Win% + 30% SoS (без Force Win). Вероятность — отношение силы команды к сумме сил, в пределах 25–75%.
     </div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-            <strong>Вероятность победы в дивизионе: 0%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+            <strong>Вероятность победы в дивизионе: &lt;1%</strong><br><br>
             Рассчитано методом Монте-Карло (10 000 симуляций):<br>
             • Текущий счёт: 0-3<br>
             • Лидер: Jaguars (3-0, 62%)<br>
-            • В 0% симуляций команда выиграла дивизион<br><br>
+            • В &lt;1% симуляций команда выиграла дивизион<br><br>
             Учитывается расписание, сила команд и тайбрейкеры.
         </div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-            <strong>Вероятность первого раунда бай: 0%</strong><br><br>
-            Рассчитано методом Монте-Карло (10 000 симуляций):<br>
-            • Текущий счёт: 0 побед<br>
-            • В 0% симуляций команда была посевом #1<br><br>
-            Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде.
-        </div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 0.0%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+        <strong>Вероятность первого раунда бай: &lt;1%</strong><br><br>
+        Рассчитано методом Монте-Карло (10 000 симуляций):<br>
+        • Текущий счёт: 0 побед<br>
+        • В &lt;1% симуляций команда была посевом #1<br><br>
+        Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
+    </div></span></td>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+        <strong>Выход в Супербоул: &lt;1%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -913,17 +912,17 @@
         Это оценка модели, а не гарантия результата.
     </div></span></td>
                     </tr>
-                    <tr class="">
+                    <tr class="" data-team="Raiders">
                         <td class="div-cell">West</td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/22.png" class="team-logo" alt="Raiders"><span>Raiders</span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Raiders" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/22.png" class="team-logo" alt=""><span>Raiders</span></a></td>
                         <td class="record-cell">3-1</td>
                         <td class="record-cell"><span class="sos-badge sos-hard">0.589<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 5: Bengals</span><span class="opponent-details rank-weak">#23</span></div><div class="opponent-row"><span class="opponent-name">Week 6: Chargers</span><span class="opponent-details rank-elite">#7</span></div><div class="opponent-row"><span class="opponent-name">Week 7: Colts</span><span class="opponent-details rank-elite">#6</span></div><div class="opponent-row"><span class="opponent-name">Week 8: Steelers</span><span class="opponent-details rank-mid">#16</span></div><div class="opponent-row"><span class="opponent-name">Week 9: Lions</span><span class="opponent-details rank-weak">#25</span></div><div class="opponent-row"><span class="opponent-name">Week 10: Commanders</span><span class="opponent-details rank-elite">#5</span></div><div class="opponent-row"><span class="opponent-name">Week 12: Vikings</span><span class="opponent-details rank-elite">#8</span></div><div class="opponent-row"><span class="opponent-name">Week 13: Browns</span><span class="opponent-details rank-elite">#1</span></div><div class="opponent-row"><span class="opponent-name">Week 14: Chargers</span><span class="opponent-details rank-elite">#7</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Broncos</span><span class="opponent-details rank-mid">#20</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Packers</span><span class="opponent-details rank-elite">#10</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Chiefs</span><span class="opponent-details rank-mid">#11</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Ravens</span><span class="opponent-details rank-weak">#30</span></div></div></span></td>
-                        <td class="prob-cell prob-50-74"><span class="prob-wrapper">74%<div class="prob-tooltip">
-        <strong>Вероятность выхода в плей-офф: 74%</strong><br><br>
+                        <td class="prob-cell prob-50-74"><span class="prob-wrapper">75%<div class="prob-tooltip">
+        <strong>Вероятность выхода в плей-офф: 75%</strong><br><br>
         Рассчитано методом Монте-Карло (10 000 симуляций):<br>
         • Текущий счёт: 3-1<br>
         • Осталось игр: 13<br>
-        • В 74% симуляций команда попала в топ-7 конференции<br><br>
+        • В 75% симуляций команда попала в топ-7 конференции<br><br>
         Сила команды: 70% Win% + 30% SoS (без Force Win). Вероятность — отношение силы команды к сумме сил, в пределах 25–75%.
     </div></span></td>
                         <td class="prob-cell prob-25-49"><span class="prob-wrapper">35%<div class="prob-tooltip">
@@ -942,7 +941,7 @@
         Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
     </div></span></td>
                         <td class="prob-cell prob-1-9"><span class="prob-wrapper">9%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 8.8%</strong><br><br>
+        <strong>Выход в Супербоул: 9%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -954,9 +953,9 @@
         Это оценка модели, а не гарантия результата.
     </div></span></td>
                     </tr>
-                    <tr class="">
+                    <tr class="" data-team="Chiefs">
                         <td class="div-cell"></td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/8.png" class="team-logo" alt="Chiefs"><span>Chiefs</span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Chiefs" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/8.png" class="team-logo" alt=""><span>Chiefs</span></a></td>
                         <td class="record-cell">3-1</td>
                         <td class="record-cell"><span class="sos-badge">0.520<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 5: Broncos</span><span class="opponent-details rank-mid">#20</span></div><div class="opponent-row"><span class="opponent-name">Week 6: Steelers</span><span class="opponent-details rank-mid">#16</span></div><div class="opponent-row"><span class="opponent-name">Week 7: Browns</span><span class="opponent-details rank-elite">#1</span></div><div class="opponent-row"><span class="opponent-name">Week 8: Bengals</span><span class="opponent-details rank-weak">#23</span></div><div class="opponent-row"><span class="opponent-name">Week 10: Bears</span><span class="opponent-details rank-weak">#21</span></div><div class="opponent-row"><span class="opponent-name">Week 11: Vikings</span><span class="opponent-details rank-elite">#8</span></div><div class="opponent-row"><span class="opponent-name">Week 12: Ravens</span><span class="opponent-details rank-weak">#30</span></div><div class="opponent-row"><span class="opponent-name">Week 13: Patriots</span><span class="opponent-details rank-weak">#22</span></div><div class="opponent-row"><span class="opponent-name">Week 14: Cowboys</span><span class="opponent-details rank-weak">#24</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Lions</span><span class="opponent-details rank-weak">#25</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Jaguars</span><span class="opponent-details rank-elite">#2</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Raiders</span><span class="opponent-details rank-mid">#17</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Chargers</span><span class="opponent-details rank-elite">#7</span></div></div></span></td>
                         <td class="prob-cell prob-75-89"><span class="prob-wrapper">82%<div class="prob-tooltip">
@@ -983,7 +982,7 @@
         Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
     </div></span></td>
                         <td class="prob-cell prob-10-24"><span class="prob-wrapper">11%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 10.6%</strong><br><br>
+        <strong>Выход в Супербоул: 11%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -995,9 +994,9 @@
         Это оценка модели, а не гарантия результата.
     </div></span></td>
                     </tr>
-                    <tr class="">
+                    <tr class="" data-team="Chargers">
                         <td class="div-cell"></td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/7.png" class="team-logo" alt="Chargers"><span>Chargers</span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Chargers" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/7.png" class="team-logo" alt=""><span>Chargers</span></a></td>
                         <td class="record-cell">2-1</td>
                         <td class="record-cell"><span class="sos-badge sos-hard">0.594<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 4: Steelers</span><span class="opponent-details rank-mid">#16</span></div><div class="opponent-row"><span class="opponent-name">Week 5: Jets</span><span class="opponent-details rank-elite">#4</span></div><div class="opponent-row"><span class="opponent-name">Week 6: Raiders</span><span class="opponent-details rank-mid">#17</span></div><div class="opponent-row"><span class="opponent-name">Week 7: Texans</span><span class="opponent-details rank-mid">#14</span></div><div class="opponent-row"><span class="opponent-name">Week 8: Broncos</span><span class="opponent-details rank-mid">#20</span></div><div class="opponent-row"><span class="opponent-name">Week 10: Giants</span><span class="opponent-details rank-elite">#3</span></div><div class="opponent-row"><span class="opponent-name">Week 11: Bears</span><span class="opponent-details rank-weak">#21</span></div><div class="opponent-row"><span class="opponent-name">Week 12: Packers</span><span class="opponent-details rank-elite">#10</span></div><div class="opponent-row"><span class="opponent-name">Week 13: Broncos</span><span class="opponent-details rank-mid">#20</span></div><div class="opponent-row"><span class="opponent-name">Week 14: Raiders</span><span class="opponent-details rank-mid">#17</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Browns</span><span class="opponent-details rank-elite">#1</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Vikings</span><span class="opponent-details rank-elite">#8</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Bengals</span><span class="opponent-details rank-weak">#23</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Chiefs</span><span class="opponent-details rank-mid">#11</span></div></div></span></td>
                         <td class="prob-cell prob-25-49"><span class="prob-wrapper">47%<div class="prob-tooltip">
@@ -1024,7 +1023,7 @@
         Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
     </div></span></td>
                         <td class="prob-cell prob-1-9"><span class="prob-wrapper">3%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 3.0%</strong><br><br>
+        <strong>Выход в Супербоул: 3%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -1036,36 +1035,36 @@
         Это оценка модели, а не гарантия результата.
     </div></span></td>
                     </tr>
-                    <tr class="division-group">
+                    <tr class="division-group" data-team="Broncos">
                         <td class="div-cell"></td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/3.png" class="team-logo" alt="Broncos"><span>Broncos</span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Broncos" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/3.png" class="team-logo" alt=""><span>Broncos</span></a></td>
                         <td class="record-cell">1-3</td>
                         <td class="record-cell"><span class="sos-badge">0.471<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 5: Chiefs</span><span class="opponent-details rank-mid">#11</span></div><div class="opponent-row"><span class="opponent-name">Week 6: Titans</span><span class="opponent-details rank-weak">#31</span></div><div class="opponent-row"><span class="opponent-name">Week 7: Ravens</span><span class="opponent-details rank-weak">#30</span></div><div class="opponent-row"><span class="opponent-name">Week 8: Chargers</span><span class="opponent-details rank-elite">#7</span></div><div class="opponent-row"><span class="opponent-name">Week 9: Steelers</span><span class="opponent-details rank-mid">#16</span></div><div class="opponent-row"><span class="opponent-name">Week 10: Packers</span><span class="opponent-details rank-elite">#10</span></div><div class="opponent-row"><span class="opponent-name">Week 11: Bills</span><span class="opponent-details rank-weak">#32</span></div><div class="opponent-row"><span class="opponent-name">Week 12: Browns</span><span class="opponent-details rank-elite">#1</span></div><div class="opponent-row"><span class="opponent-name">Week 13: Chargers</span><span class="opponent-details rank-elite">#7</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Raiders</span><span class="opponent-details rank-mid">#17</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Bengals</span><span class="opponent-details rank-weak">#23</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Lions</span><span class="opponent-details rank-weak">#25</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Bears</span><span class="opponent-details rank-weak">#21</span></div></div></span></td>
-                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">8%<div class="prob-tooltip">
-        <strong>Вероятность выхода в плей-офф: 8%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">7%<div class="prob-tooltip">
+        <strong>Вероятность выхода в плей-офф: 7%</strong><br><br>
         Рассчитано методом Монте-Карло (10 000 симуляций):<br>
         • Текущий счёт: 1-3<br>
         • Осталось игр: 13<br>
-        • В 8% симуляций команда попала в топ-7 конференции<br><br>
+        • В 7% симуляций команда попала в топ-7 конференции<br><br>
         Сила команды: 70% Win% + 30% SoS (без Force Win). Вероятность — отношение силы команды к сумме сил, в пределах 25–75%.
     </div></span></td>
-                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">1%<div class="prob-tooltip">
-            <strong>Вероятность победы в дивизионе: 1%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+            <strong>Вероятность победы в дивизионе: &lt;1%</strong><br><br>
             Рассчитано методом Монте-Карло (10 000 симуляций):<br>
             • Текущий счёт: 1-3<br>
             • Лидер: Raiders (3-1, 35%)<br>
-            • В 1% симуляций команда выиграла дивизион<br><br>
+            • В &lt;1% симуляций команда выиграла дивизион<br><br>
             Учитывается расписание, сила команд и тайбрейкеры.
         </div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-            <strong>Вероятность первого раунда бай: 0%</strong><br><br>
-            Рассчитано методом Монте-Карло (10 000 симуляций):<br>
-            • Текущий счёт: 1 побед<br>
-            • В 0% симуляций команда была посевом #1<br><br>
-            Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде.
-        </div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 0.2%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+        <strong>Вероятность первого раунда бай: &lt;1%</strong><br><br>
+        Рассчитано методом Монте-Карло (10 000 симуляций):<br>
+        • Текущий счёт: 1 побед<br>
+        • В &lt;1% симуляций команда была посевом #1<br><br>
+        Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
+    </div></span></td>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+        <strong>Выход в Супербоул: &lt;1%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -1078,11 +1077,11 @@
     </div></span></td>
                     </tr>
                 </tbody>
-            </table>
+            </table></div>
         </div>
         <div class="conference-section">
             <div class="conference-header">NFC</div>
-            <table>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="NFC standings and probability table"><table>
                 <thead>
                     <tr>
                         <th>DIV.</th>
@@ -1096,9 +1095,9 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr class="">
+                    <tr class="" data-team="Giants">
                         <td class="div-cell">East</td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/15.png" class="team-logo" alt="Giants"><span>Giants</span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Giants" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/15.png" class="team-logo" alt=""><span>Giants</span></a></td>
                         <td class="record-cell">4-0</td>
                         <td class="record-cell"><span class="sos-badge sos-hard">0.558<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 5: Commanders</span><span class="opponent-details rank-elite">#5</span></div><div class="opponent-row"><span class="opponent-name">Week 6: Eagles</span><span class="opponent-details rank-mid">#19</span></div><div class="opponent-row"><span class="opponent-name">Week 7: Vikings</span><span class="opponent-details rank-elite">#8</span></div><div class="opponent-row"><span class="opponent-name">Week 8: Falcons</span><span class="opponent-details rank-mid">#15</span></div><div class="opponent-row"><span class="opponent-name">Week 9: Dolphins</span><span class="opponent-details rank-elite">#9</span></div><div class="opponent-row"><span class="opponent-name">Week 10: Chargers</span><span class="opponent-details rank-elite">#7</span></div><div class="opponent-row"><span class="opponent-name">Week 11: Buccaneers</span><span class="opponent-details rank-weak">#29</span></div><div class="opponent-row"><span class="opponent-name">Week 12: Panthers</span><span class="opponent-details rank-weak">#27</span></div><div class="opponent-row"><span class="opponent-name">Week 13: Cowboys</span><span class="opponent-details rank-weak">#24</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Commanders</span><span class="opponent-details rank-elite">#5</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Jets</span><span class="opponent-details rank-elite">#4</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Saints</span><span class="opponent-details rank-mid">#13</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Patriots</span><span class="opponent-details rank-weak">#22</span></div></div></span></td>
                         <td class="prob-cell prob-90-99"><span class="prob-wrapper">93%<div class="prob-tooltip">
@@ -1125,7 +1124,7 @@
         Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
     </div></span></td>
                         <td class="prob-cell prob-25-49"><span class="prob-wrapper">25%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 25.3%</strong><br><br>
+        <strong>Выход в Супербоул: 25%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -1137,9 +1136,9 @@
         Это оценка модели, а не гарантия результата.
     </div></span></td>
                     </tr>
-                    <tr class="">
+                    <tr class="" data-team="Commanders">
                         <td class="div-cell"></td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/25.png" class="team-logo" alt="Commanders"><span>Commanders</span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Commanders" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/25.png" class="team-logo" alt=""><span>Commanders</span></a></td>
                         <td class="record-cell">2-1</td>
                         <td class="record-cell"><span class="sos-badge">0.533<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 4: Patriots</span><span class="opponent-details rank-weak">#22</span></div><div class="opponent-row"><span class="opponent-name">Week 5: Giants</span><span class="opponent-details rank-elite">#3</span></div><div class="opponent-row"><span class="opponent-name">Week 6: Lions</span><span class="opponent-details rank-weak">#25</span></div><div class="opponent-row"><span class="opponent-name">Week 8: Cowboys</span><span class="opponent-details rank-weak">#24</span></div><div class="opponent-row"><span class="opponent-name">Week 9: Jets</span><span class="opponent-details rank-elite">#4</span></div><div class="opponent-row"><span class="opponent-name">Week 10: Raiders</span><span class="opponent-details rank-mid">#17</span></div><div class="opponent-row"><span class="opponent-name">Week 11: Eagles</span><span class="opponent-details rank-mid">#19</span></div><div class="opponent-row"><span class="opponent-name">Week 12: Saints</span><span class="opponent-details rank-mid">#13</span></div><div class="opponent-row"><span class="opponent-name">Week 13: Dolphins</span><span class="opponent-details rank-elite">#9</span></div><div class="opponent-row"><span class="opponent-name">Week 14: Buccaneers</span><span class="opponent-details rank-weak">#29</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Giants</span><span class="opponent-details rank-elite">#3</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Cowboys</span><span class="opponent-details rank-weak">#24</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Falcons</span><span class="opponent-details rank-mid">#15</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Eagles</span><span class="opponent-details rank-mid">#19</span></div></div></span></td>
                         <td class="prob-cell prob-50-74"><span class="prob-wrapper">55%<div class="prob-tooltip">
@@ -1166,7 +1165,7 @@
         Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
     </div></span></td>
                         <td class="prob-cell prob-1-9"><span class="prob-wrapper">5%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 5.0%</strong><br><br>
+        <strong>Выход в Супербоул: 5%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -1178,9 +1177,9 @@
         Это оценка модели, а не гарантия результата.
     </div></span></td>
                     </tr>
-                    <tr class="">
+                    <tr class="" data-team="Eagles">
                         <td class="div-cell"></td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/12.png" class="team-logo" alt="Eagles"><span>Eagles</span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Eagles" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/12.png" class="team-logo" alt=""><span>Eagles</span></a></td>
                         <td class="record-cell">2-2</td>
                         <td class="record-cell"><span class="sos-badge">0.489<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 5: Dolphins</span><span class="opponent-details rank-elite">#9</span></div><div class="opponent-row"><span class="opponent-name">Week 6: Giants</span><span class="opponent-details rank-elite">#3</span></div><div class="opponent-row"><span class="opponent-name">Week 7: Panthers</span><span class="opponent-details rank-weak">#27</span></div><div class="opponent-row"><span class="opponent-name">Week 8: Bears</span><span class="opponent-details rank-weak">#21</span></div><div class="opponent-row"><span class="opponent-name">Week 9: Bills</span><span class="opponent-details rank-weak">#32</span></div><div class="opponent-row"><span class="opponent-name">Week 10: Patriots</span><span class="opponent-details rank-weak">#22</span></div><div class="opponent-row"><span class="opponent-name">Week 11: Commanders</span><span class="opponent-details rank-elite">#5</span></div><div class="opponent-row"><span class="opponent-name">Week 12: Cowboys</span><span class="opponent-details rank-weak">#24</span></div><div class="opponent-row"><span class="opponent-name">Week 14: 49ers</span><span class="opponent-details rank-weak">#28</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Jets</span><span class="opponent-details rank-elite">#4</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Buccaneers</span><span class="opponent-details rank-weak">#29</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Cowboys</span><span class="opponent-details rank-weak">#24</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Commanders</span><span class="opponent-details rank-elite">#5</span></div></div></span></td>
                         <td class="prob-cell prob-50-74"><span class="prob-wrapper">58%<div class="prob-tooltip">
@@ -1207,7 +1206,7 @@
         Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
     </div></span></td>
                         <td class="prob-cell prob-1-9"><span class="prob-wrapper">4%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 4.4%</strong><br><br>
+        <strong>Выход в Супербоул: 4%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -1219,36 +1218,36 @@
         Это оценка модели, а не гарантия результата.
     </div></span></td>
                     </tr>
-                    <tr class="division-group">
+                    <tr class="division-group" data-team="Cowboys">
                         <td class="div-cell"></td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/10.png" class="team-logo" alt="Cowboys"><span>Cowboys<span class="team-status eliminated">✗</span></span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Cowboys" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/10.png" class="team-logo" alt=""><span>Cowboys</span></a></td>
                         <td class="record-cell">0-3</td>
                         <td class="record-cell"><span class="sos-badge">0.549<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 4: Seahawks</span><span class="opponent-details rank-mid">#12</span></div><div class="opponent-row"><span class="opponent-name">Week 5: Packers</span><span class="opponent-details rank-elite">#10</span></div><div class="opponent-row"><span class="opponent-name">Week 6: Bills</span><span class="opponent-details rank-weak">#32</span></div><div class="opponent-row"><span class="opponent-name">Week 7: Falcons</span><span class="opponent-details rank-mid">#15</span></div><div class="opponent-row"><span class="opponent-name">Week 8: Commanders</span><span class="opponent-details rank-elite">#5</span></div><div class="opponent-row"><span class="opponent-name">Week 9: Patriots</span><span class="opponent-details rank-weak">#22</span></div><div class="opponent-row"><span class="opponent-name">Week 10: Dolphins</span><span class="opponent-details rank-elite">#9</span></div><div class="opponent-row"><span class="opponent-name">Week 12: Eagles</span><span class="opponent-details rank-mid">#19</span></div><div class="opponent-row"><span class="opponent-name">Week 13: Giants</span><span class="opponent-details rank-elite">#3</span></div><div class="opponent-row"><span class="opponent-name">Week 14: Chiefs</span><span class="opponent-details rank-mid">#11</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Panthers</span><span class="opponent-details rank-weak">#27</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Commanders</span><span class="opponent-details rank-elite">#5</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Eagles</span><span class="opponent-details rank-mid">#19</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Buccaneers</span><span class="opponent-details rank-weak">#29</span></div></div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-        <strong>Вероятность выхода в плей-офф: 0%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+        <strong>Вероятность выхода в плей-офф: &lt;1%</strong><br><br>
         Рассчитано методом Монте-Карло (10 000 симуляций):<br>
         • Текущий счёт: 0-3<br>
         • Осталось игр: 14<br>
-        • В 0% симуляций команда попала в топ-7 конференции<br><br>
+        • В &lt;1% симуляций команда попала в топ-7 конференции<br><br>
         Сила команды: 70% Win% + 30% SoS (без Force Win). Вероятность — отношение силы команды к сумме сил, в пределах 25–75%.
     </div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-            <strong>Вероятность победы в дивизионе: 0%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+            <strong>Вероятность победы в дивизионе: &lt;1%</strong><br><br>
             Рассчитано методом Монте-Карло (10 000 симуляций):<br>
             • Текущий счёт: 0-3<br>
             • Лидер: Giants (4-0, 73%)<br>
-            • В 0% симуляций команда выиграла дивизион<br><br>
+            • В &lt;1% симуляций команда выиграла дивизион<br><br>
             Учитывается расписание, сила команд и тайбрейкеры.
         </div></span></td>
                         <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-        <strong>Вероятность первого раунда бай: 0%</strong><br><br>
-        Рассчитано методом Монте-Карло (10 000 симуляций):<br>
-        • Текущий счёт: 0 побед<br>
-        • В 0% симуляций команда была посевом #1<br><br>
-        Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
-    </div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 0.0%</strong><br><br>
+            <strong>Вероятность первого раунда бай: 0%</strong><br><br>
+            Рассчитано методом Монте-Карло (10 000 симуляций):<br>
+            • Текущий счёт: 0 побед<br>
+            • В 0% симуляций команда была посевом #1<br><br>
+            Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде.
+        </div></span></td>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+        <strong>Выход в Супербоул: &lt;1%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -1260,9 +1259,9 @@
         Это оценка модели, а не гарантия результата.
     </div></span></td>
                     </tr>
-                    <tr class="">
+                    <tr class="" data-team="Vikings">
                         <td class="div-cell">North</td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/30.png" class="team-logo" alt="Vikings"><span>Vikings</span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Vikings" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/30.png" class="team-logo" alt=""><span>Vikings</span></a></td>
                         <td class="record-cell">3-0</td>
                         <td class="record-cell"><span class="sos-badge sos-hard">0.564<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 4: Bears</span><span class="opponent-details rank-weak">#21</span></div><div class="opponent-row"><span class="opponent-name">Week 5: Lions</span><span class="opponent-details rank-weak">#25</span></div><div class="opponent-row"><span class="opponent-name">Week 6: Seahawks</span><span class="opponent-details rank-mid">#12</span></div><div class="opponent-row"><span class="opponent-name">Week 7: Giants</span><span class="opponent-details rank-elite">#3</span></div><div class="opponent-row"><span class="opponent-name">Week 8: Packers</span><span class="opponent-details rank-elite">#10</span></div><div class="opponent-row"><span class="opponent-name">Week 10: Rams</span><span class="opponent-details rank-weak">#26</span></div><div class="opponent-row"><span class="opponent-name">Week 11: Chiefs</span><span class="opponent-details rank-mid">#11</span></div><div class="opponent-row"><span class="opponent-name">Week 12: Raiders</span><span class="opponent-details rank-mid">#17</span></div><div class="opponent-row"><span class="opponent-name">Week 13: Cardinals</span><span class="opponent-details rank-mid">#18</span></div><div class="opponent-row"><span class="opponent-name">Week 14: Lions</span><span class="opponent-details rank-weak">#25</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Falcons</span><span class="opponent-details rank-mid">#15</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Chargers</span><span class="opponent-details rank-elite">#7</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Bears</span><span class="opponent-details rank-weak">#21</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Browns</span><span class="opponent-details rank-elite">#1</span></div></div></span></td>
                         <td class="prob-cell prob-90-99"><span class="prob-wrapper">92%<div class="prob-tooltip">
@@ -1289,7 +1288,7 @@
         Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
     </div></span></td>
                         <td class="prob-cell prob-25-49"><span class="prob-wrapper">27%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 26.8%</strong><br><br>
+        <strong>Выход в Супербоул: 27%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -1301,9 +1300,9 @@
         Это оценка модели, а не гарантия результата.
     </div></span></td>
                     </tr>
-                    <tr class="">
+                    <tr class="" data-team="Packers">
                         <td class="div-cell"></td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/19.png" class="team-logo" alt="Packers"><span>Packers</span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Packers" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/19.png" class="team-logo" alt=""><span>Packers</span></a></td>
                         <td class="record-cell">2-1</td>
                         <td class="record-cell"><span class="sos-badge">0.478<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 4: Buccaneers</span><span class="opponent-details rank-weak">#29</span></div><div class="opponent-row"><span class="opponent-name">Week 5: Cowboys</span><span class="opponent-details rank-weak">#24</span></div><div class="opponent-row"><span class="opponent-name">Week 6: Rams</span><span class="opponent-details rank-weak">#26</span></div><div class="opponent-row"><span class="opponent-name">Week 8: Vikings</span><span class="opponent-details rank-elite">#8</span></div><div class="opponent-row"><span class="opponent-name">Week 9: Bears</span><span class="opponent-details rank-weak">#21</span></div><div class="opponent-row"><span class="opponent-name">Week 10: Broncos</span><span class="opponent-details rank-mid">#20</span></div><div class="opponent-row"><span class="opponent-name">Week 11: Seahawks</span><span class="opponent-details rank-mid">#12</span></div><div class="opponent-row"><span class="opponent-name">Week 12: Chargers</span><span class="opponent-details rank-elite">#7</span></div><div class="opponent-row"><span class="opponent-name">Week 13: Lions</span><span class="opponent-details rank-weak">#25</span></div><div class="opponent-row"><span class="opponent-name">Week 14: Bears</span><span class="opponent-details rank-weak">#21</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Steelers</span><span class="opponent-details rank-mid">#16</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Raiders</span><span class="opponent-details rank-mid">#17</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Cardinals</span><span class="opponent-details rank-mid">#18</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Lions</span><span class="opponent-details rank-weak">#25</span></div></div></span></td>
                         <td class="prob-cell prob-50-74"><span class="prob-wrapper">72%<div class="prob-tooltip">
@@ -1330,7 +1329,7 @@
         Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
     </div></span></td>
                         <td class="prob-cell prob-1-9"><span class="prob-wrapper">8%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 8.2%</strong><br><br>
+        <strong>Выход в Супербоул: 8%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -1342,9 +1341,9 @@
         Это оценка модели, а не гарантия результата.
     </div></span></td>
                     </tr>
-                    <tr class="">
+                    <tr class="" data-team="Bears">
                         <td class="div-cell"></td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/0.png" class="team-logo" alt="Bears"><span>Bears</span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Bears" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/0.png" class="team-logo" alt=""><span>Bears</span></a></td>
                         <td class="record-cell">1-2</td>
                         <td class="record-cell"><span class="sos-badge">0.515<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 4: Vikings</span><span class="opponent-details rank-elite">#8</span></div><div class="opponent-row"><span class="opponent-name">Week 5: 49ers</span><span class="opponent-details rank-weak">#28</span></div><div class="opponent-row"><span class="opponent-name">Week 7: Lions</span><span class="opponent-details rank-weak">#25</span></div><div class="opponent-row"><span class="opponent-name">Week 8: Eagles</span><span class="opponent-details rank-mid">#19</span></div><div class="opponent-row"><span class="opponent-name">Week 9: Packers</span><span class="opponent-details rank-elite">#10</span></div><div class="opponent-row"><span class="opponent-name">Week 10: Chiefs</span><span class="opponent-details rank-mid">#11</span></div><div class="opponent-row"><span class="opponent-name">Week 11: Chargers</span><span class="opponent-details rank-elite">#7</span></div><div class="opponent-row"><span class="opponent-name">Week 12: Lions</span><span class="opponent-details rank-weak">#25</span></div><div class="opponent-row"><span class="opponent-name">Week 13: Ravens</span><span class="opponent-details rank-weak">#30</span></div><div class="opponent-row"><span class="opponent-name">Week 14: Packers</span><span class="opponent-details rank-elite">#10</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Seahawks</span><span class="opponent-details rank-mid">#12</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Rams</span><span class="opponent-details rank-weak">#26</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Vikings</span><span class="opponent-details rank-elite">#8</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Broncos</span><span class="opponent-details rank-mid">#20</span></div></div></span></td>
                         <td class="prob-cell prob-10-24"><span class="prob-wrapper">17%<div class="prob-tooltip">
@@ -1363,15 +1362,15 @@
             • В 4% симуляций команда выиграла дивизион<br><br>
             Учитывается расписание, сила команд и тайбрейкеры.
         </div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-        <strong>Вероятность первого раунда бай: 0%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+        <strong>Вероятность первого раунда бай: &lt;1%</strong><br><br>
         Рассчитано методом Монте-Карло (10 000 симуляций):<br>
         • Текущий счёт: 1 побед<br>
-        • В 0% симуляций команда была посевом #1<br><br>
+        • В &lt;1% симуляций команда была посевом #1<br><br>
         Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
     </div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">1%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 0.6%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+        <strong>Выход в Супербоул: &lt;1%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -1383,36 +1382,36 @@
         Это оценка модели, а не гарантия результата.
     </div></span></td>
                     </tr>
-                    <tr class="division-group">
+                    <tr class="division-group" data-team="Lions">
                         <td class="div-cell"></td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/18.png" class="team-logo" alt="Lions"><span>Lions<span class="team-status eliminated">✗</span></span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Lions" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/18.png" class="team-logo" alt=""><span>Lions</span></a></td>
                         <td class="record-cell">0-3</td>
                         <td class="record-cell"><span class="sos-badge sos-hard">0.554<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 4: Bengals</span><span class="opponent-details rank-weak">#23</span></div><div class="opponent-row"><span class="opponent-name">Week 5: Vikings</span><span class="opponent-details rank-elite">#8</span></div><div class="opponent-row"><span class="opponent-name">Week 6: Commanders</span><span class="opponent-details rank-elite">#5</span></div><div class="opponent-row"><span class="opponent-name">Week 7: Bears</span><span class="opponent-details rank-weak">#21</span></div><div class="opponent-row"><span class="opponent-name">Week 8: 49ers</span><span class="opponent-details rank-weak">#28</span></div><div class="opponent-row"><span class="opponent-name">Week 9: Raiders</span><span class="opponent-details rank-mid">#17</span></div><div class="opponent-row"><span class="opponent-name">Week 11: Cardinals</span><span class="opponent-details rank-mid">#18</span></div><div class="opponent-row"><span class="opponent-name">Week 12: Bears</span><span class="opponent-details rank-weak">#21</span></div><div class="opponent-row"><span class="opponent-name">Week 13: Packers</span><span class="opponent-details rank-elite">#10</span></div><div class="opponent-row"><span class="opponent-name">Week 14: Vikings</span><span class="opponent-details rank-elite">#8</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Chiefs</span><span class="opponent-details rank-mid">#11</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Seahawks</span><span class="opponent-details rank-mid">#12</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Broncos</span><span class="opponent-details rank-mid">#20</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Packers</span><span class="opponent-details rank-elite">#10</span></div></div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-        <strong>Вероятность выхода в плей-офф: 0%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+        <strong>Вероятность выхода в плей-офф: &lt;1%</strong><br><br>
         Рассчитано методом Монте-Карло (10 000 симуляций):<br>
         • Текущий счёт: 0-3<br>
         • Осталось игр: 14<br>
-        • В 0% симуляций команда попала в топ-7 конференции<br><br>
+        • В &lt;1% симуляций команда попала в топ-7 конференции<br><br>
         Сила команды: 70% Win% + 30% SoS (без Force Win). Вероятность — отношение силы команды к сумме сил, в пределах 25–75%.
     </div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-            <strong>Вероятность победы в дивизионе: 0%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+            <strong>Вероятность победы в дивизионе: &lt;1%</strong><br><br>
             Рассчитано методом Монте-Карло (10 000 симуляций):<br>
             • Текущий счёт: 0-3<br>
             • Лидер: Vikings (3-0, 71%)<br>
-            • В 0% симуляций команда выиграла дивизион<br><br>
+            • В &lt;1% симуляций команда выиграла дивизион<br><br>
             Учитывается расписание, сила команд и тайбрейкеры.
         </div></span></td>
                         <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-        <strong>Вероятность первого раунда бай: 0%</strong><br><br>
-        Рассчитано методом Монте-Карло (10 000 симуляций):<br>
-        • Текущий счёт: 0 побед<br>
-        • В 0% симуляций команда была посевом #1<br><br>
-        Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
-    </div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 0.0%</strong><br><br>
+            <strong>Вероятность первого раунда бай: 0%</strong><br><br>
+            Рассчитано методом Монте-Карло (10 000 симуляций):<br>
+            • Текущий счёт: 0 побед<br>
+            • В 0% симуляций команда была посевом #1<br><br>
+            Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде.
+        </div></span></td>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+        <strong>Выход в Супербоул: &lt;1%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -1424,9 +1423,9 @@
         Это оценка модели, а не гарантия результата.
     </div></span></td>
                     </tr>
-                    <tr class="">
+                    <tr class="" data-team="Saints">
                         <td class="div-cell">South</td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/26.png" class="team-logo" alt="Saints"><span>Saints</span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Saints" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/26.png" class="team-logo" alt=""><span>Saints</span></a></td>
                         <td class="record-cell">3-1</td>
                         <td class="record-cell"><span class="sos-badge sos-hard">0.556<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 5: Falcons</span><span class="opponent-details rank-mid">#15</span></div><div class="opponent-row"><span class="opponent-name">Week 6: Cardinals</span><span class="opponent-details rank-mid">#18</span></div><div class="opponent-row"><span class="opponent-name">Week 8: Buccaneers</span><span class="opponent-details rank-weak">#29</span></div><div class="opponent-row"><span class="opponent-name">Week 9: Falcons</span><span class="opponent-details rank-mid">#15</span></div><div class="opponent-row"><span class="opponent-name">Week 10: Texans</span><span class="opponent-details rank-mid">#14</span></div><div class="opponent-row"><span class="opponent-name">Week 11: Dolphins</span><span class="opponent-details rank-elite">#9</span></div><div class="opponent-row"><span class="opponent-name">Week 12: Commanders</span><span class="opponent-details rank-elite">#5</span></div><div class="opponent-row"><span class="opponent-name">Week 13: Jaguars</span><span class="opponent-details rank-elite">#2</span></div><div class="opponent-row"><span class="opponent-name">Week 14: Colts</span><span class="opponent-details rank-elite">#6</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Buccaneers</span><span class="opponent-details rank-weak">#29</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Panthers</span><span class="opponent-details rank-weak">#27</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Giants</span><span class="opponent-details rank-elite">#3</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Titans</span><span class="opponent-details rank-weak">#31</span></div></div></span></td>
                         <td class="prob-cell prob-75-89"><span class="prob-wrapper">80%<div class="prob-tooltip">
@@ -1453,7 +1452,7 @@
         Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
     </div></span></td>
                         <td class="prob-cell prob-10-24"><span class="prob-wrapper">12%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 12.2%</strong><br><br>
+        <strong>Выход в Супербоул: 12%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -1465,9 +1464,9 @@
         Это оценка модели, а не гарантия результата.
     </div></span></td>
                     </tr>
-                    <tr class="">
+                    <tr class="" data-team="Falcons">
                         <td class="div-cell"></td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/13.png" class="team-logo" alt="Falcons"><span>Falcons</span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Falcons" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/13.png" class="team-logo" alt=""><span>Falcons</span></a></td>
                         <td class="record-cell">2-2</td>
                         <td class="record-cell"><span class="sos-badge">0.533<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 5: Saints</span><span class="opponent-details rank-mid">#13</span></div><div class="opponent-row"><span class="opponent-name">Week 6: Buccaneers</span><span class="opponent-details rank-weak">#29</span></div><div class="opponent-row"><span class="opponent-name">Week 7: Cowboys</span><span class="opponent-details rank-weak">#24</span></div><div class="opponent-row"><span class="opponent-name">Week 8: Giants</span><span class="opponent-details rank-elite">#3</span></div><div class="opponent-row"><span class="opponent-name">Week 9: Saints</span><span class="opponent-details rank-mid">#13</span></div><div class="opponent-row"><span class="opponent-name">Week 10: Buccaneers</span><span class="opponent-details rank-weak">#29</span></div><div class="opponent-row"><span class="opponent-name">Week 11: Texans</span><span class="opponent-details rank-mid">#14</span></div><div class="opponent-row"><span class="opponent-name">Week 13: Jets</span><span class="opponent-details rank-elite">#4</span></div><div class="opponent-row"><span class="opponent-name">Week 14: Panthers</span><span class="opponent-details rank-weak">#27</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Vikings</span><span class="opponent-details rank-elite">#8</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Titans</span><span class="opponent-details rank-weak">#31</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Commanders</span><span class="opponent-details rank-elite">#5</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Colts</span><span class="opponent-details rank-elite">#6</span></div></div></span></td>
                         <td class="prob-cell prob-25-49"><span class="prob-wrapper">42%<div class="prob-tooltip">
@@ -1494,7 +1493,7 @@
         Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
     </div></span></td>
                         <td class="prob-cell prob-1-9"><span class="prob-wrapper">3%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 3.0%</strong><br><br>
+        <strong>Выход в Супербоул: 3%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -1506,9 +1505,9 @@
         Это оценка модели, а не гарантия результата.
     </div></span></td>
                     </tr>
-                    <tr class="">
+                    <tr class="" data-team="Buccaneers">
                         <td class="div-cell"></td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/5.png" class="team-logo" alt="Buccaneers"><span>Buccaneers</span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Buccaneers" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/5.png" class="team-logo" alt=""><span>Buccaneers</span></a></td>
                         <td class="record-cell">1-2</td>
                         <td class="record-cell"><span class="sos-badge">0.535<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 4: Packers</span><span class="opponent-details rank-elite">#10</span></div><div class="opponent-row"><span class="opponent-name">Week 5: Jaguars</span><span class="opponent-details rank-elite">#2</span></div><div class="opponent-row"><span class="opponent-name">Week 6: Falcons</span><span class="opponent-details rank-mid">#15</span></div><div class="opponent-row"><span class="opponent-name">Week 8: Saints</span><span class="opponent-details rank-mid">#13</span></div><div class="opponent-row"><span class="opponent-name">Week 9: Titans</span><span class="opponent-details rank-weak">#31</span></div><div class="opponent-row"><span class="opponent-name">Week 10: Falcons</span><span class="opponent-details rank-mid">#15</span></div><div class="opponent-row"><span class="opponent-name">Week 11: Giants</span><span class="opponent-details rank-elite">#3</span></div><div class="opponent-row"><span class="opponent-name">Week 12: Patriots</span><span class="opponent-details rank-weak">#22</span></div><div class="opponent-row"><span class="opponent-name">Week 13: Panthers</span><span class="opponent-details rank-weak">#27</span></div><div class="opponent-row"><span class="opponent-name">Week 14: Commanders</span><span class="opponent-details rank-elite">#5</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Saints</span><span class="opponent-details rank-mid">#13</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Eagles</span><span class="opponent-details rank-mid">#19</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Panthers</span><span class="opponent-details rank-weak">#27</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Cowboys</span><span class="opponent-details rank-weak">#24</span></div></div></span></td>
                         <td class="prob-cell prob-25-49"><span class="prob-wrapper">30%<div class="prob-tooltip">
@@ -1527,15 +1526,15 @@
             • В 13% симуляций команда выиграла дивизион<br><br>
             Учитывается расписание, сила команд и тайбрейкеры.
         </div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">1%<div class="prob-tooltip">
-        <strong>Вероятность первого раунда бай: 1%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+        <strong>Вероятность первого раунда бай: &lt;1%</strong><br><br>
         Рассчитано методом Монте-Карло (10 000 симуляций):<br>
         • Текущий счёт: 1 побед<br>
-        • В 1% симуляций команда была посевом #1<br><br>
+        • В &lt;1% симуляций команда была посевом #1<br><br>
         Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
     </div></span></td>
                         <td class="prob-cell prob-1-9"><span class="prob-wrapper">2%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 1.5%</strong><br><br>
+        <strong>Выход в Супербоул: 2%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -1547,36 +1546,36 @@
         Это оценка модели, а не гарантия результата.
     </div></span></td>
                     </tr>
-                    <tr class="division-group">
+                    <tr class="division-group" data-team="Panthers">
                         <td class="div-cell"></td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/20.png" class="team-logo" alt="Panthers"><span>Panthers<span class="team-status eliminated">✗</span></span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Panthers" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/20.png" class="team-logo" alt=""><span>Panthers</span></a></td>
                         <td class="record-cell">0-4</td>
                         <td class="record-cell"><span class="sos-badge">0.465<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 5: Texans</span><span class="opponent-details rank-mid">#14</span></div><div class="opponent-row"><span class="opponent-name">Week 6: Colts</span><span class="opponent-details rank-elite">#6</span></div><div class="opponent-row"><span class="opponent-name">Week 7: Eagles</span><span class="opponent-details rank-mid">#19</span></div><div class="opponent-row"><span class="opponent-name">Week 8: Bills</span><span class="opponent-details rank-weak">#32</span></div><div class="opponent-row"><span class="opponent-name">Week 9: 49ers</span><span class="opponent-details rank-weak">#28</span></div><div class="opponent-row"><span class="opponent-name">Week 11: Titans</span><span class="opponent-details rank-weak">#31</span></div><div class="opponent-row"><span class="opponent-name">Week 12: Giants</span><span class="opponent-details rank-elite">#3</span></div><div class="opponent-row"><span class="opponent-name">Week 13: Buccaneers</span><span class="opponent-details rank-weak">#29</span></div><div class="opponent-row"><span class="opponent-name">Week 14: Falcons</span><span class="opponent-details rank-mid">#15</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Cowboys</span><span class="opponent-details rank-weak">#24</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Saints</span><span class="opponent-details rank-mid">#13</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Buccaneers</span><span class="opponent-details rank-weak">#29</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Jaguars</span><span class="opponent-details rank-elite">#2</span></div></div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-        <strong>Вероятность выхода в плей-офф: 0%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+        <strong>Вероятность выхода в плей-офф: &lt;1%</strong><br><br>
         Рассчитано методом Монте-Карло (10 000 симуляций):<br>
         • Текущий счёт: 0-4<br>
         • Осталось игр: 13<br>
-        • В 0% симуляций команда попала в топ-7 конференции<br><br>
+        • В &lt;1% симуляций команда попала в топ-7 конференции<br><br>
         Сила команды: 70% Win% + 30% SoS (без Force Win). Вероятность — отношение силы команды к сумме сил, в пределах 25–75%.
     </div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-            <strong>Вероятность победы в дивизионе: 0%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+            <strong>Вероятность победы в дивизионе: &lt;1%</strong><br><br>
             Рассчитано методом Монте-Карло (10 000 симуляций):<br>
             • Текущий счёт: 0-4<br>
             • Лидер: Saints (3-1, 65%)<br>
-            • В 0% симуляций команда выиграла дивизион<br><br>
+            • В &lt;1% симуляций команда выиграла дивизион<br><br>
             Учитывается расписание, сила команд и тайбрейкеры.
         </div></span></td>
                         <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-        <strong>Вероятность первого раунда бай: 0%</strong><br><br>
-        Рассчитано методом Монте-Карло (10 000 симуляций):<br>
-        • Текущий счёт: 0 побед<br>
-        • В 0% симуляций команда была посевом #1<br><br>
-        Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
-    </div></span></td>
+            <strong>Вероятность первого раунда бай: 0%</strong><br><br>
+            Рассчитано методом Монте-Карло (10 000 симуляций):<br>
+            • Текущий счёт: 0 побед<br>
+            • В 0% симуляций команда была посевом #1<br><br>
+            Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде.
+        </div></span></td>
                         <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 0.0%</strong><br><br>
+        <strong>Выход в Супербоул: 0%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -1588,9 +1587,9 @@
         Это оценка модели, а не гарантия результата.
     </div></span></td>
                     </tr>
-                    <tr class="">
+                    <tr class="" data-team="Seahawks">
                         <td class="div-cell">West</td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/27.png" class="team-logo" alt="Seahawks"><span>Seahawks</span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Seahawks" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/27.png" class="team-logo" alt=""><span>Seahawks</span></a></td>
                         <td class="record-cell">2-1</td>
                         <td class="record-cell"><span class="sos-badge">0.487<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 4: Cowboys</span><span class="opponent-details rank-weak">#24</span></div><div class="opponent-row"><span class="opponent-name">Week 5: Rams</span><span class="opponent-details rank-weak">#26</span></div><div class="opponent-row"><span class="opponent-name">Week 6: Vikings</span><span class="opponent-details rank-elite">#8</span></div><div class="opponent-row"><span class="opponent-name">Week 7: Steelers</span><span class="opponent-details rank-mid">#16</span></div><div class="opponent-row"><span class="opponent-name">Week 8: Cardinals</span><span class="opponent-details rank-mid">#18</span></div><div class="opponent-row"><span class="opponent-name">Week 9: Browns</span><span class="opponent-details rank-elite">#1</span></div><div class="opponent-row"><span class="opponent-name">Week 10: Jaguars</span><span class="opponent-details rank-elite">#2</span></div><div class="opponent-row"><span class="opponent-name">Week 11: Packers</span><span class="opponent-details rank-elite">#10</span></div><div class="opponent-row"><span class="opponent-name">Week 12: 49ers</span><span class="opponent-details rank-weak">#28</span></div><div class="opponent-row"><span class="opponent-name">Week 13: Rams</span><span class="opponent-details rank-weak">#26</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Bears</span><span class="opponent-details rank-weak">#21</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Lions</span><span class="opponent-details rank-weak">#25</span></div><div class="opponent-row"><span class="opponent-name">Week 17: 49ers</span><span class="opponent-details rank-weak">#28</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Cardinals</span><span class="opponent-details rank-mid">#18</span></div></div></span></td>
                         <td class="prob-cell prob-50-74"><span class="prob-wrapper">58%<div class="prob-tooltip">
@@ -1617,7 +1616,7 @@
         Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
     </div></span></td>
                         <td class="prob-cell prob-1-9"><span class="prob-wrapper">6%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 5.9%</strong><br><br>
+        <strong>Выход в Супербоул: 6%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -1629,9 +1628,9 @@
         Это оценка модели, а не гарантия результата.
     </div></span></td>
                     </tr>
-                    <tr class="">
+                    <tr class="" data-team="Cardinals">
                         <td class="div-cell"></td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/6.png" class="team-logo" alt="Cardinals"><span>Cardinals</span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Cardinals" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/6.png" class="team-logo" alt=""><span>Cardinals</span></a></td>
                         <td class="record-cell">2-2</td>
                         <td class="record-cell"><span class="sos-badge">0.531<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 5: Browns</span><span class="opponent-details rank-elite">#1</span></div><div class="opponent-row"><span class="opponent-name">Week 6: Saints</span><span class="opponent-details rank-mid">#13</span></div><div class="opponent-row"><span class="opponent-name">Week 8: Seahawks</span><span class="opponent-details rank-mid">#12</span></div><div class="opponent-row"><span class="opponent-name">Week 9: Rams</span><span class="opponent-details rank-weak">#26</span></div><div class="opponent-row"><span class="opponent-name">Week 10: Colts</span><span class="opponent-details rank-elite">#6</span></div><div class="opponent-row"><span class="opponent-name">Week 11: Lions</span><span class="opponent-details rank-weak">#25</span></div><div class="opponent-row"><span class="opponent-name">Week 12: Bengals</span><span class="opponent-details rank-weak">#23</span></div><div class="opponent-row"><span class="opponent-name">Week 13: Vikings</span><span class="opponent-details rank-elite">#8</span></div><div class="opponent-row"><span class="opponent-name">Week 14: Ravens</span><span class="opponent-details rank-weak">#30</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Rams</span><span class="opponent-details rank-weak">#26</span></div><div class="opponent-row"><span class="opponent-name">Week 16: 49ers</span><span class="opponent-details rank-weak">#28</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Packers</span><span class="opponent-details rank-elite">#10</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Seahawks</span><span class="opponent-details rank-mid">#12</span></div></div></span></td>
                         <td class="prob-cell prob-25-49"><span class="prob-wrapper">40%<div class="prob-tooltip">
@@ -1658,7 +1657,7 @@
         Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
     </div></span></td>
                         <td class="prob-cell prob-1-9"><span class="prob-wrapper">3%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 2.9%</strong><br><br>
+        <strong>Выход в Супербоул: 3%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -1670,17 +1669,17 @@
         Это оценка модели, а не гарантия результата.
     </div></span></td>
                     </tr>
-                    <tr class="">
+                    <tr class="" data-team="Rams">
                         <td class="div-cell"></td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/23.png" class="team-logo" alt="Rams"><span>Rams</span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=Rams" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/23.png" class="team-logo" alt=""><span>Rams</span></a></td>
                         <td class="record-cell">2-2</td>
                         <td class="record-cell"><span class="sos-badge">0.497<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 5: Seahawks</span><span class="opponent-details rank-mid">#12</span></div><div class="opponent-row"><span class="opponent-name">Week 6: Packers</span><span class="opponent-details rank-elite">#10</span></div><div class="opponent-row"><span class="opponent-name">Week 7: Bengals</span><span class="opponent-details rank-weak">#23</span></div><div class="opponent-row"><span class="opponent-name">Week 9: Cardinals</span><span class="opponent-details rank-mid">#18</span></div><div class="opponent-row"><span class="opponent-name">Week 10: Vikings</span><span class="opponent-details rank-elite">#8</span></div><div class="opponent-row"><span class="opponent-name">Week 11: 49ers</span><span class="opponent-details rank-weak">#28</span></div><div class="opponent-row"><span class="opponent-name">Week 12: Steelers</span><span class="opponent-details rank-mid">#16</span></div><div class="opponent-row"><span class="opponent-name">Week 13: Seahawks</span><span class="opponent-details rank-mid">#12</span></div><div class="opponent-row"><span class="opponent-name">Week 14: Browns</span><span class="opponent-details rank-elite">#1</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Cardinals</span><span class="opponent-details rank-mid">#18</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Bears</span><span class="opponent-details rank-weak">#21</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Ravens</span><span class="opponent-details rank-weak">#30</span></div><div class="opponent-row"><span class="opponent-name">Week 18: 49ers</span><span class="opponent-details rank-weak">#28</span></div></div></span></td>
-                        <td class="prob-cell prob-25-49"><span class="prob-wrapper">42%<div class="prob-tooltip">
-        <strong>Вероятность выхода в плей-офф: 42%</strong><br><br>
+                        <td class="prob-cell prob-25-49"><span class="prob-wrapper">43%<div class="prob-tooltip">
+        <strong>Вероятность выхода в плей-офф: 43%</strong><br><br>
         Рассчитано методом Монте-Карло (10 000 симуляций):<br>
         • Текущий счёт: 2-2<br>
         • Осталось игр: 13<br>
-        • В 42% симуляций команда попала в топ-7 конференции<br><br>
+        • В 43% симуляций команда попала в топ-7 конференции<br><br>
         Сила команды: 70% Win% + 30% SoS (без Force Win). Вероятность — отношение силы команды к сумме сил, в пределах 25–75%.
     </div></span></td>
                         <td class="prob-cell prob-25-49"><span class="prob-wrapper">27%<div class="prob-tooltip">
@@ -1691,15 +1690,15 @@
             • В 27% симуляций команда выиграла дивизион<br><br>
             Учитывается расписание, сила команд и тайбрейкеры.
         </div></span></td>
-                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">2%<div class="prob-tooltip">
-        <strong>Вероятность первого раунда бай: 2%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">1%<div class="prob-tooltip">
+        <strong>Вероятность первого раунда бай: 1%</strong><br><br>
         Рассчитано методом Монте-Карло (10 000 симуляций):<br>
         • Текущий счёт: 2 побед<br>
-        • В 2% симуляций команда была посевом #1<br><br>
+        • В 1% симуляций команда была посевом #1<br><br>
         Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
     </div></span></td>
                         <td class="prob-cell prob-1-9"><span class="prob-wrapper">4%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 3.5%</strong><br><br>
+        <strong>Выход в Супербоул: 4%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -1711,9 +1710,9 @@
         Это оценка модели, а не гарантия результата.
     </div></span></td>
                     </tr>
-                    <tr class="division-group">
+                    <tr class="division-group" data-team="49ers">
                         <td class="div-cell"></td>
-                        <td><div class="team-cell"><img src="https://cdn.neonsportz.com/teamlogos/256/14.png" class="team-logo" alt="49ers"><span>49ers</span></div></td>
+                        <td><a class="team-cell" href="team_scenarios.html?team=49ers" target="_top"><img src="https://cdn.neonsportz.com/teamlogos/256/14.png" class="team-logo" alt=""><span>49ers</span></a></td>
                         <td class="record-cell">1-3</td>
                         <td class="record-cell"><span class="sos-badge sos-easy">0.427<div class="sos-tooltip"><div class="tooltip-title">Remaining Schedule</div><div class="opponent-row"><span class="opponent-name">Week 5: Bears</span><span class="opponent-details rank-weak">#21</span></div><div class="opponent-row"><span class="opponent-name">Week 7: Titans</span><span class="opponent-details rank-weak">#31</span></div><div class="opponent-row"><span class="opponent-name">Week 8: Lions</span><span class="opponent-details rank-weak">#25</span></div><div class="opponent-row"><span class="opponent-name">Week 9: Panthers</span><span class="opponent-details rank-weak">#27</span></div><div class="opponent-row"><span class="opponent-name">Week 10: Bengals</span><span class="opponent-details rank-weak">#23</span></div><div class="opponent-row"><span class="opponent-name">Week 11: Rams</span><span class="opponent-details rank-weak">#26</span></div><div class="opponent-row"><span class="opponent-name">Week 12: Seahawks</span><span class="opponent-details rank-mid">#12</span></div><div class="opponent-row"><span class="opponent-name">Week 13: Steelers</span><span class="opponent-details rank-mid">#16</span></div><div class="opponent-row"><span class="opponent-name">Week 14: Eagles</span><span class="opponent-details rank-mid">#19</span></div><div class="opponent-row"><span class="opponent-name">Week 15: Ravens</span><span class="opponent-details rank-weak">#30</span></div><div class="opponent-row"><span class="opponent-name">Week 16: Cardinals</span><span class="opponent-details rank-mid">#18</span></div><div class="opponent-row"><span class="opponent-name">Week 17: Seahawks</span><span class="opponent-details rank-mid">#12</span></div><div class="opponent-row"><span class="opponent-name">Week 18: Rams</span><span class="opponent-details rank-weak">#26</span></div></div></span></td>
                         <td class="prob-cell prob-10-24"><span class="prob-wrapper">19%<div class="prob-tooltip">
@@ -1732,15 +1731,15 @@
             • В 10% симуляций команда выиграла дивизион<br><br>
             Учитывается расписание, сила команд и тайбрейкеры.
         </div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">0%<div class="prob-tooltip">
-        <strong>Вероятность первого раунда бай: 0%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+        <strong>Вероятность первого раунда бай: &lt;1%</strong><br><br>
         Рассчитано методом Монте-Карло (10 000 симуляций):<br>
         • Текущий счёт: 1 побед<br>
-        • В 0% симуляций команда была посевом #1<br><br>
+        • В &lt;1% симуляций команда была посевом #1<br><br>
         Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
     </div></span></td>
-                        <td class="prob-cell prob-0"><span class="prob-wrapper">1%<div class="prob-tooltip">
-        <strong>Выход в Супербоул: 0.7%</strong><br><br>
+                        <td class="prob-cell prob-1-9"><span class="prob-wrapper">&lt;1%<div class="prob-tooltip">
+        <strong>Выход в Супербоул: &lt;1%</strong><br><br>
         Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
         • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
@@ -1753,7 +1752,7 @@
     </div></span></td>
                     </tr>
                 </tbody>
-            </table>
+            </table></div>
         </div>
         </div>
 
@@ -1766,7 +1765,7 @@
                 </div>
                 <div class="legend-item">
                     <div class="legend-color prob-90-99"></div>
-                    <span>90-99%</span>
+                    <span>90% to &lt;100%</span>
                 </div>
                 <div class="legend-item">
                     <div class="legend-color prob-75-89"></div>
@@ -1786,7 +1785,7 @@
                 </div>
                 <div class="legend-item">
                     <div class="legend-color prob-1-9"></div>
-                    <span>1-9%</span>
+                    <span>&gt;0% to &lt;10%</span>
                 </div>
                 <div class="legend-item">
                     <div class="legend-color prob-0"></div>
@@ -1794,29 +1793,32 @@
                 </div>
             </div>
             <div style="margin-top: 12px; font-size: 0.75em; color: #666;">
-                <strong>✓</strong> Clinched playoff spot (≥95%) | 
-                <strong>✗</strong> Eliminated (&lt;5%)
+                Percentages show how often each outcome occurred in the model. A display of 0% or 100% describes the simulation sample.
             </div>
         </div>
     </div>
     <script src="shared/floating_tooltips.js"></script>
     <script>
         function resizeIframe() {
-            const height = document.documentElement.scrollHeight;
+            const height = document.querySelector('.container').offsetHeight;
             window.parent.postMessage({ type: 'resize', height: height }, '*');
         }
         
         window.addEventListener('load', resizeIframe);
         window.addEventListener('resize', resizeIframe);
         
-        document.addEventListener('DOMContentLoaded', function() {
-            const teamCells = document.querySelectorAll('.team-cell');
-            teamCells.forEach(cell => {
-                cell.addEventListener('click', function() {
-                    const teamName = this.querySelector('img').alt;
-                    window.location.href = 'team_scenarios.html?team=' + encodeURIComponent(teamName);
-                });
-            });
+        if (window.parent !== window) document.getElementById('home-link').hidden = true;
+        const selectedTeam = new URLSearchParams(location.search).get('team');
+        if (selectedTeam) {
+            const row = Array.from(document.querySelectorAll('tr[data-team]'))
+                .find(teamRow => teamRow.dataset.team === selectedTeam);
+            if (row) {
+                row.setAttribute('aria-current', 'true');
+                row.scrollIntoView({block: 'center', inline: 'nearest'});
+            }
+        }
+        document.querySelectorAll('.prob-wrapper, .sos-badge').forEach(trigger => {
+            trigger.addEventListener('click', () => trigger.focus());
         });
     </script>
 </body>

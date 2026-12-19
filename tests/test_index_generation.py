@@ -13,6 +13,23 @@ from scripts.cycle_context import canonical_input_sha256
 
 
 class EmptyCycleIndexTests(unittest.TestCase):
+    def test_briefing_counts_current_week_and_skips_byes_for_each_team(self):
+        games = [
+            dict(week=5, home='A', away='B', completed=False),
+            dict(week=3, home='B', away='C', completed=False),
+            dict(week=3, home='A', away='D', completed=True),
+        ]
+        teams = list('ABCD')
+        schedule = generate_index.team_schedule(games, teams)
+        self.assertEqual(schedule['A'], dict(week=6, opponent='B', home=True))
+        self.assertEqual(schedule['B'], dict(week=4, opponent='C', home=True))
+        self.assertEqual(schedule['C'], dict(week=4, opponent='B', home=False))
+        self.assertIsNone(schedule['D'])
+        page = generate_index.briefing(dict(seasonNumber=2, exportWeekIndex=3,
+            exportStageIndex=1, completedThroughWeek=4, game='Madden 27'), games, teams)
+        self.assertIn('Week 4', page)
+        self.assertIn('1 of 2 games played', page)
+
     def test_missing_exports_do_not_run_aggregation_or_link_dashboards(self):
         for present_inputs in ((), ('MEGA_teams.csv', 'MEGA_games.csv')):
             with self.subTest(present_inputs=present_inputs), tempfile.TemporaryDirectory() as tmp:

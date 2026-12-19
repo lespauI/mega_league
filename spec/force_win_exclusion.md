@@ -6,8 +6,8 @@ A game with `home_fw` or `away_fw` set is excluded for both teams from performan
 statistics, recent form, analytical SoS, performance rankings, and predictive
 strength inputs. Its official completion status never changes. Standings, playoff
 qualification/tiebreakers, the Week 18 simulator, and draft-order results retain
-all official results. External ELO remains the declared Week 8 source, explicitly
-labeled as an unadjusted external reference; model weights are unchanged.
+all official results. External ELO uses `eloSourceWeek` from the [active import](../docs/data/import_metadata.json)
+and is labeled as an unadjusted external reference. Model weights are unchanged.
 
 ## Reproducible evidence
 
@@ -74,7 +74,7 @@ on success or failure. No partial refresh is installed.
 
 ```bash
 python3 scripts/fetch_performance_evidence.py  # incremental; default
-python3 scripts/run_all.py --season-index 0
+python3 scripts/run_all.py
 
 # Deliberately refetch every completed game and required history:
 python3 scripts/fetch_performance_evidence.py --full-refresh
@@ -82,8 +82,9 @@ python3 scripts/fetch_performance_evidence.py --full-refresh
 
 The fetch command seals hashes and runs the full performance reconciliation before
 installing evidence. The regular pipeline rebuilds from that evidence offline;
-network acquisition is never an implicit build dependency. For offline checks use
-`python3 scripts/build_performance.py --season-index 0`. The manual
+network acquisition is never an implicit build dependency. For offline validation without publication use
+`python3 scripts/run_all.py --validate-only`. To rebuild just the local performance files,
+pass the active CSV `seasonIndex` explicitly to `scripts/build_performance.py --season-index N`. The manual
 `seal_performance_evidence.py` compatibility helper performs offline validation
 and rebinding; it fails if new API data is required.
 
@@ -152,12 +153,11 @@ separate, user-authorized workflow.
 
 ## Validation
 
-Run `python3 scripts/check.py --allow-known-cap-failures --site` and the current-
-cycle browser smoke suite after a full build. `tests/test_performance.py` uses only
+Run `python3 scripts/check.py --build --site` and the current-cycle browser smoke suite after a full build. The `--allow-known-cap-failures` option is deprecated and has no effect; archived roster-editor checks are excluded from active checks. `tests/test_performance.py` uses only
 temporary fixture directories and checks exclusion for both teams, unchanged raw
 results, participation/maxima rebuilding, duplicate attribution, and stale/missing
 source rejection. Browser tests check the public eligible-game inventory and policy
-label. Preserve the six recorded cap B/C/D failures separately.
+label. The Roster Cap Tool and Depth Chart are archived at `archive/madden-27/roster-tools-2026-12-19/`; roster rankings and charts remain active.
 
 `tests/test_performance_api.py` covers acquisition without credentials, pagination,
 trade/free-agent history, minimal retained fields, transient-error retries and

@@ -6,6 +6,7 @@
   <title>Trades & Multi‑Team Players Dashboard</title>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="shared/data.js"></script>
+  <link rel="stylesheet" href="shared/league.css">
   <style>
     :root {
       --red: #ef4444;
@@ -136,14 +137,15 @@
       color: #6b7280;
       padding: 8px 0 4px;
     }
+    .panel-body { overflow-x:auto }
   </style>
 </head>
 <body>
+  <a class="mega-home" href="../index.html">← MEGA League</a>
   <div class="container">
     <h1>Trades & Multi‑Team Players Dashboard</h1>
     <p class="subtitle">
-      Built from <code>output/player_team_stints.csv</code> and <code>output/traded_players_report.csv</code>.
-      Run <code>python3 scripts/run_all_stats.py</code> to refresh.
+      Compare the contributions of a player who logged statistics for more than one team.
     </p>
 
     <div class="controls">
@@ -165,7 +167,7 @@
       Top panel aggregates how much production on each team comes from
       players who logged stats for multiple teams in the selected season.
       Each player panel then shows that player’s per‑team stints and how their
-      yards and TDs are split across teams (e.g. Lamar Jackson on Browns vs Ravens).
+      yards and TDs are split across teams.
     </div>
 
     <details class="panel" open>
@@ -397,7 +399,7 @@
         body.append('div')
           .attr('class', 'metric-note')
           .text('Games = max of passing/rushing/receiving/defensive games for each stint. '
-            + 'Totals are raw season stat exports split by team; they do not include explicit trade dates.');
+            + 'Totals cover eligible games for each team. A multi-team stint alone does not establish a trade.');
       });
     }
 
@@ -411,7 +413,7 @@
         seasonSelect.selectAll('option').data(seasons).enter()
           .append('option')
           .attr('value', d => d)
-          .text(d => `Season ${d}`);
+          .text(d => `Season ${Number(d) + 1}`);
 
         const defaultSeason = seasons.length ? seasons[seasons.length - 1] : null;
         if (defaultSeason != null) {

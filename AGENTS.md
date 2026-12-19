@@ -20,8 +20,7 @@ This is a file-based analytics pipeline and static website, with no application 
 NeonSportz exports: MEGA_*.csv + mega_elo.csv (repository root)
     ├── scripts/ + stats_scripts/ → output/ CSV, JSON, reports
     │                                  └── docs/ dashboard readers
-    ├── scripts/ HTML generators → docs/ rendered reports with embedded data
-    └── docs/roster_cap_tool/ + docs/depth_chart/ → direct CSV reads
+    └── scripts/ HTML generators → docs/ rendered reports with embedded data
 
 scripts/generate_index.py → index.html (repository root)
 archive/ → isolated historical snapshots
@@ -35,31 +34,29 @@ archive/ → isolated historical snapshots
 | Team/player statistics and trades | `stats_scripts/aggregate_team_stats.py`, `aggregate_player_usage.py`, `aggregate_rankings_stats.py`, `build_player_team_stints.py`; implementations in `mega/stats/`, CSV/cycle/identity contracts in `mega/inputs/`, compatibility exports in `stats_scripts/` | Team aggregation, usage, rankings, player/team stint and traded-player CSVs; stats/trade dashboards |
 | ELO strength of schedule | `scripts/calc_sos_elo.py`, season 2/3/4 wrappers, `scripts/common.py` | Reads the declared cycle ELO week; produces `output/sos/`, `output/schedules/`, and a one-week `docs/data/current_elo.csv` browser view while retaining the raw multiweek source copy |
 | Roster rankings and draft analysis | `scripts/power_rankings_roster.py`, `generate_draft_class*.py`, `generate_draft_rounds_recap.py`, `export_rookies.py` | Roster scores/exports, rookie CSVs, generated draft and roster HTML reports |
-| Cap management | `docs/roster_cap_tool/js/` | Vanilla ES modules: `csv.js`/`models.js` parse inputs; `capMath.js`/`contractUtils.js` calculate; `context.js` handles year offsets; `state.js` owns scenarios; `ui/` renders controls |
-| Depth charts | `docs/depth_chart/js/` | Vanilla JS roster/slot editing, draft picks, CSV export; `state.js` and browser storage hold edits |
 | Shared standings rules | `mega/standings/records.py` (`scripts/standings_domain.py` compatibility import) | Pure completed-game records, conference/division results, and strength metrics shared by playoff probabilities and the Week 18 simulator |
 | OVR research | `scripts/players_ovr/` | Optional ML workflow, per-position training exports, coefficients and serialized models |
 
 `docs/` mixes source applications with generated output. Do not archive or delete all HTML indiscriminately. Stats, SoS, playoff-bracket and roster-chart readers are source; draft reports, playoff-race tables, team scenarios, week-18 simulator output, and roster-ranking reports embed a particular dataset and must be regenerated.
 
-Reusable references: `Formula.md`, `spec/`, `scripts/README.md`, `docs/README.md`, and `docs/roster_cap_tool/USAGE.md`. Preserved formula artifacts also include `output/attributes.md`, `output/individual_position_formulas.txt`, and `output/trained_models/`. These are exceptions to treating `output/` as disposable. Their Madden 26 provenance must not be mistaken for Madden 27 calibration.
+Reusable references: `Formula.md`, `spec/`, `scripts/README.md`, `docs/README.md`, and `spec/league_analytics.md`. Preserved formula artifacts also include `output/attributes.md`, `output/individual_position_formulas.txt`, and `output/trained_models/`. These are exceptions to treating `output/` as disposable. Their Madden 26 provenance must not be mistaken for Madden 27 calibration.
 
 ### Orchestration and rollover traps
 
-- `scripts/run_all.py`: validated performance inputs first, then player/team stints, team/usage/rankings aggregation, ELO and rankings SoS for the selected season, playoff scenarios/reports, the Week 18 simulator, draft race, roster power rankings, trade verification, browser-data publication and root index. Before the first regular-season result, the full runner publishes schedules, ELO SoS, roster rankings, browser tools, and navigation.
+- `scripts/run_all.py`: validated performance inputs first, then player/team stints, team/usage/rankings aggregation, ELO and rankings SoS for the selected season, playoff scenarios/reports, the Week 18 simulator, draft race, roster power rankings, trade verification, browser-data publication and root index. Before the first regular-season result, the full runner publishes schedules, ELO SoS, roster rankings and navigation.
 - After importing CSVs, run `python3 scripts/fetch_performance_evidence.py` to obtain completed-game statistics and required player histories from the public NeonSportz API, without a browser or authentication. Incremental mode reuses verified unchanged captures by default; `--full-refresh` refetches all evidence for historical corrections or a complete audit. It reconciles all totals in isolation before replacing maintained `data/performance_evidence/manifest.json` and `snapshot.tar.gz`. Only these two input files belong in Git; expanded evidence lives under ignored `.cache/performance/evidence/` and is restored offline from the verified bundle. Normal builds consume that snapshot offline and fail on stale or missing evidence. Force Wins are excluded from performance and analytical SoS; official standings/playoffs/tiebreakers/draft results retain them. See `spec/force_win_exclusion.md`.
 - `mega/pipeline/execution.py` owns the dependency graph; `scripts/pipeline_tasks.py` preserves its compatible API, selected by `run_all.py`, `run_all_stats.py`, and `run_all_playoff_analysis.py`. Playoff Monte Carlo tasks use seed 0 and record it in the build manifest. Tasks stop after the first failure. The full runner builds in a clean temporary workspace, validates required outputs and SoS artifacts, records `output/build_manifest.json`, then publishes changed files with rollback on a publication error. Subset builds require a complete manifest for the same input snapshot.
 - `scripts/run_all_stats.py`: player/team stints before dependent aggregations, trade verification, and navigation rendering.
 - `scripts/run_all_playoff_analysis.py`: ELO and rankings SoS, playoff scenarios/reports, draft race, browser-data publication and navigation rendering.
 - `scripts/run_utils.py` launches subprocesses. Optional-step failures are failures; only a task explicitly disabled by configuration is skipped.
 - `mega/pipeline/artifacts.py` centrally registers generated outputs, ownership, and logical browser datasets. `docs/data/data_manifest.json` maps those dataset keys to URLs relative to the manifest. `scripts/verify_site.py` validates enabled pages, data, local assets and snapshot hashes; staged builds run it before publication. Maintain `requires` and `requiresData` in `docs/site_manifest.json` when adding consumers.
-- `scripts/generate_index.py` writes **root `index.html`**, despite older docs mentioning `docs/index.html`. It renders navigation only, using the declared `docs/site_manifest.json` inventory and the active snapshot's build manifest. Missing or mismatched artifacts are not linked.
+- `scripts/generate_index.py` writes **root `index.html`**, despite older docs mentioning `docs/index.html`. It renders the weekly scoreboard, team picker and navigation using the declared `docs/site_manifest.json` inventory and the active snapshot's build manifest. Missing or mismatched artifacts are not linked.
 - `scripts/calc_sos_elo.py` now selects rows by the CSV `seasonIndex` and regular-season `stageIndex`. The legacy one-based `--season-index` argument and row flags remain adapters; current runners pass `--csv-season-index`.
 - `scripts/validate_import.py` validates Basic Info and Stats ZIPs, the ELO CSV, and the separately maintained `MEGA_users.csv` map before activation. Validation-only is the default; `--activate` installs the fully validated CSV set and metadata with rollback on a failed file replacement. The NeonSportz ZIPs do not contain the user map, so pass it with `--users-csv`.
 - `scripts/verify_sos_elo.py --season-index N` checks reciprocal schedules, complete opponent ELOs, team counts, ranks, and CSV/JSON agreement for display season N.
 - Season-specific SoS HTML and the draft tools/tests contain historical filenames and year assumptions. These are reusable implementations, not current results.
 - `docs/playoff_dashboard.html` contains a legacy community-prediction service configuration. Do not use its Madden 26 remote store for Madden 27; set up a separate store before enabling predictions. Local archival does not archive remote votes.
-- Browser cap/depth-chart scenarios are outside Git. New storage is scoped by edition, CSV season, and calendar year. Legacy unscoped entries stay in their original keys; the in-page controls require a deliberate copy or backup import and never overwrite an existing cycle value. Do not automatically clear browser state. Both tools require active `docs/data/import_metadata.json` before reading or writing cycle-scoped state.
+- Roster Cap Tool and Depth Chart are retired. Source and tests are preserved in `archive/madden-27/roster-tools-2026-12-19/source.zip`. Never clear browser scenarios or copy unscoped entries into cycle-scoped storage automatically. Roster Power Rankings, charts, and team exports remain active.
 
 ## Data contracts
 
@@ -85,9 +82,9 @@ Player statistics CSVs contain season totals, not individual game box scores. Fo
 
 Reusable Python code lives in `mega/inputs/`, `mega/standings/`, `mega/stats/`, `mega/roster/`, `mega/draft/`, `mega/reporting/`, and `mega/pipeline/`. Existing script and stats-script paths are compatibility entry points. Keep new calculation code in the package and retain explicit input/output paths; package imports must not change the working directory.
 
-Python core uses the standard library. Optional OVR research needs the dependencies in `scripts/players_ovr/requirements.txt`; plotting may also need optional libraries. Follow existing coding style. Frontend is vanilla JS; cap-tool modules declare ESM in their local `package.json`.
+Python core uses the standard library. Optional OVR research needs the dependencies in `scripts/players_ovr/requirements.txt`; plotting may also need optional libraries. Follow existing coding style. Frontend is vanilla JS. Chart definitions and shared controls live under `docs/shared/`.
 
-Use `python3 scripts/check.py` for all fixture and Node checks. Its default exit code includes the recorded cap B/C/D failures. `--allow-known-cap-failures` permits only that exact six-assertion baseline; other failures remain fatal. Add `--build` for a full staged build without publication, `--site` for read-only validation of the current publication, and `--browser` for current-cycle browser smoke tests after installing Playwright.
+Use `python3 scripts/check.py` for all fixture and Node checks. All active failures are fatal. Archived cap tests are excluded. Add `--build` for a full staged build without publication, `--site` for read-only validation of the current publication, and `--browser` for current-cycle browser smoke tests after installing Playwright.
 
 Individual fixture-based and data-independent checks, from repository root:
 
@@ -104,12 +101,9 @@ python3 -m unittest discover -s tests -p 'test_standings_domain.py'
 python3 -m unittest discover -s tests -p 'test_snapshots.py'
 python3 -m unittest discover -s tests -p 'test_week18_input.py'
 python3 scripts/tests/test_week_numbers.py
-node scripts/tests/test_cycle_storage.mjs
 node scripts/tests/test_current_elo.mjs
 node scripts/tests/test_shared_csv.mjs
 node scripts/tests/test_data_manifest.mjs
-node scripts/tests/test_year_context.mjs
-node scripts/tests/test_cap_tool.mjs
 ```
 
 All new fixture tests write only to temporary directories. The cap-tool test had recorded projection expectation failures in scenarios B/C/D at rollover; classify those separately and do not change formulas merely to make them green.
@@ -122,11 +116,11 @@ After data import/configuration, use the appropriate pipeline and `scripts/verif
 python3 -m http.server 8000  # serve repository root, open /index.html
 npm install
 npm run pw:install
-npm run test:e2e:smoke  # current-cycle manifest and browser-tool checks
+npm run test:e2e:smoke  # current-cycle navigation, manifest and chart checks
 npm run test:e2e        # broader historical fixtures require deliberate review
 ```
 
-Playwright config serves port 8000 with Chromium projects for cleared/persisted storage. Avoid serving just `docs/` for tools that read root CSVs and `output/`.
+Playwright config serves port 8000 with a single Chromium project. Avoid serving just `docs/` for tools that read root CSVs and `output/`.
 
 ## Git and maintenance
 

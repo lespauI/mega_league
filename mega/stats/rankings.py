@@ -1,5 +1,7 @@
 """Combined rankings and team-stat aggregation."""
 import csv
+import math
+from decimal import Decimal, InvalidOperation
 from collections import defaultdict
 from pathlib import Path
 
@@ -8,12 +10,65 @@ from mega.inputs.identity import normalize_team_display, safe_float
 from mega.inputs.performance import enabled as performance_enabled
 from mega.inputs.elo import normalize_team_name, read_elo_map
 
+
+TEAM_TOTALS = ('offPassYds', 'offRushYds', 'offTotalYds',
+               'defPassYds', 'defRushYds', 'defTotalYds', 'tODiff')
+TEAM_RATES = {'offTotalYdsPg': 'offTotalYds', 'defTotalYdsPg': 'defTotalYds',
+              'tODiffPerGame': 'tODiff'}
+
+
+def validate_rankings(output: Path):
+    """Check the serialized rankings against the eligible team box scores."""
+    def by_team(path, key):
+        rows = load_csv(path)
+        result = {normalize_team_display(row[key]): row for row in rows}
+        if not result or '' in result or len(result) != len(rows):
+            raise ValueError(f'Expected unique, nonempty teams in {path}')
+        return result
+
+    source = by_team(output / 'performance/teams.csv', 'displayName')
+    rankings = by_team(output / 'team_rankings_stats.csv', 'team')
+    if source.keys() != rankings.keys():
+        raise ValueError(f'Rankings team mismatch: {sorted(source.keys() ^ rankings.keys())}')
+    for team, stats in source.items():
+        row = rankings[team]
+        games = required_int(stats['performanceGames'], team=team, field='performanceGames')
+        if games < 0 or required_int(row['games'], team=team, field='games') != games:
+            raise ValueError(f'{team}: rankings game count differs from performance games')
+        for field in TEAM_TOTALS:
+            expected = required_int(stats[field], team=team, field=field)
+            if required_int(row[field], team=team, field=field) != expected:
+                raise ValueError(f'{team}: rankings {field} differs from performance total {expected}')
+        for field, total in TEAM_RATES.items():
+            value = row[field]
+            if not games and value == '':
+                continue
+            if not games or not value or not math.isclose(float(value), float(stats[total]) / games):
+                raise ValueError(f'{team}: invalid rankings {field} for {games} eligible games')
+
+
 def safe_int(value, default=0):
-    """Safely convert to int."""
+    """Parse integer-valued exports, including values serialized with .0."""
     try:
-        return int(value) if value and value != '' else default
-    except (ValueError, TypeError):
+        if value is None or str(value).strip() == '':
+            return default
+        number = float(value)
+        if not number.is_integer():
+            raise ValueError(f"not an integer value: {value!r}")
+        return int(number)
+    except (ValueError, TypeError, OverflowError):
         return default
+
+def required_int(value, *, team, field):
+    """Parse a required integer-valued team export field with useful context."""
+    raw = '' if value is None else str(value).strip()
+    try:
+        number = Decimal(raw)
+    except (InvalidOperation, ValueError):
+        raise ValueError(f"Invalid required integer for team {team!r}, field {field!r}: {raw!r}")
+    if not number.is_finite() or number != number.to_integral_value():
+        raise ValueError(f"Invalid required integer for team {team!r}, field {field!r}: {raw!r}")
+    return int(number)
 
 def aggregate_rankings_stats(base_path):
     """Aggregate rankings and team statistics."""
@@ -27,33 +82,35 @@ def aggregate_rankings_stats(base_path):
     # Load team-level aggregated stats (player-based) and Elo ratings
     team_stats_rows = load_csv(base_path / 'output' / 'team_aggregated_stats.csv')
     
+    use_performance = performance_enabled(base_path)
     elo_map = {}
-    elo_path = base_path / 'MEGA_elo.csv'
-    try:
-        with elo_path.open('r', encoding='utf-8') as f:
-            reader = csv.reader(f, delimiter=',')
-            header = next(reader, None)
-            for row in reader:
-                if not row or len(row) < 5:
-                    continue
-                team_name = normalize_team_display(row[2])
-                if not team_name or team_name.lower() == 'team':
-                    continue
-                start_raw = row[4].strip()
-                elo_start = safe_float(start_raw, 0.0) if start_raw else 0.0
-                elo_index = safe_int(row[0])
-                elo_map[team_name] = {
-                    'eloIndex': elo_index,
-                    'eloStart': elo_start,
-                }
-    except FileNotFoundError:
-        elo_map = {}
-    if performance_enabled(base_path):
+    if use_performance:
         declared = read_elo_map(base_path / 'mega_elo.csv', root=base_path)
         elo_map = {name: {'eloIndex': declared.get(normalize_team_name(name)),
                          'eloStart': declared.get(normalize_team_name(name))}
                    for name in (row['displayName'] for row in teams)}
-    
+    else:
+        elo_path = base_path / 'MEGA_elo.csv'
+        try:
+            with elo_path.open('r', encoding='utf-8') as f:
+                reader = csv.reader(f, delimiter=',')
+                header = next(reader, None)
+                for row in reader:
+                    if not row or len(row) < 5:
+                        continue
+                    team_name = normalize_team_display(row[2])
+                    if not team_name or team_name.lower() == 'team':
+                        continue
+                    start_raw = row[4].strip()
+                    elo_start = safe_float(start_raw, 0.0) if start_raw else 0.0
+                    elo_index = safe_int(row[0])
+                    elo_map[team_name] = {
+                        'eloIndex': elo_index,
+                        'eloStart': elo_start,
+                    }
+        except FileNotFoundError:
+            elo_map = {}
+
     # Create team lookup
     teams_map = {}
     for t in teams:
@@ -165,23 +222,14 @@ def aggregate_rankings_stats(base_path):
         row['awayWinPct'] = row['awayWins'] / away_games if away_games > 0 else 0
         row['games'] = row['totalWins'] + row['totalLosses'] + row['totalTies']
         
-        # Raw offensive stats
-        row['offPassYds'] = safe_int(team_data.get('offPassYds'))
-        row['offRushYds'] = safe_int(team_data.get('offRushYds'))
-        row['offTotalYds'] = safe_int(team_data.get('offTotalYds'))
-        
-        # Raw defensive stats
-        row['defPassYds'] = safe_int(team_data.get('defPassYds'))
-        row['defRushYds'] = safe_int(team_data.get('defRushYds'))
-        row['defTotalYds'] = safe_int(team_data.get('defTotalYds'))
-        
+        for field in TEAM_TOTALS:
+            value = team_data.get(field)
+            row[field] = required_int(value, team=team_name, field=field) if use_performance else safe_int(value)
+
         # Points
         row['ptsFor'] = safe_int(team_data.get('ptsFor'))
         row['ptsAgainst'] = safe_int(team_data.get('ptsAgainst'))
         row['netPts'] = safe_int(team_data.get('netPts'))
-        
-        # Turnovers
-        row['tODiff'] = safe_int(team_data.get('tODiff'))
         
         # Cap space
         row['capSpent'] = safe_int(team_data.get('capSpent'))
@@ -281,12 +329,12 @@ def aggregate_rankings_stats(base_path):
         
         # Per-game rates (guard for missing games)
         g = row['games'] if row['games'] > 0 else 0
-        row['offTotalYdsPg'] = (row['offTotalYds'] / g) if g else 0
-        row['defTotalYdsPg'] = (row['defTotalYds'] / g) if g else 0
-        row['ptsForPg'] = (row['ptsFor'] / g) if g else 0
-        row['ptsAgainstPg'] = (row['ptsAgainst'] / g) if g else 0
-        row['netPtsPg'] = (row['netPts'] / g) if g else 0
-        row['tODiffPerGame'] = (row['tODiff'] / g) if g else 0
+        row['offTotalYdsPg'] = (row['offTotalYds'] / g) if g else None
+        row['defTotalYdsPg'] = (row['defTotalYds'] / g) if g else None
+        row['ptsForPg'] = (row['ptsFor'] / g) if g else None
+        row['ptsAgainstPg'] = (row['ptsAgainst'] / g) if g else None
+        row['netPtsPg'] = (row['netPts'] / g) if g else None
+        row['tODiffPerGame'] = (row['tODiff'] / g) if g else None
 
         # Scoring efficiency variants
         row['ptsPer100Yds'] = (row['ptsFor'] / row['offTotalYds'] * 100) if row['offTotalYds'] > 0 else 0
@@ -342,10 +390,14 @@ def aggregate_rankings_stats(base_path):
         def_ppg_mean, def_ppg_std = mean_std([r['ptsAgainstPg'] for r in combined_stats])
 
         for r in combined_stats:
-            r['offenseIndexZ'] = (r['ptsForPg'] - off_ppg_mean) / off_ppg_std
+            r['offenseIndexZ'] = (r['ptsForPg'] - off_ppg_mean) / off_ppg_std if r['ptsForPg'] is not None else None
             # Defense better when allowing fewer points; invert sign so higher is better
-            r['defenseIndexZ'] = (def_ppg_mean - r['ptsAgainstPg']) / def_ppg_std
-            r['teamStrengthIndex'] = r['offenseIndexZ'] + r['defenseIndexZ']
+            r['defenseIndexZ'] = (def_ppg_mean - r['ptsAgainstPg']) / def_ppg_std if r['ptsAgainstPg'] is not None else None
+            r['teamStrengthIndex'] = (
+                r['offenseIndexZ'] + r['defenseIndexZ']
+                if r['offenseIndexZ'] is not None and r['defenseIndexZ'] is not None
+                else None
+            )
         # Sort by overall rank
         combined_stats.sort(key=lambda x: x.get('rank', 99))
         

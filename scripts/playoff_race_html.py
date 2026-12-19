@@ -8,8 +8,12 @@ from collections import defaultdict
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from mega.inputs.games import is_regular_season_game
+from mega.inputs.games import is_active_regular_season_game
 from mega.inputs.performance import analytics_path
+try:
+    from .playoff_race_table import format_probability, simulation_estimate
+except ImportError:
+    from playoff_race_table import format_probability, simulation_estimate
 
 def read_standings(season_index=0):
     teams_div = {}
@@ -35,8 +39,7 @@ def read_standings(season_index=0):
         reader = csv.DictReader(f)
         for row in reader:
             status = row.get('status', '').strip()
-            row_season_index = int(row.get('seasonIndex', -1))
-            if status == '1' and row_season_index == season_index and is_regular_season_game(row):
+            if status == '1' and is_active_regular_season_game(row, season_index):
                 home = row['homeTeam'].strip()
                 away = row['awayTeam'].strip()
                 week_index = int(row.get('weekIndex', 0))
@@ -141,7 +144,7 @@ def get_playoff_picture(divs, probabilities):
         leader = divs[div_name][0].copy()
         leader['division'] = div_name
         team_name = leader['team']
-        leader['playoff_chance'] = probabilities.get(team_name, {}).get('playoff_probability', 99.0)
+        leader['playoff_chance'] = simulation_estimate(probabilities.get(team_name, {}), 'playoff_probability')
         leaders.append(leader)
     
     leaders.sort(key=lambda x: x['win_pct'], reverse=True)
@@ -151,7 +154,7 @@ def get_playoff_picture(divs, probabilities):
         for team in divs[div_name][1:]:
             team_copy = team.copy()
             team_name = team_copy['team']
-            team_copy['playoff_chance'] = probabilities.get(team_name, {}).get('playoff_probability', 50.0)
+            team_copy['playoff_chance'] = simulation_estimate(probabilities.get(team_name, {}), 'playoff_probability')
             wc_candidates.append(team_copy)
     
     wc_candidates.sort(key=lambda x: (-x['W'], -x['win_pct'], x['remaining_sos']))
@@ -189,12 +192,12 @@ def create_html_report(afc_divs, afc_leaders, afc_wc, nfc_divs, nfc_leaders, nfc
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
                background: transparent; 
-               padding: 0; margin: 0; color: #333; overflow-x: hidden; }
+               padding: 0; margin: 0; color: #333; }
         .container { max-width: 100%; margin: 0 auto; background: white; 
                      border-radius: 20px; padding: 30px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
         h1 { text-align: center; color: #1e293b; margin-bottom: 10px; font-size: 2.5em; }
         .subtitle { text-align: center; color: #64748b; margin-bottom: 30px; font-size: 1.1em; }
-        .conferences { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 40px; }
+        .conferences { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; margin-bottom: 40px; }
         .conference { background: #f8fafc; border-radius: 15px; padding: 25px; }
         .conference h2 { color: #0f172a; margin-bottom: 20px; padding-bottom: 10px; 
                          border-bottom: 3px solid #3b82f6; }
@@ -211,16 +214,17 @@ def create_html_report(afc_divs, afc_leaders, afc_wc, nfc_divs, nfc_leaders, nfc
         .pick-top3 { border-left: 5px solid #dc2626; }
         .pick-top10 { border-left: 5px solid #f59e0b; }
         .pick-rest { border-left: 5px solid #84cc16; }
-        .team-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .team-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
         .team-name { font-size: 1.2em; font-weight: bold; color: #1e293b; }
         .team-record { font-size: 1.1em; color: #475569; font-weight: 600; }
-        .team-details { display: flex; gap: 15px; font-size: 0.9em; color: #64748b; }
+        .team-details { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.9em; color: #64748b; }
         .sos-badge { background: #dbeafe; color: #1e40af; padding: 4px 12px; 
                      border-radius: 20px; font-weight: 600; position: relative; cursor: help; }
         .sos-easy { background: #d1fae5; color: #065f46; }
         .sos-hard { background: #fee2e2; color: #991b1b; }
         
         .sos-tooltip {
+            display: none;
             position: absolute;
             bottom: 100%;
             left: 50%;
@@ -249,11 +253,6 @@ def create_html_report(afc_divs, afc_leaders, afc_wc, nfc_divs, nfc_leaders, nfc
             transform: translateX(-50%);
             border: 6px solid transparent;
             border-top-color: #1a1a1a;
-        }
-        
-        .sos-badge:hover .sos-tooltip {
-            opacity: 1;
-            visibility: visible;
         }
         
         .tooltip-title {
@@ -314,6 +313,22 @@ def create_html_report(afc_divs, afc_leaders, afc_wc, nfc_divs, nfc_leaders, nfc
         .legend-item { display: flex; align-items: center; gap: 8px; padding: 10px 20px;
                        background: #f1f5f9; border-radius: 10px; }
         .legend-box { width: 20px; height: 20px; border-radius: 4px; }
+        .floating-report-tooltip {
+            display: block;
+            position: fixed;
+            inset: auto;
+            transform: none;
+            margin: 0;
+            min-width: 0;
+            width: 360px;
+            overflow: auto;
+            white-space: normal;
+            visibility: visible;
+            opacity: 1;
+            pointer-events: auto;
+            border: 0;
+        }
+        .floating-report-tooltip::after { display: none; }
         .table-embed {
             width: 100%;
             border: none;
@@ -323,34 +338,36 @@ def create_html_report(afc_divs, afc_leaders, afc_wc, nfc_divs, nfc_leaders, nfc
             height: 1300px;
         }
         @media (max-width: 1024px) {
-            .conferences { grid-template-columns: 1fr; }
+            .conferences { grid-template-columns: minmax(0, 1fr); }
             .table-embed { height: 2400px; }
+        }
+        @media (max-width: 540px) {
+            .container, .conference, .analysis, .draft-analysis { padding: 12px; }
+            h1 { font-size: 1.8rem; }
+            .legend { gap: 8px; }
         }
     </style>
 </head>
 <body>
     <div class="container">
+        <a href="../index.html">MEGA League home</a>
         <h1>🏈 MEGA League Playoff Race</h1>
         <div class="subtitle">Remaining Strength of Schedule Analysis</div>
         
-        <iframe src="playoff_race_table.html" class="table-embed" id="tableFrame"></iframe>
+        <iframe src="playoff_race_table.html" class="table-embed" id="tableFrame" title="Playoff probabilities and standings"></iframe>
         
         <div class="legend">
             <div class="legend-item">
                 <div class="legend-box" style="background: #3b82f6;"></div>
-                <span>Division Leaders (Seeds 1-4)</span>
+                <span>Current Division Leaders</span>
             </div>
             <div class="legend-item">
                 <div class="legend-box" style="background: #22c55e;"></div>
-                <span>Wild Card (Seeds 5-7)</span>
+                <span>Current Wild Card Positions</span>
             </div>
             <div class="legend-item">
                 <div class="legend-box" style="background: #eab308;"></div>
-                <span>Bubble (>5% chance)</span>
-            </div>
-            <div class="legend-item">
-                <div class="legend-box" style="background: #ef4444;"></div>
-                <span>Long Shot (<5%)</span>
+                <span>Outside Current Playoff Positions</span>
             </div>
         </div>
 ''')
@@ -362,12 +379,10 @@ def create_html_report(afc_divs, afc_leaders, afc_wc, nfc_divs, nfc_leaders, nfc
         html.append(f'            <div class="conference">')
         html.append(f'                <h2>{conf_name} Playoff Picture</h2>')
         
-        wc_with_chances = [t for t in wc if t.get('playoff_chance', 0) > 5]
-        all_teams = leaders[:4] + wc_with_chances
+        all_teams = leaders[:4] + wc
         
         for i, team in enumerate(all_teams):
             seed = i + 1
-            playoff_chance = team.get('playoff_chance', 50)
             
             if i < 4:
                 seed_class = f'seed-{seed}'
@@ -377,15 +392,11 @@ def create_html_report(afc_divs, afc_leaders, afc_wc, nfc_divs, nfc_leaders, nfc
                 seed_class = 'seed-wc'
                 badge_class = 'badge-wc'
                 badge_text = f'WC {seed}'
-            elif playoff_chance > 5:
+            else:
                 seed_class = 'seed-bubble'
                 badge_class = 'badge-bubble'
                 badge_text = f'#{seed}'
-            else:
-                seed_class = 'seed-out'
-                badge_class = 'badge-out'
-                badge_text = f'#{seed}'
-            
+
             sos_class = ''
             if team['remaining_sos'] < 0.45:
                 sos_class = 'sos-easy'
@@ -409,7 +420,6 @@ def create_html_report(afc_divs, afc_leaders, afc_wc, nfc_divs, nfc_leaders, nfc
             if 'division' in team:
                 div_label = f" • {team['division'].replace(conf_name + ' ', '')}"
             
-            playoff_chance = team.get('playoff_chance', 50)
             
             html.append(f'                <div class="playoff-team {seed_class}">')
             record_display = f'{team["W"]}-{team["L"]}-{team["T"]}' if team["T"] > 0 else f'{team["W"]}-{team["L"]}'
@@ -422,7 +432,7 @@ def create_html_report(afc_divs, afc_leaders, afc_wc, nfc_divs, nfc_leaders, nfc
             html.append(f'                        <span class="team-record">{record_display}</span>')
             html.append(f'                    </div>')
             html.append(f'                    <div class="team-details">')
-            html.append(f'                        <span>Playoff Chance: {playoff_chance}%</span>')
+            html.append(f'                        <span>Model playoff chance: {format_probability(team.get("playoff_chance"), 1)}</span>')
             html.append(f'                        <span>•</span>')
             html.append(f'                        <span class="sos-badge {sos_class}">SOS: {team["remaining_sos"]:.3f}{tooltip_html}</span>')
             html.append(f'                        <span>•</span>')
@@ -440,8 +450,8 @@ def create_html_report(afc_divs, afc_leaders, afc_wc, nfc_divs, nfc_leaders, nfc
     
     html.append('''        
         <div class="draft-analysis">
-            <h2>📉 Гонка за топ-пиками драфта</h2>
-            <p style="text-align: center; margin-bottom: 20px; font-size: 1.1em;">Команды борются за лучшие позиции в драфте. Чем меньше побед = выше выбор в драфте!</p>
+            <h2>Оценка порядка выбора на драфте</h2>
+            <p>Оценка сортирует команды по доле побед (ничья считается за половину победы), затем по сложности оставшегося расписания. Официальный порядок зависит от правил лиги.</p>
             
             <div class="legend" style="margin-bottom: 20px;">
                 <div class="legend-item">
@@ -458,7 +468,7 @@ def create_html_report(afc_divs, afc_leaders, afc_wc, nfc_divs, nfc_leaders, nfc
                 </div>
             </div>
             
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px;">''')
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 15px;">''')
     
     for i, team in enumerate(bottom_teams, 1):
         if i <= 3:
@@ -474,12 +484,12 @@ def create_html_report(afc_divs, afc_leaders, afc_wc, nfc_divs, nfc_leaders, nfc
         sos_class = ''
         if team['remaining_sos'] < 0.45:
             sos_class = 'sos-easy'
-            sos_note = '⚠️ Риск побед!'
+            sos_note = 'Лёгкое расписание'
         elif team['remaining_sos'] > 0.55:
             sos_class = 'sos-hard'
-            sos_note = '✓ Танк надёжен'
+            sos_note = 'Сложное расписание'
         else:
-            sos_note = '→ Средняк'
+            sos_note = 'Средняя сложность'
         
         tooltip_html = ''
         if 'remaining_opponents' in team and team['remaining_opponents']:
@@ -501,7 +511,7 @@ def create_html_report(afc_divs, afc_leaders, afc_wc, nfc_divs, nfc_leaders, nfc
         html.append(f'                <div class="playoff-team {pick_class}">')
         html.append(f'                    <div class="team-header">')
         html.append(f'                        <div>')
-        html.append(f'                            <span class="seed-badge {badge_class}">Пик {i}</span>')
+        html.append(f'                            <span class="seed-badge {badge_class}">Оценка #{i}</span>')
         html.append(f'                            <span class="team-name">{team["team"]}</span>')
         html.append(f'                        </div>')
         html.append(f'                        <span class="team-record">{record_display}</span>')
@@ -519,8 +529,7 @@ def create_html_report(afc_divs, afc_leaders, afc_wc, nfc_divs, nfc_leaders, nfc
         html.append(f'                </div>')
     
 
-    html.append('''                </ul>
-            </div>
+    html.append('''            </div>
         </div>
         
         <div class="analysis">
@@ -545,7 +554,19 @@ def create_html_report(afc_divs, afc_leaders, afc_wc, nfc_divs, nfc_leaders, nfc
             <p style="margin-top: 10px;">Высокий SOS = Тяжёлое расписание | Низкий SOS = Лёгкий путь в плей-офф</p>
         </div>
     </div>
+    <script src="shared/floating_tooltips.js"></script>
     <script>
+        const tableFrame = document.getElementById('tableFrame');
+        window.addEventListener('message', event => {
+            if (event.source === tableFrame.contentWindow && event.data?.type === 'resize'
+                && Number.isFinite(event.data.height) && event.data.height > 0) {
+                tableFrame.style.height = `${event.data.height}px`;
+                sendHeight();
+            }
+        });
+        document.querySelectorAll('.sos-badge').forEach(trigger => {
+            trigger.addEventListener('click', () => trigger.focus());
+        });
         function sendHeight() {
             const height = document.documentElement.scrollHeight;
             window.parent.postMessage({ type: 'resize', height: height }, '*');

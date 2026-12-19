@@ -237,10 +237,14 @@ def main():
             border-bottom: 2px solid var(--gray-200);
         }}
         
+        .table-scroll {{
+            overflow-x: auto;
+            margin-bottom: 24px;
+        }}
+        .table-scroll:focus-visible {{ outline: 2px solid #2563eb; }}
         .games-table, .outcomes-table {{
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 24px;
         }}
         
         .games-table th, .outcomes-table th {{
@@ -290,11 +294,16 @@ def main():
             .stat-value {{ font-size: 1.5em; }}
             .team-header {{ flex-direction: column; text-align: center; }}
         }}
+        @media (max-width: 540px) {{
+            body {{ padding: 8px; }}
+            .header, .content-card {{ padding: 12px; }}
+        }}
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
+            <a href="../index.html" class="back-button">MEGA League home</a>
             <a href="playoff_race_table.html" class="back-button">
                 ← Back to Playoff Race
             </a>
@@ -383,10 +392,16 @@ def main():
             header.classList.remove('hidden');
         }
         
+        function probabilityLabel(value) {
+            if (value > 0 && value < 1) return '&lt;1%';
+            if (value > 99 && value < 100) return '&gt;99%';
+            return value.toFixed(1) + '%';
+        }
+
         function renderStats(teamName, data) {
             const grid = document.getElementById('stats-grid');
             const teamColor = getTeamColor(teamName);
-            const probs = data.overall_probabilities;
+            const probs = data.overall_simulation_probabilities ?? data.overall_probabilities;
             
             grid.innerHTML = `
                 <div class="stat-card" style="border-left-color: ${teamColor}">
@@ -394,16 +409,16 @@ def main():
                     <div class="stat-value">${data.current_record}</div>
                 </div>
                 <div class="stat-card" style="border-left-color: #10b981">
-                    <div class="stat-label">Playoff Chances</div>
-                    <div class="stat-value">${probs.playoff.toFixed(1)}%</div>
+                    <div class="stat-label">Model Playoff Chance</div>
+                    <div class="stat-value">${probabilityLabel(probs.playoff)}</div>
                 </div>
                 <div class="stat-card" style="border-left-color: #8b5cf6">
                     <div class="stat-label">Win Division</div>
-                    <div class="stat-value">${probs.division.toFixed(1)}%</div>
+                    <div class="stat-value">${probabilityLabel(probs.division)}</div>
                 </div>
                 <div class="stat-card" style="border-left-color: #f59e0b">
                     <div class="stat-label">First Round Bye</div>
-                    <div class="stat-value">${probs.bye.toFixed(1)}%</div>
+                    <div class="stat-value">${probabilityLabel(probs.bye)}</div>
                 </div>
             `;
             grid.classList.remove('hidden');
@@ -511,6 +526,7 @@ def main():
             
             content.innerHTML = `
                 <h3 class="section-title">Remaining Games (${data.game_count} games)</h3>
+                <div class="table-scroll" tabindex="0" role="region" aria-label="Remaining games table">
                 <table class="games-table">
                     <thead>
                         <tr>
@@ -522,8 +538,10 @@ def main():
                     </thead>
                     <tbody>${gamesHtml}</tbody>
                 </table>
+                </div>
                 
                 <h3 class="section-title">All Scenario Outcomes</h3>
+                <div class="table-scroll" tabindex="0" role="region" aria-label="Scenario outcomes table">
                 <table class="outcomes-table">
                     <thead>
                         <tr>
@@ -536,6 +554,7 @@ def main():
                     </thead>
                     <tbody>${outcomesHtml}</tbody>
                 </table>
+                </div>
                 
                 <h3 class="section-title">Most Likely Outcome</h3>
                 <p><strong>${data.most_likely.record}</strong> - Occurs in ${data.most_likely.percentage.toFixed(1)}% of simulations (${data.most_likely.frequency} times)</p>

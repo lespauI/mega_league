@@ -40,8 +40,8 @@ Domain‑specific scripts that can be run directly or via the entry points:
 - **Draft & rookies**  
   `generate_draft_class.py`, `generate_draft_class_analytics.py`, `generate_draft_rounds_recap.py`,
   `verify_draft_class_analytics.py`, `verify_draft_round1_recap.py`, `export_rookies.py`.
-- **Roster / cap**  
-  `power_rankings_roster.py`, `calc_team_y1_cap.py`, `verify_cap_math.py`,  
+- **Roster rankings**
+  `power_rankings_roster.py`,
   `verify_power_rankings_roster_csv.py`, `verify_power_rankings_roster_html.py`,  
   `verify_team_rosters_export.py`, `verify_trade_stats.py`.
 - **Misc helpers**  
@@ -73,7 +73,7 @@ python3 scripts/generate_index.py
 
 ## Verifiers
 
-Run `python3 scripts/check.py` for the Python/Node suite; `--build`, `--site`, and `--browser` add staged-build, assembled-publication, and current-cycle browser checks. The default command reports the existing cap B/C/D failures; `--allow-known-cap-failures` accepts only their exact six-assertion baseline.
+Run `python3 scripts/check.py` for the Python/Node suite; `--build`, `--site`, and `--browser` add staged-build, assembled-publication, and current-cycle browser checks. The recommended active gate is `python3 scripts/check.py --build --site`. `--allow-known-cap-failures` is deprecated and has no effect; retired cap-tool tests are excluded.
 
 `python3 scripts/verify_site.py [--root PATH]` is a read-only assembled-site gate. It checks active snapshot hashes, enabled pages and their data requirements, local assets, and nested JS module imports.
 
@@ -81,38 +81,13 @@ Verification scripts are named `verify_*.py`. The SoS verifier is read-only; som
 
 - Playoff / SoS: `verify_sos_elo.py`, `verify_trade_stats.py`, `verify_table_scroll_wrap.py`.
 - Draft class: `verify_draft_class_analytics.py`, `verify_draft_round1_recap.py`.
-- Roster / cap: `verify_cap_math.py`, `verify_power_rankings_roster_csv.py`, `verify_power_rankings_roster_html.py`, `verify_team_rosters_export.py`, `verify_trade_stats.py`.
+- Roster rankings: `verify_power_rankings_roster_csv.py`, `verify_power_rankings_roster_html.py`, `verify_team_rosters_export.py`, `verify_trade_stats.py`. The retired roster editors and their tests are preserved in `archive/madden-27/roster-tools-2026-12-19/source.zip`.
 
 Each verifier prints a short summary and usually writes additional CSV/JSON files under `output/` for inspection. Recommended verifiers for each workflow are listed in `README.md`.
 
-## Non‑Python helpers
+## Non‑Python checks
 
-Non‑Python helpers are isolated in subfolders so the top‑level `scripts/` view stays focused on Python entry points and tools.
-
-- `scripts/tests/` – Node/Playwright‑style developer tests (not part of the main pipelines).
-  - `check_year_context.js` – Playwright helper to inspect year‑context UI in a running dev server.
-  - `check_year_context_port.js` – Variant that spins up a local `http.server` before testing.
-  - `test_cap_tool.mjs` – Node ESM unit tests for `docs/roster_cap_tool/js/capMath.js`.
-  - `test_cycle_storage.mjs` – cycle-scoped storage, migration, and backup behavior.
-  - `test_current_elo.mjs` – declared-week browser ELO data and metadata checks.
-  - `test_shared_csv.mjs` – shared browser CSV loader success/error handling.
-  - `test_year_context.mjs` – Node ESM unit tests for Year Context helpers in the cap tool.
-- `scripts/smoke/` – Shell smoke tests that exercise end‑to‑end flows.
-  - `smoke_generate_draft_2026.sh` – Generates `docs/draft_class_2026.html` and runs draft verifiers.
-  - `smoke_roster_cap_tool.sh` – Serves the repo and checks that `docs/roster_cap_tool` + CSVs are available.
-- `scripts/tools/` – Small maintenance utilities.
-
-Run these helpers from the repo root, for example:
-
-```bash
-node scripts/tests/test_cap_tool.mjs
-node scripts/tests/test_cycle_storage.mjs
-node scripts/tests/test_current_elo.mjs
-node scripts/tests/test_shared_csv.mjs
-node scripts/tests/test_year_context.mjs
-bash scripts/smoke/smoke_generate_draft_2026.sh
-bash scripts/smoke/smoke_roster_cap_tool.sh
-```
+Node checks run through `scripts/check.py`. Browser E2E tests use the single Chromium project configured by Playwright. Retired Roster Cap Tool and Depth Chart tests are preserved in the roster-tools archive and are not active checks.
 
 ## Conventions for new scripts
 

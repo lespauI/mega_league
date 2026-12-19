@@ -12,7 +12,6 @@ from calc_playoff_probabilities import (
     simulate_remaining_games,
     determine_playoff_teams,
     TIE_PROBABILITY,
-    check_mathematical_certainty,
     cap_probability,
     cap_simulation_probability,
 )
@@ -182,6 +181,11 @@ def build_team_scenarios_json(teams_info, stats, sos_data, games, team_data, num
                 'division': round(overall_division, 1),
                 'bye': round(overall_bye, 1)
             },
+            'overall_simulation_probabilities': {
+                'playoff': overall_playoff,
+                'division': overall_division,
+                'bye': overall_bye,
+            },
             'record_outcomes': record_outcomes,
             'most_likely': most_likely
         }
@@ -195,8 +199,6 @@ def build_playoff_probabilities_json(teams_info, stats, sos_data, games, team_da
     for team in teams_info:
         conf = teams_info[team]['conference']
         division = teams_info[team]['division']
-        
-        certainty = check_mathematical_certainty(team, teams_info, stats, games)
         
         total_playoffs = team_data[team]['total_playoffs']
         total_division = team_data[team]['total_division']
@@ -218,14 +220,19 @@ def build_playoff_probabilities_json(teams_info, stats, sos_data, games, team_da
             'division_pct': stats[team]['division_pct'],
             'strength_of_victory': stats[team]['strength_of_victory'],
             'strength_of_schedule': stats[team]['strength_of_schedule'],
-            'playoff_probability': round(cap_probability(playoff_probability, certainty), 1),
+            'playoff_probability': round(cap_probability(playoff_probability, None), 1),
             'division_win_probability': round(cap_simulation_probability(division_probability), 1),
             'bye_probability': round(cap_simulation_probability(bye_probability), 1),
             'remaining_sos': float(sos_data[team]['ranked_sos_avg']) if team in sos_data else 0.5,
             'remaining_games': remaining_games,
             'past_sos': teams_info[team]['past_sos'],
-            'clinched': certainty == 'clinched',
-            'eliminated': certainty == 'eliminated',
+            'simulation_probabilities': {
+                'playoff_probability': playoff_probability,
+                'division_win_probability': division_probability,
+                'bye_probability': bye_probability,
+            },
+            'clinched': None,
+            'eliminated': None,
         }
     
     return results

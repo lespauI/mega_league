@@ -175,8 +175,15 @@
         return;
       }
       const provenance = await global.MegaData.loadJson('performance_provenance');
-      node.textContent = `Performance excludes ${provenance.excludedGames} Force Win games for both teams. Official standings, playoff tiebreakers and draft results retain them. ELO is an unadjusted external Week ${manifest.cycle.eloSourceWeek} reference. Unavailable metrics are omitted.`;
-      if (provenance.sourceReconciliationNotes?.length) node.textContent += ' Source-level discrepancies are recorded in the provenance.';
+      const week = manifest.cycle.eloSourceWeek;
+      const elo = week ? `Week ${week}` : 'season opener';
+      node.textContent = `Performance excludes ${provenance.excludedGames} Force Win games for both teams. Official standings, tiebreakers and draft results include them. External ELO · ${elo}.`;
+      if (provenance.sourceReconciliationNotes?.length) {
+        const link = global.document.createElement('a');
+        link.href = await global.MegaData.getDataUrl('performance_provenance');
+        link.textContent = 'Source notes';
+        node.append(' ', link);
+      }
     } catch (error) {
       node.textContent = `Performance provenance unavailable: ${error.message}`;
       node.setAttribute('role', 'alert');

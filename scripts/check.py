@@ -8,22 +8,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-NODE_CHECKS = ("cycle_storage", "current_elo", "shared_csv", "data_manifest", "year_context", "cap_tool")
-KNOWN_CAP_FAILURES = (
-    "Assertion failed: Scenario B: expected Y+1 spent base + next-year penalty",
-    "Assertion failed: Scenario B: expected Y+1 space base - next-year penalty",
-    "Assertion failed: Scenario C: expected Y+2 spent unchanged",
-    "Assertion failed: Scenario C: expected Y+2 space unchanged",
-    "Assertion failed: Scenario D: Y+3 spent unchanged",
-    "Assertion failed: Scenario D: Y+3 space unchanged",
-)
-
-
-def known_cap_failure(result):
-    lines = [line for line in result.stdout.splitlines() if line.startswith("Assertion failed:")]
-    return result.returncode == 1 and len(lines) == len(KNOWN_CAP_FAILURES) and all(
-        sum(line.startswith(expected) for line in lines) == 1 for expected in KNOWN_CAP_FAILURES
-    ) and all(line.startswith(("Assertion failed:", "Cap tool tests completed.")) for line in result.stdout.splitlines() if line)
+NODE_CHECKS = ("current_elo", "shared_csv", "data_manifest")
 
 
 def main(argv=None):
@@ -31,8 +16,8 @@ def main(argv=None):
     parser.add_argument("--build", action="store_true", help="Also run a full staged build without publishing")
     parser.add_argument("--site", action="store_true", help="Also validate the existing published site")
     parser.add_argument("--browser", action="store_true", help="Also run current-cycle browser smoke tests (requires npm ci and Playwright)")
-    parser.add_argument("--allow-known-cap-failures", action="store_true",
-                        help="Report only the six recorded B/C/D assertion failures as known; all other failures still fail")
+    # Compatibility with existing weekly commands. All active failures are fatal.
+    parser.add_argument("--allow-known-cap-failures", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     commands = [
         ("Python fixture suite", [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"]),
@@ -58,8 +43,6 @@ def main(argv=None):
             continue
         print(result.stdout, end="" if result.stdout.endswith("\n") else "\n")
         status = "PASS" if result.returncode == 0 else "FAIL"
-        if label == "Node cap_tool" and args.allow_known_cap_failures and known_cap_failure(result):
-            status = "KNOWN FAILURE (six recorded B/C/D assertions)"
         statuses.append((label, status))
     print("\nCheck results")
     for label, status in statuses:

@@ -1,17 +1,5 @@
 import { test, expect } from '@playwright/test';
 
-const ALL_TEAMS = [
-  '49ers', 'Bears', 'Bengals', 'Bills', 'Broncos', 'Browns', 'Buccaneers', 'Cardinals',
-  'Chargers', 'Chiefs', 'Colts', 'Commanders', 'Cowboys', 'Dolphins', 'Eagles', 'Falcons',
-  'Giants', 'Jaguars', 'Jets', 'Lions', 'Packers', 'Panthers', 'Patriots', 'Raiders',
-  'Rams', 'Ravens', 'Saints', 'Seahawks', 'Steelers', 'Texans', 'Titans', 'Vikings'
-];
-
-function getRandomTeams(count: number): string[] {
-  const shuffled = [...ALL_TEAMS].sort(() => Math.random() - 0.5);
-  return shuffled.slice(0, count);
-}
-
 test.describe('Team Scenarios Page', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/docs/team_scenarios.html');
@@ -26,9 +14,10 @@ test.describe('Team Scenarios Page', () => {
   });
 
   test('selecting a team displays all sections correctly', async ({ page }) => {
-    const randomTeams = getRandomTeams(3);
+    const teams = await page.locator('#team-select option').evaluateAll(options =>
+      options.map(option => (option as HTMLOptionElement).value).filter(Boolean));
 
-    for (const teamName of randomTeams) {
+    for (const teamName of teams.slice(0, 3)) {
       await test.step(`Verify ${teamName}`, async () => {
         await page.locator('#team-select').selectOption(teamName);
 
@@ -42,7 +31,7 @@ test.describe('Team Scenarios Page', () => {
 
         const labels = await page.locator('#stats-grid .stat-label').allTextContents();
         expect(labels).toContain('Current Record');
-        expect(labels).toContain('Playoff Chances');
+        expect(labels).toContain('Model Playoff Chance');
         expect(labels).toContain('Win Division');
         expect(labels).toContain('First Round Bye');
 
@@ -75,40 +64,32 @@ test.describe('Team Scenarios Page', () => {
     }
   });
 
-  test('stats show valid probability values', async ({ page }) => {
-    const randomTeams = getRandomTeams(3);
-
-    for (const teamName of randomTeams) {
-      await test.step(`Validate probabilities for ${teamName}`, async () => {
-        await page.locator('#team-select').selectOption(teamName);
-
-        const playoffValue = await page.locator('#stats-grid .stat-card:nth-child(2) .stat-value').textContent();
-        const divisionValue = await page.locator('#stats-grid .stat-card:nth-child(3) .stat-value').textContent();
-        const byeValue = await page.locator('#stats-grid .stat-card:nth-child(4) .stat-value').textContent();
-
-        const parsePercent = (s: string | null) => parseFloat(s?.replace('%', '') || 'NaN');
-
-        const playoff = parsePercent(playoffValue);
-        const division = parsePercent(divisionValue);
-        const bye = parsePercent(byeValue);
-
-        expect(playoff).toBeGreaterThanOrEqual(0);
-        expect(playoff).toBeLessThanOrEqual(100);
-        expect(division).toBeGreaterThanOrEqual(0);
-        expect(division).toBeLessThanOrEqual(100);
-        expect(bye).toBeGreaterThanOrEqual(0);
-        expect(bye).toBeLessThanOrEqual(100);
-
-        expect(division).toBeLessThanOrEqual(playoff + 0.1);
-        expect(bye).toBeLessThanOrEqual(division + 0.1);
-      });
+  test('probability labels match the simulation for every team', async ({ page, request }) => {
+    const probabilities = await (await request.get('/output/playoff_probabilities.json')).json();
+    const label = (n: number) => {
+      if (n > 0 && n < 1) return '<1%';
+      if (n > 99 && n < 100) return '>99%';
+      return n.toFixed(1) + '%';
+    };
+    expect(Object.keys(probabilities)).toHaveLength(32);
+    for (const team of Object.keys(probabilities)) {
+      const { playoff_probability: playoff, division_win_probability: division, bye_probability: bye }
+        = probabilities[team].simulation_probabilities;
+      expect(bye).toBeGreaterThanOrEqual(0);
+      expect(bye).toBeLessThanOrEqual(division);
+      expect(division).toBeLessThanOrEqual(playoff);
+      expect(playoff).toBeLessThanOrEqual(100);
+      await page.locator('#team-select').selectOption(team);
+      await expect(page.locator('#stats-grid .stat-card:not(:first-child) .stat-value'))
+        .toHaveText([playoff, division, bye].map(label));
     }
   });
 
   test('games table shows valid win/loss probabilities', async ({ page }) => {
-    const randomTeams = getRandomTeams(3);
+    const teams = await page.locator('#team-select option').evaluateAll(options =>
+      options.map(option => (option as HTMLOptionElement).value).filter(Boolean));
 
-    for (const teamName of randomTeams) {
+    for (const teamName of teams.slice(0, 3)) {
       await test.step(`Check game probs for ${teamName}`, async () => {
         await page.locator('#team-select').selectOption(teamName);
 

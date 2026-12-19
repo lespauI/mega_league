@@ -2,6 +2,8 @@ import { test, expect } from './fixtures';
 
 test.describe('Playoff Dashboard', () => {
   test.beforeEach(async ({ page }) => {
+    const metadata = await (await page.request.get('/docs/data/import_metadata.json')).json();
+    test.skip(!metadata.enabledFeatures?.includes('community_predictions'), 'Community predictions are disabled for this cycle.');
     await page.goto('/docs/playoff_dashboard.html');
     await page.waitForSelector('.matchup-card', { timeout: 15000 });
   });

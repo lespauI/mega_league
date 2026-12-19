@@ -7,7 +7,8 @@ Purpose
 - Combine latest team rankings from `MEGA_rankings.csv` with team metadata/stats to produce a single CSV for correlations.
 
 Inputs
-- `MEGA_rankings.csv`, `MEGA_teams.csv`
+- Performance versions of `MEGA_rankings.csv` and `MEGA_teams.csv`, plus `output/team_aggregated_stats.csv` and the declared `mega_elo.csv` column.
+- See the [analytics guide](league_analytics.md) for the distinction between team totals and player sums. The seven required team totals accept integer-valued decimals. Missing, fractional and nonfinite values stop the performance build. Per-game rates are blank when no games qualify.
 
 Outputs
 - `output/team_rankings_stats.csv` with columns including:
@@ -25,10 +26,10 @@ Behavior
 - Joins team metadata and calculates derived ratios and efficiencies.
 
 Run
-- `python3 stats_scripts/aggregate_rankings_stats.py`
+- Use `python3 scripts/run_all.py` for a new snapshot or `python3 scripts/run_all_stats.py` after a matching full build.
 
 Acceptance Criteria
 - CSV exists and includes all teams present in `MEGA_teams.csv`.
 - Latest week selection matches highest weekIndex per team.
-- Derived fields present and numeric.
+- Compare all six yardage columns and `tODiff` with `output/performance/teams.csv` by team. Check per-game derivatives against eligible game counts. Numeric type alone cannot detect silent zero substitution.
 

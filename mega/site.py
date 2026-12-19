@@ -83,6 +83,13 @@ def validate_site(root: Path, *, context: CycleContext | None = None) -> list[st
         elif hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             errors.append(f"Build artifact changed: {name}")
 
+    if "output/performance/teams.csv" in artifacts and "output/team_rankings_stats.csv" in artifacts:
+        from mega.stats.rankings import validate_rankings
+        try:
+            validate_rankings(root / "output")
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            errors.append(f"Invalid rankings publication: {exc}")
+
     pending = [root / "index.html"]
     for entry in inventory["pages"]:
         if entry.get("feature") and entry["feature"] not in context.enabled_features:

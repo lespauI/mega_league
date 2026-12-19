@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T17:16:43.756170Z",
+  "generated_at": "2026-12-19T22:41:41.407097Z",
   "num_simulations": 10000,
   "teams": {
     "49ers": {
@@ -118,6 +118,11 @@
         "playoff": 19.4,
         "division": 10.3,
         "bye": 0.2
+      },
+      "overall_simulation_probabilities": {
+        "playoff": 19.42,
+        "division": 10.27,
+        "bye": 0.19
       },
       "record_outcomes": [
         {
@@ -2268,6 +2273,11 @@
         "playoff": 16.6,
         "division": 3.5,
         "bye": 0.4
+      },
+      "overall_simulation_probabilities": {
+        "playoff": 16.55,
+        "division": 3.5000000000000004,
+        "bye": 0.38
       },
       "record_outcomes": [
         {
@@ -4713,6 +4723,11 @@
         "playoff": 19.7,
         "division": 4.2,
         "bye": 0.2
+      },
+      "overall_simulation_probabilities": {
+        "playoff": 19.650000000000002,
+        "division": 4.17,
+        "bye": 0.22
       },
       "record_outcomes": [
         {
@@ -7391,6 +7406,11 @@
         "division": 0.1,
         "bye": 0.0
       },
+      "overall_simulation_probabilities": {
+        "playoff": 0.9400000000000001,
+        "division": 0.08,
+        "bye": 0.01
+      },
       "record_outcomes": [
         {
           "record": "12-5-0",
@@ -9758,6 +9778,11 @@
         "division": 1.0,
         "bye": 0.0
       },
+      "overall_simulation_probabilities": {
+        "playoff": 7.46,
+        "division": 0.9900000000000001,
+        "bye": 0.04
+      },
       "record_outcomes": [
         {
           "record": "14-3-0",
@@ -11974,6 +11999,11 @@
         "playoff": 95.3,
         "division": 90.9,
         "bye": 23.3
+      },
+      "overall_simulation_probabilities": {
+        "playoff": 95.3,
+        "division": 90.91,
+        "bye": 23.330000000000002
       },
       "record_outcomes": [
         {
@@ -14274,6 +14304,11 @@
         "playoff": 30.0,
         "division": 13.3,
         "bye": 0.9
+      },
+      "overall_simulation_probabilities": {
+        "playoff": 30.03,
+        "division": 13.26,
+        "bye": 0.9199999999999999
       },
       "record_outcomes": [
         {
@@ -16792,6 +16827,11 @@
         "division": 20.6,
         "bye": 1.5
       },
+      "overall_simulation_probabilities": {
+        "playoff": 39.53,
+        "division": 20.630000000000003,
+        "bye": 1.5
+      },
       "record_outcomes": [
         {
           "record": "15-2-0",
@@ -19166,6 +19206,11 @@
         "playoff": 47.1,
         "division": 13.8,
         "bye": 2.1
+      },
+      "overall_simulation_probabilities": {
+        "playoff": 47.15,
+        "division": 13.81,
+        "bye": 2.07
       },
       "record_outcomes": [
         {
@@ -21604,6 +21649,11 @@
         "division": 50.6,
         "bye": 9.4
       },
+      "overall_simulation_probabilities": {
+        "playoff": 81.52000000000001,
+        "division": 50.63999999999999,
+        "bye": 9.370000000000001
+      },
       "record_outcomes": [
         {
           "record": "16-1-0",
@@ -23971,6 +24021,11 @@
         "division": 35.9,
         "bye": 7.5
       },
+      "overall_simulation_probabilities": {
+        "playoff": 79.47,
+        "division": 35.86,
+        "bye": 7.48
+      },
       "record_outcomes": [
         {
           "record": "16-1-0",
@@ -26270,6 +26325,11 @@
         "playoff": 55.1,
         "division": 15.6,
         "bye": 4.1
+      },
+      "overall_simulation_probabilities": {
+        "playoff": 55.14,
+        "division": 15.629999999999999,
+        "bye": 4.06
       },
       "record_outcomes": [
         {
@@ -29116,6 +29176,11 @@
         "division": 0.0,
         "bye": 0.0
       },
+      "overall_simulation_probabilities": {
+        "playoff": 0.53,
+        "division": 0.03,
+        "bye": 0.0
+      },
       "record_outcomes": [
         {
           "record": "11-6-0",
@@ -31401,6 +31466,11 @@
         "division": 1.3,
         "bye": 0.0
       },
+      "overall_simulation_probabilities": {
+        "playoff": 8.08,
+        "division": 1.26,
+        "bye": 0.04
+      },
       "record_outcomes": [
         {
           "record": "14-3-0",
@@ -33678,6 +33748,11 @@
         "division": 11.7,
         "bye": 3.4
       },
+      "overall_simulation_probabilities": {
+        "playoff": 58.46,
+        "division": 11.74,
+        "bye": 3.38
+      },
       "record_outcomes": [
         {
           "record": "15-2-0",
@@ -35819,6 +35894,11 @@
         "playoff": 42.3,
         "division": 21.5,
         "bye": 1.9
+      },
+      "overall_simulation_probabilities": {
+        "playoff": 42.29,
+        "division": 21.529999999999998,
+        "bye": 1.9300000000000002
       },
       "record_outcomes": [
         {
@@ -38111,6 +38191,11 @@
         "playoff": 93.4,
         "division": 72.6,
         "bye": 33.6
+      },
+      "overall_simulation_probabilities": {
+        "playoff": 93.37,
+        "division": 72.6,
+        "bye": 33.56
       },
       "record_outcomes": [
         {
@@ -40562,6 +40647,11 @@
         "division": 62.4,
         "bye": 21.1
       },
+      "overall_simulation_probabilities": {
+        "playoff": 91.28,
+        "division": 62.370000000000005,
+        "bye": 21.14
+      },
       "record_outcomes": [
         {
           "record": "17-0-0",
@@ -42839,6 +42929,11 @@
         "division": 70.2,
         "bye": 24.4
       },
+      "overall_simulation_probabilities": {
+        "playoff": 92.32000000000001,
+        "division": 70.15,
+        "bye": 24.38
+      },
       "record_outcomes": [
         {
           "record": "17-0-0",
@@ -45062,6 +45157,11 @@
       "overall_probabilities": {
         "playoff": 0.2,
         "division": 0.0,
+        "bye": 0.0
+      },
+      "overall_simulation_probabilities": {
+        "playoff": 0.22999999999999998,
+        "division": 0.03,
         "bye": 0.0
       },
       "record_outcomes": [
@@ -47589,6 +47689,11 @@
         "division": 25.4,
         "bye": 7.2
       },
+      "overall_simulation_probabilities": {
+        "playoff": 71.75,
+        "division": 25.419999999999998,
+        "bye": 7.180000000000001
+      },
       "record_outcomes": [
         {
           "record": "16-1-0",
@@ -50106,6 +50211,11 @@
         "division": 0.0,
         "bye": 0.0
       },
+      "overall_simulation_probabilities": {
+        "playoff": 0.32,
+        "division": 0.03,
+        "bye": 0.0
+      },
       "record_outcomes": [
         {
           "record": "10-7-0",
@@ -52104,6 +52214,11 @@
       "overall_probabilities": {
         "playoff": 70.5,
         "division": 28.5,
+        "bye": 5.2
+      },
+      "overall_simulation_probabilities": {
+        "playoff": 70.48,
+        "division": 28.51,
         "bye": 5.2
       },
       "record_outcomes": [
@@ -54623,6 +54738,11 @@
         "division": 34.6,
         "bye": 6.4
       },
+      "overall_simulation_probabilities": {
+        "playoff": 74.52,
+        "division": 34.56,
+        "bye": 6.419999999999999
+      },
       "record_outcomes": [
         {
           "record": "16-1-0",
@@ -56990,6 +57110,11 @@
         "division": 27.0,
         "bye": 1.5
       },
+      "overall_simulation_probabilities": {
+        "playoff": 42.55,
+        "division": 27.01,
+        "bye": 1.49
+      },
       "record_outcomes": [
         {
           "record": "15-2-0",
@@ -59130,6 +59255,11 @@
       "overall_probabilities": {
         "playoff": 0.3,
         "division": 0.0,
+        "bye": 0.0
+      },
+      "overall_simulation_probabilities": {
+        "playoff": 0.3,
+        "division": 0.02,
         "bye": 0.0
       },
       "record_outcomes": [
@@ -61273,6 +61403,11 @@
         "playoff": 79.7,
         "division": 65.2,
         "bye": 10.8
+      },
+      "overall_simulation_probabilities": {
+        "playoff": 79.73,
+        "division": 65.18,
+        "bye": 10.76
       },
       "record_outcomes": [
         {
@@ -63573,6 +63708,11 @@
         "playoff": 58.0,
         "division": 42.1,
         "bye": 4.3
+      },
+      "overall_simulation_probabilities": {
+        "playoff": 57.98,
+        "division": 42.089999999999996,
+        "bye": 4.279999999999999
       },
       "record_outcomes": [
         {
@@ -66018,6 +66158,11 @@
         "playoff": 21.7,
         "division": 4.9,
         "bye": 0.2
+      },
+      "overall_simulation_probabilities": {
+        "playoff": 21.72,
+        "division": 4.9,
+        "bye": 0.22999999999999998
       },
       "record_outcomes": [
         {
@@ -68864,6 +69009,11 @@
         "division": 1.7,
         "bye": 0.1
       },
+      "overall_simulation_probabilities": {
+        "playoff": 8.959999999999999,
+        "division": 1.67,
+        "bye": 0.06
+      },
       "record_outcomes": [
         {
           "record": "14-3-0",
@@ -71388,6 +71538,11 @@
         "playoff": 0.9,
         "division": 0.1,
         "bye": 0.0
+      },
+      "overall_simulation_probabilities": {
+        "playoff": 0.8500000000000001,
+        "division": 0.1,
+        "bye": 0.01
       },
       "record_outcomes": [
         {
@@ -74153,6 +74308,11 @@
         "playoff": 92.1,
         "division": 71.0,
         "bye": 30.4
+      },
+      "overall_simulation_probabilities": {
+        "playoff": 92.12,
+        "division": 71.05,
+        "bye": 30.37
       },
       "record_outcomes": [
         {

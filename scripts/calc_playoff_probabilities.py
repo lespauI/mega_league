@@ -15,7 +15,7 @@ import json
 import random
 from mega.standings.match_probability import win_probability
 from pathlib import Path
-from mega.inputs.games import is_regular_season_game
+from mega.inputs.games import is_active_regular_season_game
 from mega.inputs.performance import analytics_path, excluded_game
 
 DEFAULT_NUM_SIMULATIONS = 10000
@@ -106,9 +106,7 @@ def load_data(season_index=0, elo_source_week=None):
     with open('MEGA_games.csv', 'r', encoding='utf-8') as f:
         reader = csv.DictReader(f)
         for row in reader:
-            if int(row.get('seasonIndex', 0)) != season_index:
-                continue
-            if not is_regular_season_game(row):
+            if not is_active_regular_season_game(row, season_index):
                 continue
             status = int(row['status']) if row['status'] else 1
             games.append({
@@ -467,10 +465,12 @@ def calculate_playoff_probability_simulation(team_name, teams_info, stats, sos_d
 
 def check_mathematical_certainty(team_name, teams_info, stats, games):
     """
-    Check if team is mathematically clinched or eliminated.
-    Returns: 'clinched', 'eliminated', or None
+    Estimate whether a team has clinched or been eliminated.
     
-    Uses conference-aware logic for games not involving target team:
+    This heuristic samples a single outcome for each rival matchup. Neither
+    result proves certainty, so publication relies on simulation estimates.
+
+    Uses conference-aware logic for games not involving the target team:
     - Worst-case: Same-conference rivals win their games
     - Best-case: Same-conference rivals lose their games
     
@@ -618,7 +618,6 @@ def main(num_simulations=DEFAULT_NUM_SIMULATIONS, season_index=0, elo_source_wee
         
         for i, team in enumerate(conf_teams, 1):
             print(f"  [{i}/{len(conf_teams)}] Simulating {team}...")
-            certainty = check_mathematical_certainty(team, teams_info, stats, games)
             prob_results = calculate_playoff_probability_simulation(team, teams_info, stats, sos_data, games, rankings, num_simulations=num_simulations)
             remaining_games = int(sos_data[team]['remaining_games']) if team in sos_data else 4
             results[team] = {
@@ -632,14 +631,19 @@ def main(num_simulations=DEFAULT_NUM_SIMULATIONS, season_index=0, elo_source_wee
                 'strength_of_victory': stats[team]['strength_of_victory'],
                 'strength_of_schedule': stats[team]['strength_of_schedule'],
                 'elo': teams_info[team]['elo'],
-                'playoff_probability': round(cap_probability(prob_results['playoff_probability'], certainty), 1),
+                'playoff_probability': round(cap_probability(prob_results['playoff_probability'], None), 1),
                 'division_win_probability': round(cap_simulation_probability(prob_results['division_probability']), 1),
                 'bye_probability': round(cap_simulation_probability(prob_results['bye_probability']), 1),
                 'remaining_sos': float(sos_data[team]['ranked_sos_avg']) if team in sos_data else 0.5,
                 'remaining_games': remaining_games,
                 'past_sos': teams_info[team]['past_sos'],
-                'clinched': certainty == 'clinched',
-                'eliminated': certainty == 'eliminated'
+                'simulation_probabilities': {
+                    'playoff_probability': prob_results['playoff_probability'],
+                    'division_win_probability': prob_results['division_probability'],
+                    'bye_probability': prob_results['bye_probability'],
+                },
+                'clinched': None,
+                'eliminated': None,
             }
     
     with open('output/playoff_probabilities.json', 'w', encoding='utf-8') as f:

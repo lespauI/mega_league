@@ -3,6 +3,63 @@ import { test, expect } from './fixtures';
 // These checks derive their cycle and team expectations from the current import,
 // rather than relying on a player, team assignment, or franchise calendar year.
 test.describe('Current-cycle publication', () => {
+  test('home keeps roster rankings and opens the selected matchup, standings and schedule', async ({ page, request }) => {
+    const metadata = await (await request.get('/docs/data/import_metadata.json')).json();
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto('/index.html');
+    await expect(page.locator('a[href*="roster_cap_tool"], a[href*="depth_chart"]')).toHaveCount(0);
+    await expect(page.locator('a[href="docs/power_rankings_roster.html"]')).toBeVisible();
+    await expect(page.locator('a[href="docs/power_rankings_roster_charts.html"]')).toBeVisible();
+    if (metadata.completedThroughWeek === 0) return;
+
+    const actions = page.locator('#actions a');
+    await expect(actions).toHaveCount(3);
+    await expect(actions.last()).toBeInViewport({ ratio: 1 });
+    if (metadata.nextScheduledWeek < 18) {
+      await expect(page.locator('a[href*="week18_simulator"]')).toHaveCount(0);
+    }
+    const option = page.locator('#team option[data-opponent]').first();
+    if (!await option.count()) {
+      expect(metadata.completedThroughWeek).toBe(18);
+      return;
+    }
+    const team = await option.innerText();
+    const opponent = (await option.getAttribute('data-opponent'))!;
+    await page.selectOption('#team', team);
+    await expect(page.locator('#next')).toContainText(opponent);
+    await actions.first().click();
+    await expect(page.locator('#my-team-select')).toHaveValue(team);
+    await expect(page.locator('#opp-team-select')).toHaveValue(opponent);
+
+    const rates = await page.evaluate(async () => {
+      const { MegaData, d3 } = globalThis as any;
+      const rows = await MegaData.loadCsv('performance_teams', (text: string) => d3.csvParse(text));
+      return Object.fromEntries(rows.map((r: any) => [r.displayName,
+        [r.offTotalYds, r.defTotalYds].map(v => +r.performanceGames ? d3.format('.1f')(+v / +r.performanceGames) : null)
+      ]));
+    });
+    for (const [label, mine, theirs] of [
+      ['Offense vs defense', rates[team][0], rates[opponent][1]],
+      ['Defense vs offense', rates[team][1], rates[opponent][0]],
+    ]) {
+      const row = page.locator('.metric-row').filter({ hasText: label + ' · yards per game' });
+      await expect(row).toBeVisible();
+      if (mine !== null) await expect(row).toContainText('You: ' + mine);
+      if (theirs !== null) await expect(row).toContainText('Them: ' + theirs);
+    }
+    await page.goBack();
+    await expect(page.locator('#team')).toHaveValue(team);
+    await actions.nth(1).click();
+    await expect(page.locator('tr[aria-current="true"]')).toHaveAttribute('data-team', team);
+    await page.goBack();
+    await actions.last().click();
+    if ([1, 2].includes(metadata.seasonNumber)) {
+      await expect(page.locator('#o_team')).toHaveValue(team);
+      await expect(page.locator('#opp-tbody tr')).toHaveCount(1);
+      await expect(page.locator('#opp-tbody')).toContainText(opponent);
+    }
+  });
+
   test('performance excludes Force Wins and explains the policy', async ({ page, request }) => {
     const metadata = await (await request.get('/docs/data/import_metadata.json')).json();
     test.skip(metadata.completedThroughWeek === 0, 'Regular-season performance is pending.');
@@ -15,7 +72,9 @@ test.describe('Current-cycle publication', () => {
       const provenance = await data.loadJson('performance_provenance');
       const cycle = await data.getManifest();
       const forceWin = (g: any) => [g.home_fw, g.away_fw].some(v => String(v).toLowerCase() === 'true' || String(v) === '1');
-      const current = raw.filter((g: any) => Number(g.seasonIndex) === cycle.cycle.csvSeasonIndex && Number(g.stageIndex) === 1);
+      const current = raw.filter((g: any) => Number(g.seasonIndex) === cycle.cycle.csvSeasonIndex &&
+        Number(g.stageIndex) === 1 && Number(g.weekIndex) >= 0 && Number(g.weekIndex) < 18 &&
+        !['1', 'true'].includes(String(g.is_superseded).toLowerCase()));
       return {
         expected: current.filter((g: any) => !forceWin(g)).map((g: any) => g.id).sort(),
         actual: adjusted.map((g: any) => g.id).sort(),
@@ -137,28 +196,6 @@ test.describe('Current-cycle publication', () => {
     });
     expect(result.ok).toBeTruthy();
     expect(result.text).toContain('displayName');
-  });
-
-  test('cap manager and depth chart load the same active teams', async ({ page }) => {
-    await page.goto('/docs/roster_cap_tool/');
-    const capTeams = page.getByTestId('team-select');
-    await expect(capTeams).toBeVisible();
-    await expect(page.locator('#cap-summary')).toContainText('Cap Space');
-    const teams = await capTeams.locator('option').allTextContents();
-    expect(teams.length).toBeGreaterThan(1);
-    await expect(page.locator('#cycle-storage-controls')).toContainText('Season');
-
-    await page.goto('/docs/depth_chart/');
-    await expect(page.locator('#depth-chart-grid .depth-layout')).toBeVisible();
-    expect(await page.getByTestId('team-select').locator('option').allTextContents()).toHaveLength(teams.length);
-    await expect(page.locator('#cycle-storage-controls')).toContainText('Season');
-  });
-
-  test('missing browser manifest produces a visible startup error', async ({ page }) => {
-    await page.route('**/docs/data/data_manifest.json', route => route.fulfill({ status: 404, body: 'missing manifest' }));
-    await page.goto('/docs/depth_chart/');
-    await expect(page.locator('#cycle-storage-controls')).toContainText(/could not load|manifest/i);
-    await expect(page.locator('#depth-chart-grid .depth-layout')).toHaveCount(0);
   });
 
   test('usage dashboard shows a visible error when its manifest cannot load', async ({ page }) => {

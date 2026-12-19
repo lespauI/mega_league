@@ -366,12 +366,12 @@ def aggregate_team_stats(base_path):
         team_data["fg_pct"] = (
             team_data["fg_made"] / team_data["fg_att"] * 100
             if team_data["fg_att"] > 0
-            else 0
+            else None
         )
         team_data["fg_50plus_pct"] = (
             team_data["fg_50plus_made"] / team_data["fg_50plus_att"] * 100
             if team_data["fg_50plus_att"] > 0
-            else 0
+            else None
         )
         team_data["xp_pct"] = (
             team_data["xp_made"] / team_data["xp_att"] * 100
