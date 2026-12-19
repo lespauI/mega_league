@@ -2,7 +2,7 @@
 
 ## Current cycle and boundaries
 
-- Active game: **Madden 27, season 2 (`seasonIndex=1`, franchise year 2027)**. The December 6 export is from Preseason Week 1. Season 1 final regular-season exports and standings are in `archive/madden-27/season-1-regular-season/` (2026-11-11).
+- Active game: **Madden 27, season 2 (`seasonIndex=1`, franchise year 2027)**. Read the active stage and week from `docs/data/import_metadata.json`. Season 1 final regular-season exports and standings are in `archive/madden-27/season-1-regular-season/` (2026-11-11).
 - NeonSportz uses `stageIndex=0` for preseason. For games, `stageIndex=1` covers the regular season at `weekIndex` 0–17 and the playoffs beginning with Wild Card at index 18.
 - Madden 26 is archived under `archive/madden-26/` (2026-10-24). See its `README.md` and `manifest.json` for provenance, inventory, and recovery.
 - Treat the archive as immutable historical evidence. Exclude `archive/` from normal searches and data discovery. Read it only for explicit historical work or a deliberate comparison.
