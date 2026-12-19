@@ -43,7 +43,7 @@ test.describe('Chart and table layouts', () => {
     }));
     await page.goto('/docs/team_stats_explorer.html');
     const panel = page.locator('.panel').filter({ hasText: 'Performance Win % vs 50+ Yard Field Goal Rate' });
-    await panel.locator(':scope > summary').click();
+    await expect(panel).toHaveJSProperty('open', true);
     await expect(panel).toContainText('2 of 4 teams');
     await expect(panel).toContainText('The Y axis is constant');
     await expect(panel.locator('.correlation-badge, .chart-fit')).toHaveCount(0);
@@ -53,7 +53,7 @@ test.describe('Chart and table layouts', () => {
     await expect(panel.getByRole('button', { name: /One Miss.*0% \(0 of 1\)/ })).toBeVisible();
 
     const rushes = page.locator('.panel').filter({ hasText: 'Performance Win % vs 20+ Yard Rushes per Game' });
-    await rushes.locator(':scope > summary').click();
+    await expect(rushes).toHaveJSProperty('open', true);
     await expect(rushes.getByRole('button', { name: /No Attempt.*20\+ Yard Rushes per Game: 1.25/ })).toBeVisible();
     await rushes.getByText('Metric definitions').click();
     await expect(rushes.getByText(/rushes · Eligible games. Uses the 20\+ yard rush counter/)).toBeVisible();

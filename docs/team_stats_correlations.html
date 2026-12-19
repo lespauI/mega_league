@@ -64,7 +64,7 @@
         function redraw() {
           clear(root);
           const rows = allRows.filter(row => select.value === 'ALL' || row.conference?.toUpperCase() === select.value);
-          charts.forEach((chart, index) => drawScatter(root, rows, { ...chart, open: index === 0 }));
+          charts.forEach(chart => drawScatter(root, rows, chart));
         }
         select.addEventListener('change', redraw);
         redraw();
