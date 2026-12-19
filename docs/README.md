@@ -1,4 +1,4 @@
-> **Madden 27 current cycle:** Season 2 (`seasonIndex=1`), Preseason Week 1, with season-opening ELO. Runners default to the active import. Regular-season reports become available after the first completed regular-season game and a new export.
+> **Madden 27 current cycle:** Season 2 (`seasonIndex=1`) with season-opening ELO. The runners default to the [active import](data/import_metadata.json).
 
 # Docs & Dashboards Overview
 

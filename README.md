@@ -1,8 +1,8 @@
 # MEGA League analytics — Madden 27
 
-The current **Madden 27 Season 2** build uses the December 6, 2026 NeonSportz export at **Preseason Week 1** (`seasonIndex=1`, franchise year 2027). It contains 32 teams, 3,066 player records, 224 draft picks, and a complete 272-game regular-season schedule. The [Season 1 archive](archive/madden-27/season-1-regular-season/index.html) contains the final November 11 regular-season exports and standings.
+The current **Madden 27 Season 2** build uses the December 19, 2026 NeonSportz export at **Regular Season Week 4** (`seasonIndex=1`, franchise year 2027). The snapshot contains 56 completed regular-season games, including eight in Week 4, across the full 272-game schedule. The [Season 1 archive](archive/madden-27/season-1-regular-season/index.html) contains the final November 11 regular-season exports and standings.
 
-NeonSportz delivered an empty regular-season Stats ZIP. The build publishes roster rankings, cap and depth-chart inputs, schedules, and ELO strength of schedule. Performance, rankings-based SoS, playoff, and draft-race pages become available after the first completed regular-season game and a new export.
+The full build publishes team and player performance, standings and playoff projections, ELO and rankings-based strength of schedule, and roster rankings. Cap and depth-chart tools use the current team and player exports.
 
 The [season-opening ELO image](docs/data/elo_season2_week0.jpg) supplies ratings and GM labels for all 32 teams. The active column in [`mega_elo.csv`](mega_elo.csv) is `Week 0+`. The Week 8 and 15 columns hold Season 1 ratings. [`MEGA_users.csv`](MEGA_users.csv) maps GM labels to the usernames from the new NeonSportz team export.
 
