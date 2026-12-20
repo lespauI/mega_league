@@ -22,8 +22,8 @@ body.chart-page { margin: 0; background: #f7f8fb; color: #17243b; font: 16px sys
 .chart-fit { stroke: #465871; stroke-width: 1.75; }
 .chart-point { cursor: pointer; outline: none; }
 .chart-point rect { fill: #f4f7fb; stroke: #97a6bc; }
-.chart-point[data-trend="above"] rect { fill: #dbeafe; stroke: #87b4ec; }
-.chart-point[data-trend="below"] rect { fill: #fee2e2; stroke: #e8a1a1; }
+.chart-point[data-trend="favorable"] rect { fill: #dbeafe; stroke: #87b4ec; }
+.chart-point[data-trend="unfavorable"] rect { fill: #fee2e2; stroke: #e8a1a1; }
 .chart-point:hover rect, .chart-point:focus rect { stroke: #2257a0; stroke-width: 2; }
 .chart-point text { fill: #17243b; font-size: 10px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .chart-help { margin-top: 8px; }
@@ -43,3 +43,6 @@ body.chart-page { margin: 0; background: #f7f8fb; color: #17243b; font: 16px sys
 .chart-table td { font-variant-numeric: tabular-nums; }
 .chart-table td:nth-child(2) { min-width: 12em; }
 .chart-page .mega-home { margin: 0 auto; width: calc(100% - 24px); max-width: 1200px; }
+.trend-key { display: inline-block; padding: 1px 6px; margin: 2px 3px; border-radius: 4px; color: #17243b; }
+.trend-key.favorable { background: #dbeafe; }
+.trend-key.unfavorable { background: #fee2e2; }

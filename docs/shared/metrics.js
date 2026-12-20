@@ -53,11 +53,33 @@
     'Official results included': 'официальные результаты учитываются',
     'Independent of game results': 'оценка не зависит от результатов игр',
   };
+  // +1: higher is favorable, -1: lower is favorable, 0: descriptive only.
+  // Unclassified metrics stay neutral until their interpretation is established.
+  const higher = new Set([
+    'win_pct', 'winPct', 'awayWinPct', 'pythOverUnder', 'ptsForPg', 'ptsFor', 'defYdsPerPt',
+    'pass_yds_per_att', 'rush_yds_per_att', 'qb_rating', 'turnover_diff', 'td_per_play',
+    'yds_per_play', 'def_sacks_per_game', 'def_ints_per_game', 'explosive_plays_per_game',
+    'rush_broken_tackle_rate', 'pass_comp_pct', 'pass_td_pct', 'rush_td_pct', 'off_yds_per_game',
+    'punt_avg', 'punt_net_avg', 'punts_in_20_pct', 'fg_pct', 'fg_50plus_pct', 'xp_pct',
+    'rec_yds_per_catch', 'rush_explosive_rate', 'def_fum_rec', 'def_ints', 'rush_tds',
+    'def_sacks', 'total_takeaways', 'elo',
+  ]);
+  const lower = new Set([
+    'ptsAgainstPg', 'pass_int_pct', 'sack_rate', 'pass_ints_per_game', 'pass_ints',
+    'sacks_allowed_per_game', 'punts_per_game', 'drop_rate', 'total_turnovers',
+  ]);
+  function trendDirection(key, unit) {
+    if (unit === 'rank' || unit === 'strength' || lower.has(key)) return -1;
+    if (unit === 'score' || higher.has(key)) return 1;
+    return 0;
+  }
+
   const definitions = {};
   function define(source, entries, forceWin = 'Excluded') {
     for (const [key, label, unit, denominator, countKey, numeratorKey] of entries) {
       definitions[key] = {
         label, unit, denominator, countKey, numeratorKey,
+        direction: trendDirection(key, unit),
         unitLabel: unitLabels[unit],
         forceWinLabel: forceWinLabels[forceWin],
         source: sources[source],
@@ -228,5 +250,35 @@
     return `${player} · ${catches} из ${total} приёмов`;
   }
 
-  globalThis.MegaMetrics = { definitions, number, value, missingReason, format, catchLeader };
+  function linearFit(points, direction) {
+    if (points.length < 2) return { reason: 'Для линии тренда нужны данные минимум двух команд.' };
+    const xConstant = points.every(point => point.x === points[0].x);
+    const yConstant = points.every(point => point.y === points[0].y);
+    if (xConstant && yConstant) return { reason: 'По обеим осям все значения одинаковы.' };
+    if (xConstant || yConstant) return { reason: `По оси ${xConstant ? 'X' : 'Y'} все значения одинаковы.` };
+    const meanX = d3.mean(points, point => point.x);
+    const meanY = d3.mean(points, point => point.y);
+    let xx = 0, yy = 0, xy = 0;
+    for (const {x, y} of points) {
+      const dx = x - meanX;
+      const dy = y - meanY;
+      xx += dx * dx;
+      yy += dy * dy;
+      xy += dx * dy;
+    }
+    const predict = x => meanY + (xy / xx) * (x - meanX);
+    // Compare original metric values. Screen coordinates may be inverted.
+    function outcome(x, y) {
+      const expected = predict(x);
+      const delta = y - expected;
+      if (!direction || Math.abs(delta) <= 1e-10 * Math.max(1, Math.abs(y), Math.abs(expected))) return null;
+      return delta * direction > 0 ? 'favorable' : 'unfavorable';
+    }
+    return {
+      r2: Math.min(1, xy * xy / (xx * yy)),
+      predict, outcome,
+    };
+  }
+
+  globalThis.MegaMetrics = { linearFit, definitions, number, value, missingReason, format, catchLeader };
 })();

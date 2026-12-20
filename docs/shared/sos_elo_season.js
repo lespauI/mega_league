@@ -29,26 +29,7 @@
     function fmt3(x) { return d3.format('.3f')(x); }
     function fmt1(x) { return d3.format('.1f')(x); }
 
-    // Simple least-squares regression y = m*x + b
-    function regression(points) {
-      let n = 0, sx = 0, sy = 0, sxy = 0, sxx = 0, syy = 0;
-      for (const [x0, y0] of points) {
-        const x = +x0, y = +y0;
-        if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
-        n++; sx += x; sy += y; sxy += x*y; sxx += x*x; syy += y*y;
-      }
-      if (n < 2) return { m: 0, b: sy / (n || 1), r2: 0 };
-      const denom = n * sxx - sx * sx;
-      const m = denom !== 0 ? (n * sxy - sx * sy) / denom : 0;
-      const b = (sy - m * sx) / n;
-      const ssTot = syy - (sy*sy)/n;
-      const ssRes = points.reduce((acc, [x0,y0]) => {
-        const x = +x0, y = +y0; if (!Number.isFinite(x) || !Number.isFinite(y)) return acc;
-        const yHat = m*x + b; return acc + (y - yHat) * (y - yHat);
-      }, 0);
-      const r2 = ssTot !== 0 ? 1 - (ssRes/ssTot) : 0;
-      return { m, b, r2 };
-    }
+
 
     function paddedRatingDomain(rows, rating) {
       const [min, max] = d3.extent(rows, rating);
@@ -443,23 +424,24 @@
           }
 
           // Trend line (linear regression)
-          const { m, b } = regression(data.map(d => [+d.own_elo, +d.avg_opp_elo]));
-          const xL = x.domain()[0], xR = x.domain()[1];
-          g.append('line')
-            .attr('x1', x(xL)).attr('y1', y(m*xL + b))
-            .attr('x2', x(xR)).attr('y2', y(m*xR + b))
-            .attr('stroke', '#777').attr('stroke-width', 2).attr('opacity', .95);
-
+          const trend = MegaMetrics.linearFit(data.map(d => ({ x: d.own_elo, y: d.avg_opp_elo })), -1);
+          if (trend.predict) {
+            const [xL, xR] = x.domain();
+            g.append('line').attr('class', 'chart-fit')
+              .attr('x1', x(xL)).attr('y1', y(trend.predict(xL)))
+              .attr('x2', x(xR)).attr('y2', y(trend.predict(xR)))
+              .attr('stroke', '#777').attr('stroke-width', 2).attr('opacity', .95);
+          }
 
           const node = g.selectAll('.pt').data(data, d => d.team).join('g').attr('class','pt')
+            .attr('data-trend', d => trend.outcome?.(d.own_elo, d.avg_opp_elo))
             .attr('transform', d => `translate(${x(+d.own_elo)},${y(+d.avg_opp_elo)})`);
 
           node.append('rect')
             .attr('x', -16).attr('y', -16).attr('width', 32).attr('height', 32).attr('rx', 4)
-            .attr('fill', d => {
-              const dy = y(+d.avg_opp_elo) - y(m * +d.own_elo + b);
-              return Math.abs(dy) < 1e-6 ? '#f4f7fb' : dy < 0 ? '#dbeafe' : '#fee2e2';
-            });
+            .attr('fill', '#f4f7fb');
+          node.filter('[data-trend="favorable"]').select('rect').attr('fill', '#dbeafe');
+          node.filter('[data-trend="unfavorable"]').select('rect').attr('fill', '#fee2e2');
 
           node.append('image')
             .attr('href', d => d.logoUrl || null)
@@ -468,14 +450,24 @@
             .attr('width', 28)
             .attr('height', 28)
             .attr('opacity', 0.95);
-          bindTooltip(node, d => `${d.team} · ELO ${fmt1(d.own_elo)} · Средний ELO соперников ${fmt1(d.avg_opp_elo)} · Δ к тренду ${fmt1(d.avg_opp_elo - (m*d.own_elo + b))}`);
+          bindTooltip(node, d => {
+            const base = `${d.team} · ELO ${fmt1(d.own_elo)} · Средний ELO соперников ${fmt1(d.avg_opp_elo)}`;
+            if (!trend.predict) return base;
+            const result = trend.outcome(d.own_elo, d.avg_opp_elo);
+            const label = result === 'favorable' ? 'легче' : result === 'unfavorable' ? 'сложнее' : 'на уровне тренда';
+            return `${base} · По тренду ${fmt1(trend.predict(d.own_elo))} · Календарь ${label}`;
+          });
 
           const legend = d3.select('#scatter-legend');
           legend.html('');
           legend.append('span').html(`<span class="swatch" style="background: repeating-linear-gradient(90deg, #bbb, #bbb 2px, transparent 2px, transparent 6px); border: 1px solid #bbb;"></span>Средние по X и Y`);
-          legend.append('span').html(`<span class="swatch" style="background: #dbeafe"></span>Выше тренда (сложнее)`);
-          legend.append('span').html(`<span class="swatch" style="background: #fee2e2"></span>Ниже тренда (легче)`);
-          legend.append('span').style('margin-left','16px').text('Серая линия — тренд');
+          if (trend.predict) {
+            legend.append('span').html('<span class="swatch" style="background: #dbeafe"></span>Легче тренда');
+            legend.append('span').html('<span class="swatch" style="background: #fee2e2"></span>Сложнее тренда');
+            legend.append('span').text('Серая линия — тренд');
+          } else {
+            legend.append('span').text(trend.reason);
+          }
           legend.append('span').style('margin-left','16px').text('Фиолетовая линия — паритет');
         }
 
