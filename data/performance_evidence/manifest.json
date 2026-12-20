@@ -2,17 +2,17 @@
   "schemaVersion": 1,
   "csvSeasonIndex": 1,
   "calendarYear": 2027,
-  "snapshotId": "d55119854b4541c1",
+  "snapshotId": "52af3144b3855aec",
   "inputHashes": {
-    "MEGA_games.csv": "58ffaedd01d94da05dca0abdb12c2aea06d43a1fab38918704c765ec8556db00",
-    "MEGA_teams.csv": "04683dc27cc88eef2623738afc5f3fd23e1c36578d65164472ad155185e7d0fa",
-    "MEGA_passing.csv": "e34fd8cd917fb5aea6cc86cae2d65e1c22c7c869956314fc84dc5fbd3b96b55e",
-    "MEGA_rushing.csv": "31e65fc6e1c38de0cadc6b1edff24c7f92136a45d20f0b64eeba9f71ad0c0d62",
-    "MEGA_receiving.csv": "429928299cf589f08d1f1dbbd30fc3c67462971b6e40a848fcd10d941658c084",
-    "MEGA_defense.csv": "301589f824f0e666f5ffc3b846a4532a4e691bf6c939822e8f1869d686de8d49",
-    "MEGA_kicking.csv": "28939f1fa987ad26a42eec1802a65c021ad838e78d50b2a9a3ae64d3c6fd706c",
-    "MEGA_punting.csv": "c7929fc5e844579d5a0c00c4895645bbd0de1d0e0a0be767203e806d4132528f",
-    "docs/data/import_metadata.json": "aeb07b5df0785122e356f64a97dbdf66b67722edf139c74472f37480fca7e5de"
+    "MEGA_games.csv": "04acd964b02ded3be01c6c40df0e4ea8a7fdf9b94646c6113a559249bce0c75c",
+    "MEGA_teams.csv": "a0548bd241d6011edd6133224858be5e13c4f1fcbbf47a1136f8ae3fb632c471",
+    "MEGA_passing.csv": "b593d99f2054bc1a4452269266f9bad61cebcbf8cf75458cc98dd9ae571e92a8",
+    "MEGA_rushing.csv": "5f23b41395160599a5b2610e8155cefb39e091510dd6e4f40b3817caf8a86008",
+    "MEGA_receiving.csv": "d4f344f9f33a5c1ca5ae1a69b3715682f481250c08deb768cf6fbe2485b61b82",
+    "MEGA_defense.csv": "f514a0feb50b6a50973fe66e8bb267abef6d50f1c2e840388383bd8d28b98276",
+    "MEGA_kicking.csv": "1fec1ca2766fc25b5c55a9f5e8dd1de940c463f8e5e117f1819ce573794c2c22",
+    "MEGA_punting.csv": "92eb5badcfdbec4b6d80822a1661d726150e2460f473a95b66e357d56f8162ab",
+    "docs/data/import_metadata.json": "4fb10f7bf45d9c3d7386fd327b965c26e081e90c64c4f00f570838e669ce6e87"
   },
   "evidenceHashes": {
     "games/45554571.json": "b10e6821199e422cbb4286d03b59f2c6a902bbe949d6cbfb374b626cf7008f64",
@@ -78,11 +78,13 @@
     "games/45554631.json": "37326a23b3112b95685ec704b87877fcd91f34f55eb051ca895ff29a428e21df",
     "games/45554632.json": "760dd418264efc412398091e4a4c15a1493c92cb04373fea791212ce020d8342",
     "games/45554633.json": "a71a45b92cc1eccf5f8304e7c058366bc02f17742d53e0a35db04a5e4bf4215f",
-    "games/45554634.json": "a2d077a6febd52435793f61be0668d9a9cffd54a48e564d0f8a5560a3e8eed8e"
+    "games/45554634.json": "a2d077a6febd52435793f61be0668d9a9cffd54a48e564d0f8a5560a3e8eed8e",
+    "games/45554637.json": "2f7f4a9146553a6614ab5a5750235f23736e0a5ff405a6ca93f3fa49e74ccb42",
+    "games/45554644.json": "95b40c02ae6639831d41d37cb174a2e4ded7e51a5caf98660b967959e070ebba"
   },
   "storage": {
     "format": "tar+gzip",
     "file": "snapshot.tar.gz",
-    "sha256": "cd04301ebd7c9f66b64f19c744801c55f6a7b5f507cfbf68e402e360a3852032"
+    "sha256": "5bb40ddcd8fe4d71e4dac76df3b4192fc9ac64fed8e0eb6525bd9d468d4f0101"
   }
 }
