@@ -6,6 +6,7 @@
   <title>Сложность расписания · сезон 2</title>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="shared/data.js"></script>
+  <script src="shared/metrics.js"></script>
   <link rel="stylesheet" href="shared/league.css">
   <style>
     :root {
@@ -201,7 +202,7 @@
       </div>
       <div class="legend" id="scatter-legend"></div>
       <div id="scatter-root"></div>
-      <div class="subtitle" style="margin-top:8px">По горизонтали — ELO команды, по вертикали — средний ELO соперников. Пунктир показывает средние значения. Голубые квадраты выше серой линии тренда означают более сложный календарь, красные ниже неё — более лёгкий.</div>
+      <div class="subtitle" style="margin-top:8px">По горизонтали — ELO команды, по вертикали — средний ELO соперников. Пунктир показывает средние значения. Красный квадрат выше тренда означает, что соперники сильнее, чем обычно у команд с таким ELO. Голубой ниже тренда — что календарь легче.</div>
       <div class="subtitle" style="margin-top:4px">Фиолетовый пунктир отмечает равные отклонения от средних значений. Чем выше точка над ним, тем сложнее календарь относительно силы команды.</div>
     </div>
   </div>

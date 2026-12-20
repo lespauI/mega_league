@@ -101,20 +101,57 @@ test.describe('Графики и таблицы на разных экранах
 });
 
 
-test('Цвет подложки соответствует положению относительно тренда даже при обратной шкале', async ({ page }) => {
-  await page.goto('/docs/rankings_explorer.html');
-  await page.waitForSelector('.chart-fit');
-  const results = await page.locator('.chart-fit').evaluateAll(lines => lines.map(line => {
-    const [x1, x2, y1, y2] = ['x1', 'x2', 'y1', 'y2'].map(key => Number(line.getAttribute(key)));
-    const points = line.parentNode!.querySelectorAll<SVGGElement>('.chart-point');
-    return Array.from(points, point => {
-      const { e: x, f: y } = point.transform.baseVal.getItem(0).matrix;
-      const delta = y - (y1 + (y2 - y1) * (x - x1) / (x2 - x1));
-      if (Math.abs(delta) < 0.001) return true;
-      const fill = getComputedStyle(point.querySelector('rect')!).fill;
-      return fill === (delta < 0 ? 'rgb(219, 234, 254)' : 'rgb(254, 226, 226)');
+test('Цвет показывает преимущество по смыслу Y, включая обратные шкалы и SoS', async ({ page, request }) => {
+  const { seasonNumber, completedThroughWeek } = await (await request.get('/docs/data/import_metadata.json')).json();
+  test.skip(!completedThroughWeek, 'Пока нет результатов регулярного сезона.');
+  const cases: [string, string, string, boolean?][] = [
+    ['rankings_explorer', 'ptsAgainstPg', 'blue'],
+    ['rankings_explorer', 'winPct', 'blue'],
+    ['team_stats_explorer', 'pass_ints_per_game', 'red'],
+    ['team_stats_explorer', 'def_ints_per_game', 'blue'],
+    ['team_stats_explorer', 'pass_rush_ratio', 'neutral'],
+    ['team_elo_correlations', 'elo_rank', 'red'],
+    ['sos_graphs', 'ranked_sos_avg', 'red'],
+    ['sos_graphs', 'past_ranked_sos_avg', 'red'],
+    ['sos_graphs', 'total_ranked_sos', 'red'],
+    ['sos_graphs', 'remaining_sos', 'red'],
+  ];
+  if ([1, 2].includes(seasonNumber)) cases.push([`sos_season${seasonNumber}`, 'avg_opp_elo', 'red', true]);
+  let current = '';
+  for (const [dashboard, metric, above, schedule] of cases) {
+    if (dashboard !== current) {
+      await page.goto('/docs/' + dashboard + '.html');
+      current = dashboard;
+      if (schedule) await page.getByText('График', {exact: true}).click();
+    }
+    const plot = page.locator(schedule ? '#scatter-root' : '[data-y="' + metric + '"]').first();
+    if (!schedule) {
+      // A filtered or completed schedule can have too few distinct values for a fit.
+      const panel = page.locator('.panel').filter({ has: page.locator(`[data-y="${metric}"]`) }).first();
+      await expect(page.locator('.panel').first()).toBeVisible();
+      if (!await panel.count() && metric === 'remaining_sos') continue;
+      await expect(plot.locator('svg')).toBeVisible();
+      if (!await plot.locator('.chart-fit').count()) {
+        await expect(plot.locator('[data-trend]')).toHaveCount(0);
+        continue;
+      }
+    }
+    await expect(plot.locator('.chart-fit')).toBeVisible();
+    const points = await plot.evaluate(root => {
+      const line = root.querySelector('.chart-fit')!;
+      const [x1, x2, y1, y2] = ['x1', 'x2', 'y1', 'y2'].map(key => Number(line.getAttribute(key)));
+      return Array.from(root.querySelectorAll<SVGGElement>('.chart-point, .pt'), point => {
+        const { e: x, f: y } = point.transform.baseVal.getItem(0).matrix;
+        const delta = y - (y1 + (y2 - y1) * (x - x1) / (x2 - x1));
+        return { delta, fill: getComputedStyle(point.querySelector('rect')!).fill };
+      });
     });
-  }));
-  expect(results.flat().length).toBeGreaterThan(0);
-  expect(results.flat().every(Boolean)).toBe(true);
+    const colors = {blue: 'rgb(219, 234, 254)', red: 'rgb(254, 226, 226)', neutral: 'rgb(244, 247, 251)'};
+    expect(points.length, metric).toBeGreaterThan(1);
+    for (const {delta, fill} of points) {
+      if (Math.abs(delta) < 0.001) continue;
+      const blue = (delta < 0) === (above === 'blue');
+      expect(fill, metric).toBe(above === 'neutral' ? colors.neutral : blue ? colors.blue : colors.red);
+    }
+  }
 });

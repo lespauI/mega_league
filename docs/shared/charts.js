@@ -58,28 +58,6 @@
   }, true);
   window.addEventListener('resize', closeTooltip);
 
-  function linearFit(points) {
-    if (points.length < 2) return { reason: 'Для линии тренда нужны данные минимум двух команд.' };
-    const xConstant = points.every(point => point.x === points[0].x);
-    const yConstant = points.every(point => point.y === points[0].y);
-    if (xConstant && yConstant) return { reason: 'По обеим осям все значения одинаковы.' };
-    if (xConstant || yConstant) return { reason: `По оси ${xConstant ? 'X' : 'Y'} все значения одинаковы.` };
-    const meanX = d3.mean(points, point => point.x);
-    const meanY = d3.mean(points, point => point.y);
-    let xx = 0, yy = 0, xy = 0;
-    for (const {x, y} of points) {
-      const dx = x - meanX;
-      const dy = y - meanY;
-      xx += dx * dx;
-      yy += dy * dy;
-      xy += dx * dy;
-    }
-    return {
-      r2: Math.min(1, xy * xy / (xx * yy)),
-      predict: x => meanY + (xy / xx) * (x - meanX),
-    };
-  }
-
   function clear(holder) {
     if (holder.node().contains(active)) closeTooltip();
     for (const area of holder.node().querySelectorAll('.chart-area')) resizeObserver.unobserve(area);
@@ -113,7 +91,8 @@
     const yLabel = definitions[yKey].label;
     const points = rows.map(row => ({row, x: value(row, xKey), y: value(row, yKey)}));
     const data = points.filter(({x, y}) => x !== null && y !== null);
-    const trend = linearFit(data);
+    const { direction, unit } = definitions[yKey];
+    const trend = MegaMetrics.linearFit(data, direction);
     const panel = holder.append('details').attr('class', 'panel').property('open', true);
     const summary = panel.append('summary');
     summary.append('span').text(title || `${xLabel} vs ${yLabel}`);
@@ -127,10 +106,23 @@
     if (data.length) {
       // HTML axis titles wrap independently of the responsive SVG.
       wrap.append('p').attr('class', 'chart-axis-name').text(`Y · ${yLabel}`);
-      const area = wrap.append('div').attr('class', 'chart-area').node();
+      const area = wrap.append('div').attr('class', 'chart-area').attr('data-y', yKey).node();
       wrap.append('p').attr('class', 'chart-axis-name chart-x-name').text(`X · ${xLabel}`);
       const legend = wrap.append('p').attr('class', 'chart-note')
-        .text(`Пунктиром показаны средние значения.${trend.predict ? ' Выше сплошной линии тренда — голубой фон, ниже — красный.' : ''}`);
+        .text('Пунктир — средние значения. ');
+      if (trend.predict) {
+        const labels = unit === 'strength' ? ['календарь легче', 'календарь сложнее']
+          : unit === 'rank' ? ['место лучше', 'место хуже']
+          : direction > 0 ? ['значение Y больше', 'значение Y меньше']
+          : ['значение Y меньше', 'значение Y больше'];
+        if (direction) {
+          legend.append('span').text('По сравнению с трендом при том же X: ');
+          legend.append('span').attr('class', 'trend-key favorable').text(labels[0]);
+          legend.append('span').attr('class', 'trend-key unfavorable').text(labels[1]);
+        } else {
+          legend.append('span').text('Сплошная линия — тренд. У этого показателя нет однозначно лучшего значения.');
+        }
+      }
       legend.append('span').text(' Наведите курсор, выберите команду клавишей Tab или коснитесь логотипа.');
       let previousWidth;
       const draw = width => {
@@ -220,14 +212,22 @@
     }
 
     const size = compact ? 20 : 27;
+    function trendNote(x, y) {
+      if (!trend.predict) return '';
+      const result = trend.outcome(x, y);
+      const verdict = result === 'favorable' ? ' · выгоднее' : result === 'unfavorable' ? ' · менее выгодно' : '';
+      return `По тренду при том же X: ${format(yKey, trend.predict(x))}${verdict}`;
+    }
     const marks = plot.selectAll('.team').data(data).join('g')
       .attr('class', 'team chart-point').attr('tabindex', 0).attr('role', 'button')
+      .attr('data-trend', ({x, y}) => trend.outcome?.(x, y))
       .attr('data-team', ({row}) => row.team)
-      .attr('aria-label', ({row, x, y}) => `${row.team}. ${metricLine(row, xKey, x)}. ${metricLine(row, yKey, y)}.`)
+      .attr('aria-label', ({row, x, y}) => `${row.team}. ${metricLine(row, xKey, x)}. ${metricLine(row, yKey, y)}. ${trendNote(x, y)}`)
       .attr('transform', point => `translate(${x(point.x)},${y(point.y)})`);
 
     const reveal = (event, {row, x, y}) => {
       const lines = [row.team, metricLine(row, xKey, x), metricLine(row, yKey, y)];
+      if (trend.predict) lines.push(trendNote(x, y));
       const games = number(row.performance_games);
       if (games !== null) lines.push(`Учтено игр: ${games}`);
       if (extra) lines.push(...extra(row));
@@ -244,12 +244,6 @@
         event.preventDefault();
         reveal(event, point);
       }
-    });
-    marks.attr('data-trend', point => {
-      if (!trend.predict) return null;
-      // Compare screen positions so inverted axes follow the same visual rule.
-      const dy = y(point.y) - y(trend.predict(point.x));
-      return Math.abs(dy) < 1e-6 ? null : dy < 0 ? 'above' : 'below';
     });
     marks.append('rect').attr('x', -size / 2 - 2).attr('y', -size / 2 - 2)
       .attr('width', size + 4).attr('height', size + 4).attr('rx', 4);
