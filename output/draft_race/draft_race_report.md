@@ -10,28 +10,28 @@ determine the actual order.
 
 | Estimated position | Team | Record | Remaining SoS |
 | --- | --- | --- | --- |
-| 1 | Lions (NFC) | 0-3-0 | 0.556 |
-| 2 | Cowboys (NFC) | 0-3-0 | 0.533 |
-| 3 | Bills (AFC) | 0-4-0 | 0.490 |
-| 4 | Titans (AFC) | 0-3-0 | 0.486 |
-| 5 | Panthers (NFC) | 0-4-0 | 0.460 |
-| 6 | Ravens (AFC) | 0-4-0 | 0.456 |
-| 7 | Broncos (AFC) | 1-3-0 | 0.466 |
-| 8 | 49ers (NFC) | 1-3-0 | 0.428 |
-| 9 | Texans (AFC) | 1-2-0 | 0.558 |
-| 10 | Dolphins (AFC) | 1-2-0 | 0.548 |
-| 11 | Bengals (AFC) | 1-2-0 | 0.516 |
-| 12 | Buccaneers (NFC) | 1-2-0 | 0.512 |
-| 13 | Bears (NFC) | 1-2-0 | 0.511 |
-| 14 | Steelers (AFC) | 1-2-0 | 0.490 |
-| 15 | Cardinals (NFC) | 2-2-0 | 0.533 |
-| 16 | Falcons (NFC) | 2-2-0 | 0.521 |
+| 1 | Lions (NFC) | 0-4-0 | 0.547 |
+| 2 | Cowboys (NFC) | 0-4-0 | 0.530 |
+| 3 | Bills (AFC) | 0-4-0 | 0.496 |
+| 4 | Panthers (NFC) | 0-4-0 | 0.467 |
+| 5 | Titans (AFC) | 0-4-0 | 0.458 |
+| 6 | Ravens (AFC) | 0-4-0 | 0.427 |
+| 7 | Texans (AFC) | 1-3-0 | 0.559 |
+| 8 | Bears (NFC) | 1-3-0 | 0.495 |
+| 9 | Broncos (AFC) | 1-3-0 | 0.430 |
+| 10 | 49ers (NFC) | 1-3-0 | 0.426 |
+| 11 | Chargers (AFC) | 2-2-0 | 0.590 |
+| 12 | Dolphins (AFC) | 2-2-0 | 0.558 |
+| 13 | Cardinals (NFC) | 2-2-0 | 0.551 |
+| 14 | Commanders (NFC) | 2-2-0 | 0.545 |
+| 15 | Falcons (NFC) | 2-2-0 | 0.543 |
+| 16 | Bengals (AFC) | 2-2-0 | 0.524 |
 
 ## Projected records for the first three teams
 
 This estimate weights remaining games by schedule difficulty. Existing ties
 carry through the projection.
 
-- **Lions** ~6.2-10.8-0
-- **Cowboys** ~6.5-10.5-0
+- **Lions** ~5.9-11.1-0
+- **Cowboys** ~6.1-10.9-0
 - **Bills** ~6.6-10.4-0

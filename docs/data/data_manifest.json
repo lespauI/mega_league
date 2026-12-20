@@ -6,7 +6,7 @@
     "displaySeason": 2,
     "edition": "Madden 27",
     "eloSourceWeek": 0,
-    "exportWeekIndex": 3
+    "exportWeekIndex": 4
   },
   "data": {
     "elo": "current_elo.csv",
@@ -28,5 +28,5 @@
     "trades": "../../output/traded_players_report.csv"
   },
   "schemaVersion": 1,
-  "snapshotId": "0c4a0dea7d160c6b"
+  "snapshotId": "d55119854b4541c1"
 }
