@@ -78,6 +78,22 @@ def make_export_zips(directory: Path):
 
 
 class ImportValidationTests(unittest.TestCase):
+    def test_blank_username_must_match_team_export(self):
+        with tempfile.TemporaryDirectory() as temp:
+            basic_zip, stats_zip, elo, users = make_export_zips(Path(temp))
+            args = (basic_zip, stats_zip, elo, users)
+            users.write_bytes(users.read_bytes().replace(b"alpha-user", b""))
+            with self.assertRaisesRegex(ValueError, "username for Alpha does not match"):
+                validate_snapshot(*args, season_index=0, elo_source_week=8)
+            with zipfile.ZipFile(basic_zip) as archive:
+                files = {name: archive.read(name) for name in archive.namelist()}
+            team_file = next(name for name in files if name.endswith("/MEGA_teams.csv"))
+            files[team_file] = files[team_file].replace(b"alpha-user", b"")
+            with zipfile.ZipFile(basic_zip, "w") as archive:
+                for name, data in files.items():
+                    archive.writestr(name, data)
+            validate_snapshot(*args, season_index=0, elo_source_week=8)
+
     def test_next_scheduled_week_includes_unplayed_games_in_current_week(self):
         with tempfile.TemporaryDirectory() as temp:
             basic_zip, stats_zip, elo, users = make_export_zips(Path(temp))

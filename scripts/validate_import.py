@@ -272,7 +272,7 @@ def validate_snapshot(
             raise ValueError(f"MEGA_users.csv references unknown team {team!r}")
         if key in users_by_team:
             raise ValueError(f"MEGA_users.csv has a duplicate team mapping: {team!r}")
-        username = _required(row.get("neonsportzUserName", ""), f"{team} exported username")
+        username = row["neonsportzUserName"].strip()
         gm_label = _required(row.get("GM", ""), f"{team} GM label")
         source_week = _required(row.get("sourceWeek", ""), f"{team} user-map sourceWeek")
         if source_week != str(elo_source_week):
