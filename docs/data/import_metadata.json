@@ -3,23 +3,23 @@
   "seasonIndex": 1,
   "seasonNumber": 2,
   "calendarYear": 2027,
-  "completedThroughWeek": 4,
+  "completedThroughWeek": 5,
   "exportStageIndex": 1,
   "exportWeekIndex": 4,
   "nextScheduledWeek": 5,
   "eloSourceWeek": 0,
   "eloUsage": "Week 0 ELO ratings used with the validated export snapshot",
-  "snapshotId": "d55119854b4541c1",
+  "snapshotId": "52af3144b3855aec",
   "hashContractVersion": 3,
   "hashNormalization": "newline-lf-v1",
   "sourceArchives": {
-    "basicInfoZipSha256": "b7603dfd6045bf74f4cad1def755c320085393cf3aaf8c4caee4fe3c14ae69f6",
-    "statsZipSha256": "814e6c4651b429f57964c23d9462c070f4bd1e2c0c4e2b9155d053c140b24b71"
+    "basicInfoZipSha256": "172d284aebed35b3c0565cfd6a996fd94df834e4af51b31f97faa548dfe44c24",
+    "statsZipSha256": "64877b17a1b9f79e17626bb80737d3155ab19aa5df15d39632c4e3e2282d709c"
   },
   "independentSourceFiles": {
     "usersCsv": {
-      "path": "MEGA_users.csv",
-      "sha256": "4ea30066578aed24fdfbca085baf68de24d158394bbf5f014e4c5049dfaa9b3b"
+      "path": "users.csv",
+      "sha256": "8e6be4410f7172557a6e0be4776153308a64aa99d780810308138276844f8def"
     },
     "eloCsv": {
       "path": "mega_elo.csv",
@@ -29,9 +29,9 @@
   "inputs": [
     {
       "path": "MEGA_defense.csv",
-      "sourceSha256": "94dd26476b72497efa41e77309791bec8bc345868f1aba64dd1286238bb30c25",
-      "workingSha256": "301589f824f0e666f5ffc3b846a4532a4e691bf6c939822e8f1869d686de8d49",
-      "canonicalSha256": "301589f824f0e666f5ffc3b846a4532a4e691bf6c939822e8f1869d686de8d49"
+      "sourceSha256": "15036b58692d2f66db230eb064982bd0f1c22a0b29d874759978cbb9aed64ca2",
+      "workingSha256": "f514a0feb50b6a50973fe66e8bb267abef6d50f1c2e840388383bd8d28b98276",
+      "canonicalSha256": "f514a0feb50b6a50973fe66e8bb267abef6d50f1c2e840388383bd8d28b98276"
     },
     {
       "path": "MEGA_draft.csv",
@@ -41,21 +41,21 @@
     },
     {
       "path": "MEGA_games.csv",
-      "sourceSha256": "9966af9ce086335b74207deb746c6a08d5472f9a060e5a1cfd7b0ca4198eea18",
-      "workingSha256": "58ffaedd01d94da05dca0abdb12c2aea06d43a1fab38918704c765ec8556db00",
-      "canonicalSha256": "58ffaedd01d94da05dca0abdb12c2aea06d43a1fab38918704c765ec8556db00"
+      "sourceSha256": "ca9195d701854a5e12ff002b4d3f7919de3f31f279e3181869cbaf71218bcf2b",
+      "workingSha256": "04acd964b02ded3be01c6c40df0e4ea8a7fdf9b94646c6113a559249bce0c75c",
+      "canonicalSha256": "04acd964b02ded3be01c6c40df0e4ea8a7fdf9b94646c6113a559249bce0c75c"
     },
     {
       "path": "MEGA_kicking.csv",
-      "sourceSha256": "ce851489882e02822a51077b7287ac8262fc32eb8fa27502876241300d76ea17",
-      "workingSha256": "28939f1fa987ad26a42eec1802a65c021ad838e78d50b2a9a3ae64d3c6fd706c",
-      "canonicalSha256": "28939f1fa987ad26a42eec1802a65c021ad838e78d50b2a9a3ae64d3c6fd706c"
+      "sourceSha256": "d02c515ca38fb0959be6ca8f1ba69f299a25e18ea1cd05a935a39650c1b74d0a",
+      "workingSha256": "1fec1ca2766fc25b5c55a9f5e8dd1de940c463f8e5e117f1819ce573794c2c22",
+      "canonicalSha256": "1fec1ca2766fc25b5c55a9f5e8dd1de940c463f8e5e117f1819ce573794c2c22"
     },
     {
       "path": "MEGA_passing.csv",
-      "sourceSha256": "d2dd87a8bd8a15a90305df0c251adac29ba90dc082e165d9788f2ed6c7062247",
-      "workingSha256": "e34fd8cd917fb5aea6cc86cae2d65e1c22c7c869956314fc84dc5fbd3b96b55e",
-      "canonicalSha256": "e34fd8cd917fb5aea6cc86cae2d65e1c22c7c869956314fc84dc5fbd3b96b55e"
+      "sourceSha256": "cd6e62bd8ae4dfad5147aa9ef53172861b02a727360327870f26e8afd30ba404",
+      "workingSha256": "b593d99f2054bc1a4452269266f9bad61cebcbf8cf75458cc98dd9ae571e92a8",
+      "canonicalSha256": "b593d99f2054bc1a4452269266f9bad61cebcbf8cf75458cc98dd9ae571e92a8"
     },
     {
       "path": "MEGA_players.csv",
@@ -65,33 +65,33 @@
     },
     {
       "path": "MEGA_punting.csv",
-      "sourceSha256": "1cd359df7211a9340051bef106becd0570c85d91df5b0c16b0241cb92f7463d8",
-      "workingSha256": "c7929fc5e844579d5a0c00c4895645bbd0de1d0e0a0be767203e806d4132528f",
-      "canonicalSha256": "c7929fc5e844579d5a0c00c4895645bbd0de1d0e0a0be767203e806d4132528f"
+      "sourceSha256": "d4189add46f9cb2b5d23867fa0897e871ce8318b40f538127624f023ca016f67",
+      "workingSha256": "92eb5badcfdbec4b6d80822a1661d726150e2460f473a95b66e357d56f8162ab",
+      "canonicalSha256": "92eb5badcfdbec4b6d80822a1661d726150e2460f473a95b66e357d56f8162ab"
     },
     {
       "path": "MEGA_rankings.csv",
-      "sourceSha256": "09326995fe48f892cad73c3f227e902ced4886e2cdb55bf4285c0ca0a7bf0dd0",
-      "workingSha256": "ae6b0f9380892a56aa63928933f86d979d96a38c5f849facbe110d37666ffe8f",
-      "canonicalSha256": "ae6b0f9380892a56aa63928933f86d979d96a38c5f849facbe110d37666ffe8f"
+      "sourceSha256": "09a4715029119ea707236b9f744b8addbce47a52270d13af3dc832f73f6c432a",
+      "workingSha256": "2b9368ab68e8a005d3bfc20f1cbcb4f9d5405234068c2862fe5d08e82972c684",
+      "canonicalSha256": "2b9368ab68e8a005d3bfc20f1cbcb4f9d5405234068c2862fe5d08e82972c684"
     },
     {
       "path": "MEGA_receiving.csv",
-      "sourceSha256": "aa692e5f79a498cdb2d6571c3b365aa3533a9374d9f317ad8f58a3c2dd42c821",
-      "workingSha256": "429928299cf589f08d1f1dbbd30fc3c67462971b6e40a848fcd10d941658c084",
-      "canonicalSha256": "429928299cf589f08d1f1dbbd30fc3c67462971b6e40a848fcd10d941658c084"
+      "sourceSha256": "a4ddf774cc7676bedcbd078b9e64d4828a8654ae22b012bb8cb37dcf396e8e2a",
+      "workingSha256": "d4f344f9f33a5c1ca5ae1a69b3715682f481250c08deb768cf6fbe2485b61b82",
+      "canonicalSha256": "d4f344f9f33a5c1ca5ae1a69b3715682f481250c08deb768cf6fbe2485b61b82"
     },
     {
       "path": "MEGA_rushing.csv",
-      "sourceSha256": "931f8d878a96a071da4b66c3e3a8e305bae55b303cf160352839ec480710f961",
-      "workingSha256": "31e65fc6e1c38de0cadc6b1edff24c7f92136a45d20f0b64eeba9f71ad0c0d62",
-      "canonicalSha256": "31e65fc6e1c38de0cadc6b1edff24c7f92136a45d20f0b64eeba9f71ad0c0d62"
+      "sourceSha256": "a087b92d47c044753377fdea600b0e81a06723430c48945e9ec2ae3ddd5fb318",
+      "workingSha256": "5f23b41395160599a5b2610e8155cefb39e091510dd6e4f40b3817caf8a86008",
+      "canonicalSha256": "5f23b41395160599a5b2610e8155cefb39e091510dd6e4f40b3817caf8a86008"
     },
     {
       "path": "MEGA_teams.csv",
-      "sourceSha256": "9e64dd8cd73f97875ddd7f0f7dfde078185b8f2190bbf72671302a7a849ae96b",
-      "workingSha256": "04683dc27cc88eef2623738afc5f3fd23e1c36578d65164472ad155185e7d0fa",
-      "canonicalSha256": "04683dc27cc88eef2623738afc5f3fd23e1c36578d65164472ad155185e7d0fa"
+      "sourceSha256": "4389d6633c56865750865674c9b3b879e46e6524ed2575fec2769d5e338fcd00",
+      "workingSha256": "a0548bd241d6011edd6133224858be5e13c4f1fcbbf47a1136f8ae3fb632c471",
+      "canonicalSha256": "a0548bd241d6011edd6133224858be5e13c4f1fcbbf47a1136f8ae3fb632c471"
     },
     {
       "path": "MEGA_trades.csv",
@@ -101,9 +101,9 @@
     },
     {
       "path": "MEGA_users.csv",
-      "sourceSha256": "4ea30066578aed24fdfbca085baf68de24d158394bbf5f014e4c5049dfaa9b3b",
-      "workingSha256": "4ea30066578aed24fdfbca085baf68de24d158394bbf5f014e4c5049dfaa9b3b",
-      "canonicalSha256": "4ea30066578aed24fdfbca085baf68de24d158394bbf5f014e4c5049dfaa9b3b"
+      "sourceSha256": "8e6be4410f7172557a6e0be4776153308a64aa99d780810308138276844f8def",
+      "workingSha256": "8e6be4410f7172557a6e0be4776153308a64aa99d780810308138276844f8def",
+      "canonicalSha256": "8e6be4410f7172557a6e0be4776153308a64aa99d780810308138276844f8def"
     },
     {
       "path": "mega_elo.csv",

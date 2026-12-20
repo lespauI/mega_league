@@ -1,7 +1,7 @@
 {
   "cycle": {
     "calendarYear": 2027,
-    "completedThroughWeek": 4,
+    "completedThroughWeek": 5,
     "csvSeasonIndex": 1,
     "displaySeason": 2,
     "edition": "Madden 27",
@@ -28,5 +28,5 @@
     "trades": "../../output/traded_players_report.csv"
   },
   "schemaVersion": 1,
-  "snapshotId": "d55119854b4541c1"
+  "snapshotId": "52af3144b3855aec"
 }

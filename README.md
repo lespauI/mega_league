@@ -1,6 +1,6 @@
 # MEGA League analytics — Madden 27
 
-The current **Madden 27 Season 2** build uses the December 20, 2026 NeonSportz export at the start of **Regular Season Week 5** (`seasonIndex=1`, franchise year 2027). The snapshot contains 64 completed regular-season games through Week 4, across the full 272-game schedule. The [Season 1 archive](archive/madden-27/season-1-regular-season/index.html) contains the final November 11 regular-season exports and standings.
+The current **Madden 27 Season 2** build uses the December 20, 2026 NeonSportz export during **Regular Season Week 5** (`seasonIndex=1`, franchise year 2027). The snapshot contains 66 completed regular-season games, including two in Week 5, across the full 272-game schedule. The [Season 1 archive](archive/madden-27/season-1-regular-season/index.html) contains the final November 11 regular-season exports and standings.
 
 The full build publishes team and player performance, standings and playoff projections, ELO and rankings-based strength of schedule, and roster rankings. The Roster Cap Tool and Depth Chart were retired from the active site on December 19, 2026; their source snapshot is preserved at [archive/madden-27/roster-tools-2026-12-19/](archive/madden-27/roster-tools-2026-12-19/). Roster rankings and charts remain active.
 
