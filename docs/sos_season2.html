@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Season 2 Strength of Schedule — Table + Bars + Opponents</title>
+  <title>Сложность расписания · сезон 2</title>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="shared/data.js"></script>
   <link rel="stylesheet" href="shared/league.css">
@@ -91,68 +91,68 @@
 </head>
 <body data-display-season="2">
   <a class="mega-home" href="../index.html">← MEGA League</a>
-  <div data-performance-summary role="status" style="margin:12px;padding:10px;border:1px solid #777;border-radius:6px;font:13px system-ui">Loading performance policy…</div>
+  <div data-performance-summary role="status" style="margin:12px;padding:10px;border:1px solid #777;border-radius:6px;font:13px system-ui">Загружаем данные об играх…</div>
   <div class="container">
-    <h1>Season 2 Strength of Schedule — Combined</h1>
-    <div class="subtitle" id="elo-source-label">Loading declared ELO source from cycle metadata…</div>
+    <h1>Сложность расписания · сезон 2</h1>
+    <div class="subtitle" id="elo-source-label">Загружаем рейтинги ELO…</div>
 
     <div class="tabs">
-      <button class="tab active" type="button" data-tab="table-view">Table</button>
-      <button class="tab" type="button" data-tab="bars-view">Bars</button>
-      <button class="tab" type="button" data-tab="opps-view">Opponents</button>
-      <button class="tab" type="button" data-tab="scatter-view">Scatter</button>
+      <button class="tab active" type="button" data-tab="table-view">Таблица</button>
+      <button class="tab" type="button" data-tab="bars-view">Рейтинг</button>
+      <button class="tab" type="button" data-tab="opps-view">Соперники</button>
+      <button class="tab" type="button" data-tab="scatter-view">График</button>
     </div>
 
     <div id="table-view" class="view active">
       <div class="controls">
         <div>
-          <label for="t_conf">Conference</label>
+          <label for="t_conf">Конференция</label>
           <select id="t_conf"></select>
         </div>
         <div>
-          <label for="t_div">Division</label>
+          <label for="t_div">Дивизион</label>
           <select id="t_div"></select>
         </div>
-        <div class="muted">Rows: <span id="rowcount">0</span></div>
+        <div class="muted">Строк: <span id="rowcount">0</span></div>
         <div id="error" class="muted"></div>
       </div>
       <div class="table-wrap" tabindex="0">
         <table>
           <thead>
             <tr>
-              <th data-key="team">Team</th>
-              <th class="num" data-key="games">Games</th>
-              <th class="num" data-key="avg_opp_elo">Avg Opp ELO</th>
-              <th class="num" data-key="plus_minus_vs_avg">+/- vs Avg</th>
-              <th class="num" data-key="sos_index">SoS Index</th>
-              <th class="num" data-key="rank">Rank</th>
+              <th data-key="team">Команда</th>
+              <th class="num" data-key="games">Игры</th>
+              <th class="num" data-key="avg_opp_elo">Средний ELO соперников</th>
+              <th class="num" data-key="plus_minus_vs_avg">± к среднему</th>
+              <th class="num" data-key="sos_index">Индекс SoS</th>
+              <th class="num" data-key="rank">Место</th>
             </tr>
           </thead>
           <tbody id="tbody"></tbody>
         </table>
       </div>
-      <div class="subtitle" style="margin-top:8px">Tip: Click a column header to sort. Default is by Rank (ascending).</div>
+      <div class="subtitle" style="margin-top:8px">Нажмите на заголовок столбца для сортировки. По умолчанию команды идут от самого сложного календаря к самому лёгкому.</div>
     </div>
 
     <div id="bars-view" class="view">
       <div class="controls">
         <div>
-          <label for="b_view">View</label>
+          <label for="b_view">Группировка</label>
           <select id="b_view"></select>
         </div>
         <div id="b_conf_wrap" style="display:none">
-          <label for="b_conf">Conference</label>
+          <label for="b_conf">Конференция</label>
           <select id="b_conf"></select>
         </div>
         <div id="b_div_wrap" style="display:none">
-          <label for="b_div">Division</label>
+          <label for="b_div">Дивизион</label>
           <select id="b_div"></select>
         </div>
       </div>
       <div class="legend">
-        <span><span class="swatch" style="background: var(--red);"></span>Harder than league average</span>
-        <span><span class="swatch" style="background: var(--blue);"></span>Easier than league average</span>
-        <span><span class="swatch" style="background: repeating-linear-gradient(90deg, #bbb, #bbb 2px, transparent 2px, transparent 6px); border: 1px solid #bbb;"></span>League average</span>
+        <span><span class="swatch" style="background: var(--red);"></span>Сложнее среднего</span>
+        <span><span class="swatch" style="background: var(--blue);"></span>Легче среднего</span>
+        <span><span class="swatch" style="background: repeating-linear-gradient(90deg, #bbb, #bbb 2px, transparent 2px, transparent 6px); border: 1px solid #bbb;"></span>Среднее по лиге</span>
       </div>
       <div id="bars-root"></div>
     </div>
@@ -160,26 +160,26 @@
     <div id="opps-view" class="view">
       <div class="controls">
         <div>
-          <label for="o_team">Team</label>
+          <label for="o_team">Команда</label>
           <select id="o_team"></select>
         </div>
         <div>
-          <label for="o_conf">Conference</label>
+          <label for="o_conf">Конференция</label>
           <select id="o_conf"></select>
         </div>
         <div>
-          <label for="o_div">Division</label>
+          <label for="o_div">Дивизион</label>
           <select id="o_div"></select>
         </div>
-        <div class="muted">Rows: <span id="opp-rowcount">0</span></div>
+        <div class="muted">Строк: <span id="opp-rowcount">0</span></div>
       </div>
-      <div class="opp-legend" aria-label="Opponent ELO ranges"></div>
+      <div class="opp-legend" aria-label="Диапазоны ELO соперников"></div>
       <div class="table-wrap" tabindex="0">
         <table>
           <thead>
             <tr>
-              <th>Team</th>
-              <th>Week · opponent · ELO</th>
+              <th>Команда</th>
+              <th>Неделя · соперник · ELO</th>
             </tr>
           </thead>
           <tbody id="opp-tbody"></tbody>
@@ -190,19 +190,19 @@
     <div id="scatter-view" class="view">
       <div class="controls">
         <div>
-          <label for="s_conf">Conference</label>
+          <label for="s_conf">Конференция</label>
           <select id="s_conf"></select>
         </div>
         <div>
-          <label for="s_div">Division</label>
+          <label for="s_div">Дивизион</label>
           <select id="s_div"></select>
         </div>
-        <div class="muted">Teams: <span id="scatter-rowcount">0</span></div>
+        <div class="muted">Команд: <span id="scatter-rowcount">0</span></div>
       </div>
       <div class="legend" id="scatter-legend"></div>
       <div id="scatter-root"></div>
-      <div class="subtitle" style="margin-top:8px">X: Own ELO, Y: Avg Opponent ELO (SoS). Dotted lines = league averages; gray line = trend; purple dashed line = parity (equal deviations from the two means). Red = above trend (harder), Blue = below trend (easier).</div>
-      <div class="subtitle" style="margin-top:4px">Reading guide: Top-left = weak team + tough schedule; Top-right = strong + tough; Bottom-left = weak + easy; Bottom-right = strong + easy. Above purple parity line = schedule tougher than the team’s level; below it = easier for them.</div>
+      <div class="subtitle" style="margin-top:8px">По горизонтали — ELO команды, по вертикали — средний ELO соперников. Пунктир показывает средние значения. Голубые квадраты выше серой линии тренда означают более сложный календарь, красные ниже неё — более лёгкий.</div>
+      <div class="subtitle" style="margin-top:4px">Фиолетовый пунктир отмечает равные отклонения от средних значений. Чем выше точка над ним, тем сложнее календарь относительно силы команды.</div>
     </div>
   </div>
 </body>

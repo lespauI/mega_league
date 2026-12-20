@@ -27,8 +27,8 @@ class EmptyCycleIndexTests(unittest.TestCase):
         self.assertIsNone(schedule['D'])
         page = generate_index.briefing(dict(seasonNumber=2, exportWeekIndex=3,
             exportStageIndex=1, completedThroughWeek=4, game='Madden 27'), games, teams)
-        self.assertIn('Week 4', page)
-        self.assertIn('1 of 2 games played', page)
+        self.assertIn('Неделя 4', page)
+        self.assertIn('Сыграно матчей: 1 из 2', page)
 
     def test_missing_exports_do_not_run_aggregation_or_link_dashboards(self):
         for present_inputs in ((), ('MEGA_teams.csv', 'MEGA_games.csv')):
@@ -46,7 +46,7 @@ class EmptyCycleIndexTests(unittest.TestCase):
                      contextlib.redirect_stdout(io.StringIO()):
                     generate_index.main()
                 page = (root / 'index.html').read_text()
-                self.assertIn('Madden 27 — awaiting league data', page)
+                self.assertIn('Madden 27 — ожидаем данные лиги', page)
                 self.assertIn('archive/madden-26/README.md', page)
                 self.assertNotIn('href="docs/team_stats_explorer.html"', page)
                 self.assertFalse((root / 'output').exists())

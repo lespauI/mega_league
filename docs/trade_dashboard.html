@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Trades & Multi‑Team Players Dashboard</title>
+  <title>Обмены и игроки, сменившие команду</title>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="shared/data.js"></script>
   <link rel="stylesheet" href="shared/league.css">
@@ -141,43 +141,37 @@
   </style>
 </head>
 <body>
-  <a class="mega-home" href="../index.html">← MEGA League</a>
+  <a class="mega-home" href="../index.html">← На главную MEGA League</a>
   <div class="container">
-    <h1>Trades & Multi‑Team Players Dashboard</h1>
+    <h1>Обмены и игроки, сменившие команду</h1>
     <p class="subtitle">
-      Compare the contributions of a player who logged statistics for more than one team.
+      Сравните статистику игрока в разных командах за один сезон.
     </p>
 
     <div class="controls">
       <label>
-        Season:
+        Сезон
         <select id="season-select"></select>
       </label>
       <label>
-        Player filter:
-        <input type="text" id="player-filter" placeholder="e.g. Jackson, Mayfield" />
+        Поиск игрока
+        <input type="text" id="player-filter" placeholder="Например, Jackson или Mayfield" />
       </label>
       <span style="font-size:12px; color:#6b7280;">
-        Showing only players with stats for multiple teams in the same season.
+        В отчёт входят игроки со статистикой за несколько команд в выбранном сезоне.
       </span>
     </div>
 
     <div class="info">
-      <strong>How to read this:</strong>
-      Top panel aggregates how much production on each team comes from
-      players who logged stats for multiple teams in the selected season.
-      Each player panel then shows that player’s per‑team stints and how their
-      yards and TDs are split across teams.
+      В первой таблице собрана статистика таких игроков по командам. В карточке игрока видно, сколько ярдов и TD он набрал за каждую команду.
     </div>
 
     <details class="panel" open>
-      <summary>Team impact from multi‑team players</summary>
+      <summary>Вклад игроков, сменивших команду</summary>
       <div class="panel-body">
         <div id="team-impact"></div>
         <div class="metric-note">
-          Yards = passing + rushing + receiving from players who appear for
-          multiple teams in the season. This is not directional “trade gain/loss”,
-          but a view of how much each team’s offense involves multi‑team players.
+          Ярды в таблице — сумма ярдов на пасе, выносе и приёме за каждую команду. Доля показывает, какая часть ярдов всех игроков, сменивших команду в лиге, пришлась на эту команду.
         </div>
       </div>
     </details>
@@ -201,7 +195,7 @@
       holder.html('');
       if (!rows.length) {
         holder.append('div').attr('class', 'empty-state')
-          .text('No multi‑team players found for this season.');
+          .text('В этом сезоне нет игроков со статистикой за несколько команд.');
         return;
       }
 
@@ -245,14 +239,14 @@
       const table = holder.append('table').attr('class', 'team-table');
       const thead = table.append('thead').append('tr');
       thead.selectAll('th').data([
-        'Team',
-        'Multi‑team players',
-        'Total yards',
-        'Pass yds',
-        'Rush yds',
-        'Rec yds',
-        'Off TDs',
-        'Share of league multi‑team yds'
+        'Команда',
+        'Игроки, сменившие команду',
+        'Всего ярдов',
+        'Ярды на пасе',
+        'Ярды на выносе',
+        'Ярды на приёме',
+        'TD в атаке',
+        'Доля ярдов по лиге'
       ]).enter().append('th').text(d => d);
 
       const tbody = table.append('tbody');
@@ -271,7 +265,7 @@
       holder.html('');
       if (!rows.length) {
         holder.append('div').attr('class', 'empty-state')
-          .text('No traded / multi‑team players found for this season.');
+          .text('В этом сезоне нет игроков со статистикой за несколько команд.');
         return;
       }
 
@@ -279,7 +273,7 @@
       let players = [];
       for (const [rosterId, stintRows] of groups) {
         const first = stintRows[0];
-        const fullName = first.player__fullName || `Player ${rosterId}`;
+        const fullName = first.player__fullName || `Игрок ${rosterId}`;
         const pos = first.player__position || '';
         const teams = (first.multi_team_teams || '').split('|').filter(Boolean);
 
@@ -326,7 +320,7 @@
 
       if (!players.length) {
         holder.append('div').attr('class', 'empty-state')
-          .text('No players match this filter.');
+          .text('По этому запросу игроки не найдены.');
         return;
       }
 
@@ -337,10 +331,10 @@
           .attr('open', idx < 5);
 
         const summary = panel.append('summary');
-        summary.text(`${p.fullName} (${p.pos || 'N/A'}) — ${p.teams.join(' / ')}`);
+        summary.text(`${p.fullName} (${p.pos || 'Позиция неизвестна'}) — ${p.teams.join(' / ')}`);
         summary.append('span')
           .attr('class', 'pill')
-          .text(`${fmt0(p.totals.totalYds)} yds, ${fmt0(p.totals.offTDs)} TDs in ${fmt1(p.totals.games)} g`);
+          .text(`${fmt0(p.totals.totalYds)} ярдов · TD: ${fmt0(p.totals.offTDs)} · Матчи: ${fmt1(p.totals.games)}`);
         if (p.pos === 'QB') {
           summary.append('span').attr('class', 'badge qb').text('QB');
         }
@@ -349,16 +343,16 @@
         const table = body.append('table').attr('class', 'stint-table');
         const thead = table.append('thead').append('tr');
         thead.selectAll('th').data([
-          'Team',
-          'Games',
-          'Pass yds',
-          'Rush yds',
-          'Rec yds',
-          'Total yds',
-          'Pass TDs',
-          'Rush TDs',
-          'Rec TDs',
-          'Share of player yds'
+          'Команда',
+          'Матчи',
+          'Ярды на пасе',
+          'Ярды на выносе',
+          'Ярды на приёме',
+          'Всего ярдов',
+          'TD на пасе',
+          'TD на выносе',
+          'TD на приёме',
+          'Доля ярдов игрока'
         ]).enter().append('th').text(d => d);
 
         const tbody = table.append('tbody');
@@ -398,8 +392,8 @@
 
         body.append('div')
           .attr('class', 'metric-note')
-          .text('Games = max of passing/rushing/receiving/defensive games for each stint. '
-            + 'Totals cover eligible games for each team. A multi-team stint alone does not establish a trade.');
+          .text('Число матчей за команду — максимум по четырём категориям: пас, вынос, приём и защита. '
+            + 'В итогах учтены матчи каждой команды, включённые в статистику. Игрок мог перейти и как свободный агент.');
       });
     }
 
@@ -413,7 +407,7 @@
         seasonSelect.selectAll('option').data(seasons).enter()
           .append('option')
           .attr('value', d => d)
-          .text(d => `Season ${Number(d) + 1}`);
+          .text(d => `Сезон ${Number(d) + 1}`);
 
         const defaultSeason = seasons.length ? seasons[seasons.length - 1] : null;
         if (defaultSeason != null) {
@@ -445,7 +439,7 @@
         d3.select('#players-root')
           .append('div')
           .attr('class', 'empty-state')
-          .text('Error loading traded players data. Make sure you have run scripts/run_all_stats.py and scripts/verify_trade_stats.py.');
+          .text('Не удалось загрузить статистику сменивших команду игроков. Проверьте, что scripts/run_all_stats.py и scripts/verify_trade_stats.py выполнены.');
       });
     }
 

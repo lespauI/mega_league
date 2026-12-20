@@ -160,7 +160,7 @@ class Week18AvailabilityTests(unittest.TestCase):
                 self.assertEqual(week18_state(invalid_games, self.teams), 'unavailable')
                 html = create_simulator_html(self.teams, invalid_games)
                 self.assertIn('href="team_scenarios.html"', html)
-                self.assertNotIn('Calculate Playoff Seeding', html)
+                self.assertNotIn('Рассчитать seeds плей-офф', html)
 
     @unittest.skipUnless(shutil.which('node'), 'Node is required to exercise the generated simulator')
     def test_week18_locks_final_scores_and_counts_every_game_once(self):
@@ -169,7 +169,7 @@ class Week18AvailabilityTests(unittest.TestCase):
                 games = [*self.games[:-1], dict(self.games[-1], completed=complete)]
                 self.assertEqual(week18_state(games, self.teams), 'complete' if complete else 'open')
                 html = create_simulator_html(self.teams, games)
-                self.assertEqual('Final Playoff Seeding' in html, complete)
+                self.assertEqual('Итоговые seeds плей-офф' in html, complete)
                 javascript = html.split('<script>', 1)[1].split('initializeGames();', 1)[0]
                 check_records = '''
 for (const game of week18Games) gameSelections[game.id] = game.away;

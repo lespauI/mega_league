@@ -6,7 +6,7 @@ test.describe('Team Scenarios Page', () => {
   });
 
   test('page loads with header and team selector', async ({ page }) => {
-    await expect(page.locator('.header h1')).toContainText('NFL Playoff Scenarios');
+    await expect(page.locator('.header h1')).toContainText('Сценарии выхода в плей-офф NFL');
     await expect(page.locator('#team-select')).toBeVisible();
     
     const options = await page.locator('#team-select option').allTextContents();
@@ -30,10 +30,10 @@ test.describe('Team Scenarios Page', () => {
         await expect(statCards).toHaveCount(4);
 
         const labels = await page.locator('#stats-grid .stat-label').allTextContents();
-        expect(labels).toContain('Current Record');
-        expect(labels).toContain('Model Playoff Chance');
-        expect(labels).toContain('Win Division');
-        expect(labels).toContain('First Round Bye');
+        expect(labels).toContain('Текущий баланс');
+        expect(labels).toContain('Шанс выхода в плей-офф');
+        expect(labels).toContain('Победа в дивизионе');
+        expect(labels).toContain('Bye в первом раунде');
 
         const statValues = page.locator('#stats-grid .stat-value');
         await expect(statValues).toHaveCount(4);
@@ -59,7 +59,7 @@ test.describe('Team Scenarios Page', () => {
         const outcomeCount = await outcomeRows.count();
         expect(outcomeCount).toBeGreaterThan(0);
 
-        await expect(page.locator('#team-content')).toContainText('Most Likely Outcome');
+        await expect(page.locator('#team-content')).toContainText('Наиболее вероятный исход');
       });
     }
   });
@@ -102,7 +102,7 @@ test.describe('Team Scenarios Page', () => {
           const cells = row.locator('td');
           
           const weekText = await cells.nth(0).textContent();
-          expect(weekText).toMatch(/Week \d+/);
+          expect(weekText).toMatch(/Неделя \d+/);
 
           const winText = await cells.nth(2).textContent();
           const lossText = await cells.nth(3).textContent();

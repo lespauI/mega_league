@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Team Rankings Explorer</title>
+  <title>Рейтинги команд</title>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="shared/data.js"></script>
   <script src="shared/metrics.js"></script>
@@ -64,7 +64,7 @@
         }
         redraw();
       } catch (error) {
-        document.querySelector('#error').textContent = `Error loading chart data: ${error.message}`;
+        document.querySelector('#error').textContent = `Не удалось загрузить данные графиков: ${error.message}`;
       }
     }
 
@@ -72,12 +72,12 @@
   </script>
 </head>
 <body class="chart-page">
-  <a class="mega-home" href="../index.html">League home</a>
-  <p data-performance-summary role="status" class="chart-policy">Loading performance policy…</p>
+  <a class="mega-home" href="../index.html">На главную</a>
+  <p data-performance-summary role="status" class="chart-policy">Загружаем правила учёта статистики…</p>
   <main class="container">
-    <h1>Team Rankings Explorer</h1>
+    <h1>Рейтинги команд</h1>
     <p id="chart-period" class="subtitle"></p>
-    <p class="subtitle">Compare team yardage, scoring, rankings and performance records. Per-game metrics use eligible team games. Total metrics use season-to-date counts.</p>
+    <p class="subtitle">Сравните ярды, очки, места в рейтинге и результаты команд. Средние значения рассчитаны по учтённым играм, а суммы — с начала сезона.</p>
     <p id="error" role="alert"></p>
     <div id="root"></div>
   </main>

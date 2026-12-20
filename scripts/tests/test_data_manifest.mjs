@@ -84,14 +84,14 @@ assert.deepEqual(
 await loader.loadCsv('teams', (text) => text);
 assert.equal(requests.filter((url) => url === teamUrl).length, 1, 'resource text is cached per data key');
 assert.equal(await loader.getDataUrl('elo'), currentEloUrl);
-await assert.rejects(loader.loadJson('playoffs'), /Data request for "playoffs" failed \(404\)/);
+await assert.rejects(loader.loadJson('playoffs'), /Ошибка запроса данных "playoffs" \(404\)/);
 
-await assert.rejects(loader.getDataUrl('unknown'), /Unknown browser data key/);
-await assert.rejects(loader.getDataUrl('players'), /no URL for "players"/);
-await assert.rejects(loader.assertCycle({ displaySeason: 2 }), /active data is Madden 27 Season 1/);
+await assert.rejects(loader.getDataUrl('unknown'), /Неизвестный ключ данных/);
+await assert.rejects(loader.getDataUrl('players'), /нет ссылки для "players"/);
+await assert.rejects(loader.assertCycle({ displaySeason: 2 }), /данные Madden 27 за сезон 1/);
 
 const malformed = createMockLoader({ ...validManifest, schemaVersion: 2 }).loader;
-await assert.rejects(malformed.getManifest(), /Unsupported data manifest schemaVersion/);
+await assert.rejects(malformed.getManifest(), /Неподдерживаемая версия манифеста/);
 
 const invalidManifestJson = context.MegaData.createDataLoader({
   manifestUrl,
@@ -101,32 +101,32 @@ const invalidManifestJson = context.MegaData.createDataLoader({
     json: async () => { throw new SyntaxError('Unexpected token'); },
   }),
 });
-await assert.rejects(invalidManifestJson.getManifest(), /Data manifest is not valid JSON/);
+await assert.rejects(invalidManifestJson.getManifest(), /Некорректный JSON манифеста/);
 
 const unknownData = createMockLoader({
   ...validManifest,
   data: { ...validManifest.data, old_season: 'season4.csv' },
 }).loader;
-await assert.rejects(unknownData.getManifest(), /unknown data key "old_season"/);
+await assert.rejects(unknownData.getManifest(), /неизвестный ключ "old_season"/);
 
 const absolutePath = createMockLoader({
   ...validManifest,
   data: { ...validManifest.data, teams: '/MEGA_teams.csv' },
 }).loader;
-await assert.rejects(absolutePath.getManifest(), /must be relative to the manifest/);
+await assert.rejects(absolutePath.getManifest(), /должна задавать путь относительно манифеста/);
 
 const malformedJson = createMockLoader(validManifest, {
   [teamUrl]: 'abbrName,displayName\n',
   [currentEloUrl]: '[]',
   'https://example.test/league/docs/data/playoff_probabilities.json': '{broken',
 }).loader;
-await assert.rejects(malformedJson.loadJson('playoffs'), /JSON data "playoffs" is malformed/);
+await assert.rejects(malformedJson.loadJson('playoffs'), /Повреждены данные JSON "playoffs"/);
 
 const primitiveJson = createMockLoader(validManifest, {
   [teamUrl]: 'abbrName,displayName\n',
   [currentEloUrl]: 'Team,ELO,sourceWeek\n',
   'https://example.test/league/docs/data/playoff_probabilities.json': '[]',
 }).loader;
-await assert.rejects(primitiveJson.loadJson('playoffs'), /expected a JSON object/);
+await assert.rejects(primitiveJson.loadJson('playoffs'), /ожидается объект JSON/);
 
 console.log('Browser data manifest checks passed.');

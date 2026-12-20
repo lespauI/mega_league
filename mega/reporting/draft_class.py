@@ -34,7 +34,7 @@ def render_round1_recap(entries: list[dict], mock_lookup: dict | None = None) ->
     trait badges, analytics notes (expanded), and projection deltas.
     """
     if not entries:
-        return "<div class='muted'>No Round 1 picks found.</div>"
+        return "<div class='muted'>Пики первого раунда не найдены.</div>"
 
     def esc(s: str) -> str:
         return html.escape(str(s))
@@ -108,7 +108,7 @@ def render_round1_recap(entries: list[dict], mock_lookup: dict | None = None) ->
             label = _attr_label(k)
             v_cls = _val_cls(v)
             attr_lines.append(f"<div class=\"attr\"><span class=\"k\">{esc(label)}</span><span class=\"v {v_cls}\">{int(v)}</span></div>")
-        attrs_html = ''.join(attr_lines) if attr_lines else "<div class='muted' style='grid-column:1/-1;'>No attributes.</div>"
+        attrs_html = ''.join(attr_lines) if attr_lines else "<div class='muted' style='grid-column:1/-1;'>Атрибуты не указаны.</div>"
 
         # Trait badges
         trait_lines = []
@@ -173,16 +173,16 @@ def render_round1_recap(entries: list[dict], mock_lookup: dict | None = None) ->
             f"  <div class=\"real-eval\">Оценка: {grade_badge}</div>"
             f"{pick_grade_details(grade)}"
             f"  <div class=\"real-eval\">OVR: <span class=\"ovr-badge\">{int(e.get('ovr',0))}</span></div>"
-            f"  <div class=\"real-eval\">DevTrait: {dev_badge}</div>"
+            f"  <div class=\"real-eval\">Dev trait · {dev_badge}</div>"
             "</div>"
         )
 
         cards.append(
             (
                 "<div class=\"r1-card\">"
-                f"  <div class=\"head\">{photo_html}<div class=\"head-right\"><div class=\"pick\">Pick {esc(e.get('pick',''))}</div>{logo_img}</div></div>"
+                f"  <div class=\"head\">{photo_html}<div class=\"head-right\"><div class=\"pick\">Пик {esc(e.get('pick',''))}</div>{logo_img}</div></div>"
                 f"  <div class=\"name\"><b>{esc(e['name'])}</b> <span class=\"pos\">{esc(e['position'])}</span> {grade_badge}</div>"
-                f"  <div class=\"meta\">Team: {esc(e['team'])} &nbsp; • &nbsp; OVR {int(e.get('ovr',0))}</div>"
+                f"  <div class=\"meta\">Команда · {esc(e['team'])} &nbsp; • &nbsp; OVR {int(e.get('ovr',0))}</div>"
                 f"  <div class=\"attrs\">{attrs_html}</div>"
                 f"  <div class=\"traits\">{traits_html}</div>"
                 f"  {notes_html}"
@@ -280,7 +280,7 @@ def generate_html(
                 '</div>'
             )
         )
-    elite_cards_html = '\n'.join(elite_cards) if elite_cards else "<div class='muted'>No X-Factor or Superstar rookies.</div>"
+    elite_cards_html = '\n'.join(elite_cards) if elite_cards else "<div class='muted'>Новичков с X-Factor и Superstar нет.</div>"
 
     # Teams tables
     team_rows = []
@@ -360,11 +360,11 @@ def generate_html(
     top_pos_lines = []
     for p, xf_c, ss_c, star_c, elite_total in pos_elite_sorted[:6]:
         non_normal = xf_c + ss_c + star_c
-        top_pos_lines.append(f"<li><b>{html.escape(p)}</b>: {non_normal} non-normal</li>")
+        top_pos_lines.append(f"<li><b>{html.escape(p)}</b>: {non_normal} выше Normal</li>")
     top_pos_html = '\n'.join(top_pos_lines)
 
     html_out = """<!DOCTYPE html>
-<html lang=\"en\">
+<html lang=\"ru\">
 <head>
   <meta charset=\"utf-8\" />
   <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />
@@ -586,32 +586,32 @@ def generate_html(
   </script>
 </head>
 <body>
-  <div class=\"topbar\"><a class=\"back\" href=\"../index.html\" title=\"Back to index\">&#8592; Back to Index</a></div>
+  <div class=\"topbar\"><a class=\"back\" href=\"../index.html\" title=\"На главную\">&#8592; На главную</a></div>
   <div class=\"container\">
     <header>
-      <h1>Draft Class __YEAR__ — Analytics Report <span class=\"pill\">__YEAR__</span></h1>
+      <h1>Драфт-класс __YEAR__ — аналитика <span class=\"pill\">__YEAR__</span></h1>
       <div class=\"subtitle\">__DRAFT_LABEL__</div>
     </header>
 
     <nav class=\"subnav\">
-      <a href=\"#kpis\">KPIs</a>
-      <a href=\"#spotlight\">Spotlight</a>
-      <a href=\"#teams\">Teams</a>
-      <a href=\"#rounds\">Rounds</a>
-      <a href=\"#round1\">Round 1</a>
-      <a href=\"#positions\">Positions</a>
+      <a href=\"#kpis\">Обзор</a>
+      <a href=\"#spotlight\">Элитные новички</a>
+      <a href=\"#teams\">Команды</a>
+      <a href=\"#rounds\">Раунды</a>
+      <a href=\"#round1\">Раунд 1</a>
+      <a href=\"#positions\">Позиции</a>
     </nav>
 
     <section id=\"kpis\" class=\"panel\">
       __INTRO_KPIS__
       <div class=\"kpis\">
-        <div class=\"kpi\"><b>Total rookies</b><span>__TOTAL__</span></div>
-        <div class=\"kpi\"><b>Avg overall</b><span>__AVG_OVR__</span></div>
+        <div class=\"kpi\"><b>Всего новичков</b><span>__TOTAL__</span></div>
+        <div class=\"kpi\"><b>Средний OVR</b><span>__AVG_OVR__</span></div>
         <div class=\"kpi\"><b>XF</b><span>__XF__ (__XF_PCT__%) <span class=\"grade __XF_GRADE_CLASS__\">__XF_GRADE_LABEL__</span></span></div>
         <div class=\"kpi\"><b>SS</b><span>__SS__ (__SS_PCT__%) <span class=\"grade __SS_GRADE_CLASS__\">__SS_GRADE_LABEL__</span></span></div>
         <div class=\"kpi\"><b>Star</b><span>__STAR__ (__STAR_PCT__%)</span></div>
         <div class=\"kpi\"><b>Normal</b><span>__NORMAL__ (__NORM_PCT__%)</span></div>
-        <div class=\"kpi kpi-large\"><b>Dev distribution</b>
+        <div class=\"kpi kpi-large\"><b>Распределение dev traits</b>
           <span>__XF_PCT__% / __SS_PCT__% / __STAR_PCT__% / __NORM_PCT__%</span>
           <div class=\"stackbar\">
             <div class=\"seg seg-xf\" style=\"width: __XF_PCT__%\"></div>
@@ -624,7 +624,7 @@ def generate_html(
     </section>
 
     <section id=\"round1\" class=\"panel\">
-      <div class=\"section-title\">Round 1 Recap</div>
+      <div class=\"section-title\">Разбор первого раунда</div>
       __INTRO_ROUND1__
       __PICK_GRADE_METHOD__
       <div class=\"card\">
@@ -634,7 +634,7 @@ def generate_html(
     </section>
 
     <section id=\"spotlight\" class=\"panel\">
-      <div class=\"section-title\">Elites Spotlight</div>
+      <div class=\"section-title\">Элитные новички</div>
       __INTRO_ELITES__
       <div class=\"players\">__ELITE_CARDS__</div>
     </section>
@@ -642,31 +642,31 @@ def generate_html(
     <section id=\"teams\" class=\"panel\">
       <div class=\"grid\">
         <div class=\"card\">
-          <h3>Team draft quality — by Avg OVR</h3>
+          <h3>Команды по среднему OVR новичков</h3>
           __INTRO_TEAM_QUALITY__
           <div class=\"table-wrap\" tabindex=\"0\"><table class=\"sortable\">
-            <thead><tr><th>Team</th><th>XF</th><th>SS</th><th>Star</th><th>Normal</th><th>#</th><th>Avg OVR</th><th>Best OVR</th></tr></thead>
+            <thead><tr><th>Команда</th><th>XF</th><th>SS</th><th>Star</th><th>Normal</th><th>#</th><th>Средний OVR</th><th>Макс. OVR</th></tr></thead>
             <tbody>__TEAM_TABLE__</tbody>
           </table></div>
         </div>
         <div class=\"card\">
-          <h3>Most elites (XF+SS) — by team</h3>
+          <h3>Команды по числу новичков с XF и SS</h3>
           <div class=\"table-wrap\" tabindex=\"0\"><table class=\"sortable\">
-            <thead><tr><th>Team</th><th>Elites</th><th>#</th><th>Avg OVR</th></tr></thead>
+            <thead><tr><th>Команда</th><th>Элитные</th><th>#</th><th>Средний OVR</th></tr></thead>
             <tbody>__TEAM_HIDDENS__</tbody>
           </table></div>
-          <p class=\"muted\" style=\"margin-top:6px;\">Note: based on current team on roster.</p>
+          <p class=\"muted\" style=\"margin-top:6px;\">Игроки распределены по командам из снимка ростера.</p>
         </div>
       </div>
     </section>
 
     <section id=\"rounds\" class=\"panel\">
       <div class=\"card\">
-        <h3>Per-Round Hits by Team — Hit = XF/SS/Star</h3>
+        <h3>Удачные пики команд по раундам (XF, SS и Star)</h3>
         <div class=\"table-wrap\" tabindex=\"0\"><table class=\"rounds-table\">
           <thead>
             <tr>
-              <th>Team</th>
+              <th>Команда</th>
               __ROUND_HEADERS__
             </tr>
           </thead>
@@ -674,25 +674,25 @@ def generate_html(
             __ROUND_ROWS__
           </tbody>
         </table></div>
-        <p class=\"muted\" style=\"margin-top:6px;\">Hit counts include XF/SS/Star (non-Normal). Cells show Hit/Total with a bar; empty = no picks.</p>
+        <p class=\"muted\" style=\"margin-top:6px;\">В ячейках указано число пиков с XF, SS или Star из общего числа пиков команды в раунде. Пустая ячейка означает, что команда в этом раунде не выбирала игроков.</p>
       </div>
-      <div class=\"card\" style=\"margin-top:16px;\">\n        <h3>Per-Round Hits by Team — Hit = Elites (XF/SS)</h3>\n        <div class=\"table-wrap\" tabindex=\"0\"><table class=\"rounds-table\">\n          <thead>\n            <tr>\n              <th>Team</th>\n              __ROUND_HEADERS__\n            </tr>\n          </thead>\n          <tbody>\n            __ROUND_ROWS_ELITES__\n          </tbody>\n        </table></div>\n        <p class=\"muted\" style=\"margin-top:6px;\">Elites include only X-Factor and Superstar devs. Cells show Hit/Total with a bar; empty = no picks.</p>\n      </div>
+      <div class=\"card\" style=\"margin-top:16px;\">\n        <h3>Элитные пики команд по раундам (XF и SS)</h3>\n        <div class=\"table-wrap\" tabindex=\"0\"><table class=\"rounds-table\">\n          <thead>\n            <tr>\n              <th>Команда</th>\n              __ROUND_HEADERS__\n            </tr>\n          </thead>\n          <tbody>\n            __ROUND_ROWS_ELITES__\n          </tbody>\n        </table></div>\n        <p class=\"muted\" style=\"margin-top:6px;\">В ячейках указано число пиков с X-Factor или Superstar из общего числа пиков команды в раунде. Пустая ячейка означает, что команда в этом раунде не выбирала игроков.</p>\n      </div>
     </section>
 
     <section id=\"positions\" class=\"panel\">
       __INTRO_POSITIONS__
       <div class=\"grid\">
         <div class=\"card\">
-          <h3>Position strength</h3>
+          <h3>Сила класса по позициям</h3>
           <div class=\"table-wrap\" tabindex=\"0\"><table class=\"sortable\">
-            <thead><tr><th>Position</th><th>XF</th><th>SS</th><th>Star</th><th>Normal</th><th>Total</th><th>Avg OVR</th></tr></thead>
+            <thead><tr><th>Позиция</th><th>XF</th><th>SS</th><th>Star</th><th>Normal</th><th>Всего</th><th>Средний OVR</th></tr></thead>
             <tbody>__POS_TABLE__</tbody>
           </table></div>
         </div>
         <div class=\"card\">
-          <h3>Non‑Normal‑heavy positions</h3>
+          <h3>Позиции с наибольшим числом игроков выше Normal</h3>
           <ul>__TOP_POS__</ul>
-          <p class=\"muted\" style=\"margin-top:6px;\">Non‑Normal = X‑Factor + Superstar + Star</p>
+          <p class=\"muted\" style=\"margin-top:6px;\">Учитываются X-Factor, Superstar и Star.</p>
         </div>
       </div>
     </section>
@@ -705,14 +705,14 @@ def generate_html(
     if title_override:
         page_title = title_override
     else:
-        page_title = f"Draft Class {year} — Analytics"
+        page_title = f"Драфт-класс {year} — аналитика"
         if title_suffix:
             page_title = f"{page_title} — {title_suffix}"
 
     # Inject values
     html_out = html_out.replace('__PAGE_TITLE__', html.escape(page_title))
     html_out = html_out.replace('__DRAFT_LABEL__', html.escape(
-        draft_label or 'Elites spotlight + team and position strength analytics'
+        draft_label or 'Элитные новички, сила команд и позиций'
     ))
     html_out = html_out.replace('__YEAR__', str(year))
     html_out = html_out.replace('__TOTAL__', str(total))
@@ -727,6 +727,7 @@ def generate_html(
     html_out = html_out.replace('__STAR_PCT__', str(analytics.get('star_pct', 0.0)))
     html_out = html_out.replace('__NORM_PCT__', str(analytics.get('norm_pct', 0.0)))
     # Grades: hide below-target badge (no badge shown)
+    grade_labels = {'grade-on': 'Цель достигнута', 'grade-near': 'Близко к цели'}
     xf_label = analytics.get('xf_grade_label', '')
     xf_class = analytics.get('xf_grade_class', '')
     ss_label = analytics.get('ss_grade_label', '')
@@ -734,11 +735,11 @@ def generate_html(
     if xf_class == 'grade-below':
         xf_label_render, xf_class_render = '', 'hidden'
     else:
-        xf_label_render, xf_class_render = xf_label, xf_class
+        xf_label_render, xf_class_render = grade_labels.get(xf_class, xf_label), xf_class
     if ss_class == 'grade-below':
         ss_label_render, ss_class_render = '', 'hidden'
     else:
-        ss_label_render, ss_class_render = ss_label, ss_class
+        ss_label_render, ss_class_render = grade_labels.get(ss_class, ss_label), ss_class
     html_out = html_out.replace('__XF_GRADE_LABEL__', html.escape(xf_label_render))
     html_out = html_out.replace('__SS_GRADE_LABEL__', html.escape(ss_label_render))
     html_out = html_out.replace('__XF_GRADE_CLASS__', html.escape(xf_class_render))
@@ -771,7 +772,7 @@ def generate_html(
     try:
         n = len(r1_entries)
         if n and n < 32:
-            r1_note = f"Showing {n} of 32 picks"
+            r1_note = f"Показано {n} из 32 пиков"
     except Exception:
         r1_note = ''
     html_out = html_out.replace('__ROUND1_HTML__', r1_html)
@@ -799,14 +800,14 @@ def generate_html(
         for r in rounds:
             cell = per_team.get(r)
             if not cell:
-                cells.append("<td class='empty' title='No pick'></td>")
+                cells.append("<td class='empty' title='Без пиков'></td>")
                 continue
             hit = int(cell.get('hit', 0))
             total = int(cell.get('total', 0))
             pct = int(round(100.0 * hit / total)) if total else 0
             rate_cls = 'high' if pct >= 75 else ('med' if pct >= 40 else ('low' if pct > 0 else 'zero'))
             bar = (
-                f"<div class='round-cell {rate_cls}' title='Hit {hit} of {total}'>"
+                f"<div class='round-cell {rate_cls}' title='Удачных пиков {hit} из {total}'>"
                 f"<div class='hit' style='width:{pct}%'></div>"
                 f"<div class='label'>{hit}/{total}</div>"
                 f"</div>"
@@ -824,14 +825,14 @@ def generate_html(
         for r in rounds:
             cell = per_team.get(r)
             if not cell:
-                cells.append("<td class='empty' title='No pick'></td>")
+                cells.append("<td class='empty' title='Без пиков'></td>")
                 continue
             hit = int(cell.get('hit', 0))
             total = int(cell.get('total', 0))
             pct = int(round(100.0 * hit / total)) if total else 0
             rate_cls = 'high' if pct >= 75 else ('med' if pct >= 40 else ('low' if pct > 0 else 'zero'))
             bar = (
-                f"<div class='round-cell {rate_cls}' title='Elites {hit} of {total}'>"
+                f"<div class='round-cell {rate_cls}' title='Элитных пиков {hit} из {total}'>"
                 f"<div class='hit' style='width:{pct}%'></div>"
                 f"<div class='label'>{hit}/{total}</div>"
                 f"</div>"
