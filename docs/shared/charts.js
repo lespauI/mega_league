@@ -59,11 +59,11 @@
   window.addEventListener('resize', closeTooltip);
 
   function linearFit(points) {
-    if (points.length < 2) return { reason: 'At least two teams with both values are needed for a trend.' };
+    if (points.length < 2) return { reason: 'Для линии тренда нужны данные минимум двух команд.' };
     const xConstant = points.every(point => point.x === points[0].x);
     const yConstant = points.every(point => point.y === points[0].y);
-    if (xConstant && yConstant) return { reason: 'Both axes are constant across the teams shown.' };
-    if (xConstant || yConstant) return { reason: `The ${xConstant ? 'X' : 'Y'} axis is constant across the teams shown.` };
+    if (xConstant && yConstant) return { reason: 'По обеим осям все значения одинаковы.' };
+    if (xConstant || yConstant) return { reason: `По оси ${xConstant ? 'X' : 'Y'} все значения одинаковы.` };
     const meanX = d3.mean(points, point => point.x);
     const meanY = d3.mean(points, point => point.y);
     let xx = 0, yy = 0, xy = 0;
@@ -92,20 +92,19 @@
     const numerator = number(row[numeratorKey]);
     const sample = count === null || countKey === 'performance_games'
       ? ''
-      : numerator === null ? ` (sample: ${format('', count)})`
-      : ` (${format('', numerator)} of ${format('', count)})`;
+      : numerator === null ? ` (выборка: ${format('', count)})`
+      : ` (${format('', numerator)} из ${format('', count)})`;
     return `${label}: ${format(key, tableValue)}${sample}`;
   }
 
   function addHelp(panel, xKey, yKey) {
     const help = panel.append('details').attr('class', 'chart-help');
-    help.append('summary').text('Metric definitions');
+    help.append('summary').text('Как считаются показатели');
     const list = help.append('dl');
     for (const [axis, key] of [['X', xKey], ['Y', yKey]]) {
-      const { label, unit, denominator, source, forceWin } = definitions[key];
+      const { label, unitLabel, denominator, source, forceWinLabel } = definitions[key];
       list.append('dt').text(`${axis} · ${label}`);
-      const units = ['fraction', '%'].includes(unit) ? '%' : unit;
-      list.append('dd').text(`${units} · ${denominator} · ${source} · Force Wins: ${forceWin.toLowerCase()}.`);
+      list.append('dd').text(`${unitLabel} · ${denominator} · ${source} · Force Wins: ${forceWinLabel}.`);
     }
   }
 
@@ -118,7 +117,7 @@
     const panel = holder.append('details').attr('class', 'panel').property('open', true);
     const summary = panel.append('summary');
     summary.append('span').text(title || `${xLabel} vs ${yLabel}`);
-    summary.append('span').attr('class', 'chart-sample').text(`${data.length} of ${rows.length} teams`);
+    summary.append('span').attr('class', 'chart-sample').text(`Команд на графике: ${data.length} из ${rows.length}`);
     if (trend.r2 !== undefined) summary.append('span').attr('class', 'correlation-badge').text(`R² = ${trend.r2.toFixed(3)}`);
 
     const wrap = panel.append('div').attr('class', 'chart-wrap');
@@ -131,8 +130,8 @@
       const area = wrap.append('div').attr('class', 'chart-area').node();
       wrap.append('p').attr('class', 'chart-axis-name chart-x-name').text(`X · ${xLabel}`);
       const legend = wrap.append('p').attr('class', 'chart-note')
-        .text(`Dashed lines show the averages for teams displayed.${trend.predict ? ' The solid line is the linear fit.' : ''}`);
-      legend.append('span').text(' Hover, focus or tap a team to see its values.');
+        .text(`Пунктиром показаны средние значения.${trend.predict ? ' Выше сплошной линии тренда — голубой фон, ниже — красный.' : ''}`);
+      legend.append('span').text(' Наведите курсор, выберите команду клавишей Tab или коснитесь логотипа.');
       let previousWidth;
       const draw = width => {
         if (width <= 0 || width === previousWidth) return;
@@ -152,13 +151,13 @@
         if (this.open && !area.firstChild) draw(area.clientWidth);
       });
     } else {
-      wrap.append('p').attr('class', 'chart-note').text('No teams have both values for this comparison.');
+      wrap.append('p').attr('class', 'chart-note').text('Ни у одной команды нет обоих показателей для сравнения.');
     }
 
     const excluded = points.filter(({x, y}) => x === null || y === null);
     if (excluded.length) {
       const exclusions = wrap.append('details').attr('class', 'chart-help');
-      exclusions.append('summary').text(`Unavailable values (${excluded.length} teams)`);
+      exclusions.append('summary').text(`Нет данных (команд: ${excluded.length})`);
       const list = exclusions.append('ul');
       for (const {row, x, y} of excluded) {
         const reasons = [];
@@ -230,7 +229,7 @@
     const reveal = (event, {row, x, y}) => {
       const lines = [row.team, metricLine(row, xKey, x), metricLine(row, yKey, y)];
       const games = number(row.performance_games);
-      if (games !== null) lines.push(`Eligible games: ${games}`);
+      if (games !== null) lines.push(`Учтено игр: ${games}`);
       if (extra) lines.push(...extra(row));
       showTooltip(event.currentTarget, lines);
     };
@@ -245,6 +244,12 @@
         event.preventDefault();
         reveal(event, point);
       }
+    });
+    marks.attr('data-trend', point => {
+      if (!trend.predict) return null;
+      // Compare screen positions so inverted axes follow the same visual rule.
+      const dy = y(point.y) - y(trend.predict(point.x));
+      return Math.abs(dy) < 1e-6 ? null : dy < 0 ? 'above' : 'below';
     });
     marks.append('rect').attr('x', -size / 2 - 2).attr('y', -size / 2 - 2)
       .attr('width', size + 4).attr('height', size + 4).attr('rx', 4);
@@ -272,8 +277,8 @@
   async function period() {
     const { cycle } = await MegaData.getManifest();
     const week = cycle.completedThroughWeek;
-    if (!week) return `${cycle.edition} · Season ${cycle.displaySeason} · Before regular-season results`;
-    return `${cycle.edition} · Season ${cycle.displaySeason} · Regular-season data through Week ${week}`;
+    if (!week) return `${cycle.edition} · Сезон ${cycle.displaySeason} · До первых матчей регулярки`;
+    return `${cycle.edition} · Сезон ${cycle.displaySeason} · Регулярный сезон · неделя ${week}`;
   }
 
   globalThis.MegaCharts = { clear, drawScatter, loadCsv, period };

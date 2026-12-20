@@ -11,7 +11,7 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 800, height: 600 
     await trigger.hover();
     const tip = frame.locator('.floating-report-tooltip');
     await expect(tip).toBeVisible();
-    await expect(tip).toContainText('Выход в Супербоул');
+    await expect(tip).toContainText('Выход в Super Bowl');
     await expect(tip).toContainText('1,54');
     // Playwright bounding boxes use the outer viewport, even for frames.
     const box = await tip.boundingBox();

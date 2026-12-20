@@ -134,7 +134,7 @@ def page_sections(categories, inventory, scoreboard):
             links.append(f'<a href="docs/{path}" class="report"><span><strong>{title}</strong>'
                          f'<small>{desc}</small></span><i aria-hidden="true">↗</i></a>')
         if group == 'Game day':
-            html.insert(0, '<nav id="actions" aria-label="Game day">' + ''.join(links) + '</nav>')
+            html.insert(0, '<nav id="actions" aria-label="День матча">' + ''.join(links) + '</nav>')
         else:
             html.append(f'<section><h2>{escape(group)}</h2><div class="grid">{"".join(links)}</div></section>')
     return '\n'.join(html)
@@ -144,31 +144,31 @@ def briefing(metadata, games, teams):
     season = int(metadata['seasonNumber'])
     week = int(metadata['exportWeekIndex']) + 1
     preseason = metadata.get('exportStageIndex') == 0
-    phase = 'Preseason' if preseason else 'Regular season' if week <= 18 else 'Postseason'
-    title = f'Week {week}' if week <= 18 or preseason else {19: 'Wild Card', 20: 'Divisional', 21: 'Conference finals'}.get(week, 'Playoffs')
+    phase = 'Предсезонка' if preseason else 'Регулярный сезон' if week <= 18 else 'Плей-офф'
+    title = f'Неделя {week}' if week <= 18 or preseason else {19: 'Wild Card', 20: 'Divisional', 21: 'Финалы конференций'}.get(week, 'Плей-офф')
     current = [g for g in games if g['week'] + 1 == week] if not preseason else []
     completed = sum(g['completed'] for g in current)
     progress = ''
     if current:
-        progress = (f'<p>{completed} of {len(current)} games played</p>'
-                    f'<progress value="{completed}" max="{len(current)}" aria-label="Games played this week"></progress>')
+        progress = (f'<p>Сыграно матчей: {completed} из {len(current)}</p>'
+                    f'<progress value="{completed}" max="{len(current)}" aria-label="Сыграно на этой неделе"></progress>')
     options = []
     for team, matchup in team_schedule(games, teams).items():
         attrs = ''
         if matchup:
             attrs = (f' data-opponent="{escape(matchup["opponent"])}" data-week="{matchup["week"]}"'
-                     f' data-venue="{"vs" if matchup["home"] else "at"}"')
+                     f' data-venue="{"vs" if matchup["home"] else "@"}"')
         options.append(f'<option{attrs}>{escape(team)}</option>')
-    now = datetime.now(ZoneInfo('America/New_York')).strftime('%b %d, %Y · %I:%M %p ET')
+    now = datetime.now(ZoneInfo('America/New_York')).strftime('%d.%m.%Y · %H:%M ET')
     summary = f'''<div class="briefing">
-      <div><h1>{escape(metadata['game'])} · Season {season} · {phase}</h1>
+      <div><h1>{escape(metadata['game'])} · Сезон {season} · {phase}</h1>
       <div class="week">{title}</div>{progress}</div>
-      <div class="pick"><label for="team">My team</label>
-      <select id="team"><option value="">All teams</option>{''.join(options)}</select>
-      <p id="next" aria-live="polite">Choose a team to see its next matchup.</p></div>
-    </div><div class="stamp">Updated {now}</div>'''
+      <div class="pick"><label for="team">Моя команда</label>
+      <select id="team"><option value="">Все команды</option>{''.join(options)}</select>
+      <p id="next" aria-live="polite">Выберите команду, чтобы увидеть соперника.</p></div>
+    </div><div class="stamp">Обновлено {now}</div>'''
     if not metadata['completedThroughWeek']:
-        summary += '<p>Regular-season statistics and playoff reports will be available after games are played.</p>'
+        summary += '<p>Статистика регулярки и прогнозы плей-офф появятся после первых матчей.</p>'
     return summary
 
 
@@ -186,11 +186,11 @@ def score_strip(games, metadata, teams):
             icon = f'<img src="{escape(logo)}" alt="" width="24" height="24">' if logo else ''
             score = game[side + '_score'] if game['completed'] else '–'
             rows.append(f'<div>{icon}{escape(team)}<b>{score}</b></div>')
-        status = 'Final' if game['completed'] else 'Upcoming'
+        status = 'Завершён' if game['completed'] else 'Предстоит'
         cards.append(f'<li><small>{status}</small>{"".join(rows)}</li>')
     if not cards:
         return ''
-    return ('<section><h2>Weekly scoreboard</h2><ul class="scores" tabindex="0" aria-label="Weekly scoreboard">'
+    return ('<section><h2>Матчи недели</h2><ul class="scores" tabindex="0" aria-label="Матчи недели">'
             + ''.join(cards) + '</ul></section>')
 
 
@@ -198,8 +198,8 @@ def main():
     missing = [key for key in ('MEGA_teams.csv', 'MEGA_games.csv', 'MEGA_players.csv') if not (ROOT_DIR / key).is_file()]
     body = ''
     if missing:
-        body = ('<h1>Madden 27 — awaiting league data</h1><a href="README.md">Setup</a> · '
-                '<a href="archive/madden-26/README.md">Madden 26 archive</a>')
+        body = ('<h1>Madden 27 — ожидаем данные лиги</h1><a href="README.md">Настройка</a> · '
+                '<a href="archive/madden-26/README.md">Архив Madden 26</a>')
     elif (DOCS_DIR / 'data/import_metadata.json').is_file():
         metadata = json.loads((DOCS_DIR / 'data/import_metadata.json').read_text(encoding='utf-8'))
         games = load_games(metadata['seasonIndex'], csv_path=ROOT_DIR / 'MEGA_games.csv')
@@ -209,27 +209,27 @@ def main():
         body = briefing(metadata, games, teams)
         body += page_sections(categories, inventory, score_strip(games, metadata, teams))
         season, elo = int(metadata['seasonNumber']), int(metadata['eloSourceWeek'])
-        label = f'Week {elo}' if elo else 'Season-opening ratings'
+        label = f'Неделя {elo}' if elo else 'Стартовые рейтинги'
         source = f'docs/data/elo_season{season}_week{elo}.jpg'
         if not (ROOT_DIR / source).is_file() and (season, elo) == (1, 8):
             source = 'docs/data/elo_week8.png'
         links = [f'<a href="docs/data/current_elo.csv">ELO · {label}</a>',
-                 '<a href="docs/data/MEGA_users.csv">Teams &amp; GMs</a>']
+                 '<a href="docs/data/MEGA_users.csv">Команды и GM</a>']
         if (ROOT_DIR / source).is_file():
-            links.append(f'<a href="{source}">ELO source</a>')
+            links.append(f'<a href="{source}">Источник ELO</a>')
         if (ROOT_DIR / REGULAR_SEASON_ARCHIVE_PAGE).is_file():
-            links.append(f'<a href="{REGULAR_SEASON_ARCHIVE_PAGE}">Season 1 archive</a>')
+            links.append(f'<a href="{REGULAR_SEASON_ARCHIVE_PAGE}">Архив первого сезона</a>')
         body += '<footer>' + ''.join(links) + '</footer>'
     else:
-        body = '<h1>Awaiting validated import metadata</h1>'
+        body = '<h1>Ожидаем проверенные данные лиги</h1>'
     page = f'''<!doctype html>
-<html lang="en"><head>
+<html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MEGA League · Stats &amp; Analysis</title>
+<title>MEGA League · Статистика и аналитика</title>
 <link rel="stylesheet" href="docs/shared/league.css">
 <script defer src="docs/shared/home.js"></script>
 </head><body class="league">
-<header><div class="wrap"><b class="brand">MEGA<span> League</span></b><small>Stats &amp; analysis</small></div></header>
+<header><div class="wrap"><b class="brand">MEGA<span> League</span></b><small>Статистика лиги</small></div></header>
 <main class="wrap">{body}</main>
 </body></html>
 '''

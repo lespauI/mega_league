@@ -41,11 +41,11 @@ def main():
     generated_at = team_data.get('generated_at', '')
     
     html = f'''<!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NFL Playoff Scenarios - Monte Carlo Analysis</title>
+    <title>Сценарии выхода в плей-офф NFL — метод Монте-Карло</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         * {{
@@ -303,18 +303,18 @@ def main():
 <body>
     <div class="container">
         <div class="header">
-            <a href="../index.html" class="back-button">MEGA League home</a>
+            <a href="../index.html" class="back-button">На главную MEGA League</a>
             <a href="playoff_race_table.html" class="back-button">
-                ← Back to Playoff Race
+                ← К гонке за плей-офф
             </a>
-            <h1>NFL Playoff Scenarios</h1>
-            <p>Monte Carlo simulation analysis - {num_simulations:,} iterations - Generated {generated_at[:10] if generated_at else 'recently'}</p>
+            <h1>Сценарии выхода в плей-офф NFL</h1>
+            <p>Симуляция методом Монте-Карло · {num_simulations:,} итераций{f' · Дата расчёта {generated_at[:10]}' if generated_at else ''}</p>
         </div>
         
         <div class="selector-container">
-            <label class="selector-label" for="team-select">Select Your Team</label>
+            <label class="selector-label" for="team-select">Выберите команду</label>
             <select id="team-select" class="team-select">
-                <option value="">-- Choose a team to analyze --</option>
+                <option value="">— Выберите команду —</option>
                 <optgroup label="AFC">
 '''
     
@@ -338,18 +338,18 @@ def main():
         
         <div id="charts-section" class="hidden">
             <div class="chart-container">
-                <h3 class="chart-title">Record Distribution</h3>
+                <h3 class="chart-title">Распределение итоговых балансов</h3>
                 <canvas id="recordChart"></canvas>
             </div>
             <div class="chart-container">
-                <h3 class="chart-title">Playoff Probability by Record</h3>
+                <h3 class="chart-title">Шанс выхода в плей-офф при каждом балансе</h3>
                 <canvas id="probChart"></canvas>
             </div>
         </div>
         
         <div class="content-card">
             <div id="content-placeholder" class="placeholder">
-                Select a team above to view their playoff scenario analysis
+                Выберите команду, чтобы посмотреть её сценарии выхода в плей-офф
             </div>
             <div id="team-content" class="hidden"></div>
         </div>
@@ -405,19 +405,19 @@ def main():
             
             grid.innerHTML = `
                 <div class="stat-card" style="border-left-color: ${teamColor}">
-                    <div class="stat-label">Current Record</div>
+                    <div class="stat-label">Текущий баланс</div>
                     <div class="stat-value">${data.current_record}</div>
                 </div>
                 <div class="stat-card" style="border-left-color: #10b981">
-                    <div class="stat-label">Model Playoff Chance</div>
+                    <div class="stat-label">Шанс выхода в плей-офф</div>
                     <div class="stat-value">${probabilityLabel(probs.playoff)}</div>
                 </div>
                 <div class="stat-card" style="border-left-color: #8b5cf6">
-                    <div class="stat-label">Win Division</div>
+                    <div class="stat-label">Победа в дивизионе</div>
                     <div class="stat-value">${probabilityLabel(probs.division)}</div>
                 </div>
                 <div class="stat-card" style="border-left-color: #f59e0b">
-                    <div class="stat-label">First Round Bye</div>
+                    <div class="stat-label">Bye в первом раунде</div>
                     <div class="stat-value">${probabilityLabel(probs.bye)}</div>
                 </div>
             `;
@@ -441,7 +441,7 @@ def main():
                 data: {
                     labels: records,
                     datasets: [{
-                        label: 'Frequency',
+                        label: 'Частота',
                         data: frequencies,
                         backgroundColor: teamColor + 'CC',
                         borderColor: teamColor,
@@ -465,7 +465,7 @@ def main():
                 data: {
                     labels: records,
                     datasets: [{
-                        label: 'Playoff %',
+                        label: 'Выход в плей-офф, %',
                         data: playoffProbs,
                         backgroundColor: 'rgba(16, 185, 129, 0.2)',
                         borderColor: '#10b981',
@@ -499,7 +499,7 @@ def main():
                 const location = g.is_home ? 'vs' : '@';
                 gamesHtml += `
                     <tr>
-                        <td>Week ${g.week}</td>
+                        <td>Неделя ${g.week}</td>
                         <td>${location} ${g.opponent}</td>
                         <td class="${getProbClass(g.win_prob)}">${g.win_prob.toFixed(1)}%</td>
                         <td class="${getProbClass(g.loss_prob)}">${g.loss_prob.toFixed(1)}%</td>
@@ -525,39 +525,39 @@ def main():
             });
             
             content.innerHTML = `
-                <h3 class="section-title">Remaining Games (${data.game_count} games)</h3>
-                <div class="table-scroll" tabindex="0" role="region" aria-label="Remaining games table">
+                <h3 class="section-title">Оставшиеся матчи (${data.game_count})</h3>
+                <div class="table-scroll" tabindex="0" role="region" aria-label="Таблица оставшихся матчей">
                 <table class="games-table">
                     <thead>
                         <tr>
-                            <th>Week</th>
-                            <th>Opponent</th>
-                            <th>Win %</th>
-                            <th>Loss %</th>
+                            <th>Неделя</th>
+                            <th>Соперник</th>
+                            <th>Победа, %</th>
+                            <th>Поражение, %</th>
                         </tr>
                     </thead>
                     <tbody>${gamesHtml}</tbody>
                 </table>
                 </div>
                 
-                <h3 class="section-title">All Scenario Outcomes</h3>
-                <div class="table-scroll" tabindex="0" role="region" aria-label="Scenario outcomes table">
+                <h3 class="section-title">Все варианты итогового баланса</h3>
+                <div class="table-scroll" tabindex="0" role="region" aria-label="Таблица итоговых балансов">
                 <table class="outcomes-table">
                     <thead>
                         <tr>
-                            <th>Final Record</th>
-                            <th>Frequency</th>
-                            <th>Playoff %</th>
-                            <th>Division %</th>
-                            <th>Bye %</th>
+                            <th>Итоговый баланс</th>
+                            <th>Частота</th>
+                            <th>Выход в плей-офф, %</th>
+                            <th>Победа в дивизионе, %</th>
+                            <th>Bye, %</th>
                         </tr>
                     </thead>
                     <tbody>${outcomesHtml}</tbody>
                 </table>
                 </div>
                 
-                <h3 class="section-title">Most Likely Outcome</h3>
-                <p><strong>${data.most_likely.record}</strong> - Occurs in ${data.most_likely.percentage.toFixed(1)}% of simulations (${data.most_likely.frequency} times)</p>
+                <h3 class="section-title">Наиболее вероятный исход</h3>
+                <p><strong>${data.most_likely.record}</strong> · Доля симуляций: ${data.most_likely.percentage.toFixed(1)}% (${data.most_likely.frequency})</p>
             `;
             
             content.classList.remove('hidden');

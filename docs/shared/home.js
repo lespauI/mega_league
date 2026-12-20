@@ -8,8 +8,8 @@
   function showTeam() {
     const team = selector.value;
     const { opponent, venue, week } = selector.selectedOptions[0].dataset;
-    const label = opponent ? `Week ${week} · ${team} ${venue} ${opponent}` : 'Regular season complete.';
-    document.querySelector('#next').textContent = team ? label : 'Choose a team to see its next matchup.';
+    const label = opponent ? `Неделя ${week} · ${team} ${venue} ${opponent}` : 'Регулярный сезон завершён.';
+    document.querySelector('#next').textContent = team ? label : 'Выберите команду, чтобы увидеть соперника.';
     for (const [link, path] of links) {
       const params = new URLSearchParams();
       if (team) params.set('team', team);

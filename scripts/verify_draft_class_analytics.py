@@ -135,8 +135,8 @@ def parse_html_kpis(html_text: str) -> dict:
         return m2.group(1) if m2 else None
 
     k: dict[str, str | None] = {}
-    k["total"] = extract_first_number_after_label("Total rookies")
-    k["avg_ovr"] = extract_text_after_label("Avg overall")
+    k["total"] = extract_first_number_after_label("Всего новичков") or extract_first_number_after_label("Total rookies")
+    k["avg_ovr"] = extract_text_after_label("Средний OVR") or extract_text_after_label("Avg overall")
     # New explicit KPIs (support both long and short labels)
     k["xf"] = extract_first_number_after_label("X-Factors") or extract_first_number_after_label("XF")
     k["ss"] = extract_first_number_after_label("Superstars") or extract_first_number_after_label("SS")
@@ -215,9 +215,10 @@ def main():
 
     # note: responsive table wrapper checks are covered in a separate script
 
-    # 1) Title/header check (h1 line should include year and 'Analytics Report')
-    expected_hdr = f"Draft Class {year} — Analytics Report"
-    if expected_hdr not in html_text:
+    # 1) Accept the Russian heading and earlier English publications.
+    expected_hdr = f"Драфт-класс {year} — аналитика"
+    legacy_hdr = f"Draft Class {year} — Analytics Report"
+    if not any(f"<h1>{heading}" in html_text for heading in (expected_hdr, legacy_hdr)):
         print(f"verify: mismatch: header missing or incorrect: '{expected_hdr}'", file=sys.stderr)
         sys.exit(1)
 
@@ -314,22 +315,22 @@ def main():
 
     if is_new_layout:
         # Teams table: requires dev columns present in a thead that has 'Team'
-        teams_ok_new = thead_contains(r"<thead>.*?<th>\s*Team\s*</th>.*?</thead>", ["XF", "SS", "Star", "Normal"])
-        teams_ok_legacy = thead_contains(r"<thead>.*?<th>\s*Team\s*</th>.*?</thead>", ["Non‑Normal", "Normal"])
+        teams_ok_new = thead_contains(r"<thead>.*?<th>\s*(?:Team|Команда)\s*</th>.*?</thead>", ["XF", "SS", "Star", "Normal"])
+        teams_ok_legacy = thead_contains(r"<thead>.*?<th>\s*(?:Team|Команда)\s*</th>.*?</thead>", ["Non‑Normal", "Normal"])
         if not (teams_ok_new or teams_ok_legacy):
             mismatches.append("Teams table header missing expected columns (either dev columns or Non‑Normal/Normal)")
         # Positions table: requires dev columns present in a thead that has 'Pos' or 'Position'
-        pos_ok = thead_contains(r"<thead>.*?<th>\s*Pos(ition)?\s*</th>.*?</thead>", ["XF", "SS", "Star", "Normal"])
+        pos_ok = thead_contains(r"<thead>.*?<th>\s*(?:Pos(?:ition)?|Позиция)\s*</th>.*?</thead>", ["XF", "SS", "Star", "Normal"])
         if not pos_ok:
             mismatches.append("Positions table header missing dev columns XF/SS/Star/Norm")
     else:
         # Legacy teams header requires Non‑Normal/Normal
-        teams_ok_legacy = thead_contains(r"<thead>.*?<th>\s*Team\s*</th>.*?</thead>", ["Non‑Normal", "Normal"])
+        teams_ok_legacy = thead_contains(r"<thead>.*?<th>\s*(?:Team|Команда)\s*</th>.*?</thead>", ["Non‑Normal", "Normal"])
         if not teams_ok_legacy:
             mismatches.append("Legacy teams table header missing Non‑Normal/Normal columns")
         # Positions header may already have dev columns in some legacy files — allow either form
-        pos_ok_new = thead_contains(r"<thead>.*?<th>\s*Pos(ition)?\s*</th>.*?</thead>", ["XF", "SS", "Star", "Normal"])
-        pos_ok_legacy = thead_contains(r"<thead>.*?<th>\s*Pos(ition)?\s*</th>.*?</thead>", ["Non‑Normal", "Normal"]) or thead_contains(r"<thead>.*?<th>\s*Position\s*</th>.*?</thead>", ["Non‑Normal", "Normal"])
+        pos_ok_new = thead_contains(r"<thead>.*?<th>\s*(?:Pos(?:ition)?|Позиция)\s*</th>.*?</thead>", ["XF", "SS", "Star", "Normal"])
+        pos_ok_legacy = thead_contains(r"<thead>.*?<th>\s*(?:Pos(?:ition)?|Позиция)\s*</th>.*?</thead>", ["Non‑Normal", "Normal"]) or thead_contains(r"<thead>.*?<th>\s*Position\s*</th>.*?</thead>", ["Non‑Normal", "Normal"])
         if not (pos_ok_new or pos_ok_legacy):
             mismatches.append("Positions table header missing expected columns (either dev columns or Non‑Normal/Normal)")
 
@@ -341,15 +342,16 @@ def main():
     else:
         soft_warnings.append("grading badges not found; skipping grade checks")
 
-    # Optional: dual rounds sections — only enforce if any rounds title text exists
-    rounds_titles = re.findall(r"Hit\s*=\s*([^<]+)", html_text)
-    if rounds_titles:
-        has_non_norm = any("XF/SS/Star" in t for t in rounds_titles)
-        has_elites = any("Elites (XF/SS)" in t for t in rounds_titles)
+    # Accept both the localized and earlier English round summaries.
+    rounds_block = re.search(r'<section id="rounds"[^>]*>(.*?)</section>', html_text, re.S)
+    if rounds_block is None:
+        soft_warnings.append("rounds sections not found; skipping rounds checks")
+    else:
+        headings = re.findall(r"<h3>([^<]+)</h3>", rounds_block[1])
+        has_non_norm = any("XF/SS/Star" in h or "(XF, SS и Star)" in h for h in headings)
+        has_elites = any("Elites (XF/SS)" in h or "(XF и SS)" in h for h in headings)
         if not (has_non_norm and has_elites):
             soft_warnings.append("rounds section present but missing one of the required titles")
-    else:
-        soft_warnings.append("rounds sections not found; skipping rounds checks")
 
     if mismatches:
         print("verify: FAILED — mismatches detected:", file=sys.stderr)

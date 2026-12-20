@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Roster Rankings Explorer</title>
+  <title>Рейтинги составов</title>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="shared/data.js"></script>
   <script src="shared/metrics.js"></script>
@@ -47,7 +47,7 @@
       try {
         const allRows = await loadData();
         const { cycle } = await MegaData.getManifest();
-        document.querySelector('#chart-period').textContent = `${cycle.edition} · Season ${cycle.displaySeason} · Current roster snapshot`;
+        document.querySelector('#chart-period').textContent = `${cycle.edition} · Сезон ${cycle.displaySeason} · Текущие составы`;
         function redraw() {
           clear(root);
           const rows = allRows;
@@ -55,7 +55,7 @@
         }
         redraw();
       } catch (error) {
-        document.querySelector('#error').textContent = `Error loading chart data: ${error.message}`;
+        document.querySelector('#error').textContent = `Не удалось загрузить данные графиков: ${error.message}`;
       }
     }
 
@@ -63,11 +63,11 @@
   </script>
 </head>
 <body class="chart-page">
-  <a class="mega-home" href="../index.html">League home</a>
+  <a class="mega-home" href="../index.html">На главную</a>
   <main class="container">
-    <h1>Roster Rankings Explorer</h1>
+    <h1>Рейтинги составов</h1>
     <p id="chart-period" class="subtitle"></p>
-    <p class="subtitle">Compare roster-based unit scores. The overall score includes the offensive and defensive components shown alongside it.</p>
+    <p class="subtitle">Сравните оценки состава по направлениям игры. Оценки нападения и защиты входят в общий рейтинг.</p>
     <p id="error" role="alert"></p>
     <div id="root"></div>
   </main>

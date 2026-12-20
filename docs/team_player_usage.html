@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Team Player Usage</title>
+  <title>Распределение приёмов и выносов</title>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="shared/data.js"></script>
   <script src="shared/metrics.js"></script>
@@ -74,16 +74,16 @@
         item.append('th').attr('scope', 'row').text(row.team);
         item.append('td').text(MegaMetrics.catchLeader(row, row.rec_catches));
         item.append('td').text(MegaMetrics.format('wr1_share', MegaMetrics.value(row, 'wr1_share')));
-        item.append('td').text(row.catchShareRank === null ? '—' : `#${row.catchShareRank} of ${row.catchShareSample}`);
+        item.append('td').text(row.catchShareRank === null ? '—' : `№${row.catchShareRank} из ${row.catchShareSample}`);
         item.append('td').text(row.performance_games ?? '—');
       }
     }
 
     function usageDetails(row) {
-      const details = [`Catch leader: ${MegaMetrics.catchLeader(row, row.rec_catches)}`];
-      if (row.catchShareRank !== null) details.push(`Catch leader share: #${row.catchShareRank} of ${row.catchShareSample} league teams`);
+      const details = [`Лидер по приёмам: ${MegaMetrics.catchLeader(row, row.rec_catches)}`];
+      if (row.catchShareRank !== null) details.push(`Место по доле приёмов: №${row.catchShareRank} из ${row.catchShareSample} команд лиги`);
       if (row.rb1_name) {
-        details.push(`Rush leader: ${[row.rb1_position, row.rb1_name].filter(Boolean).join(' ')} · ${row.rb1_rushes} of ${row.rush_att} attempts`);
+        details.push(`Лидер по выносам: ${[row.rb1_position, row.rb1_name].filter(Boolean).join(' ')} · ${row.rb1_rushes} из ${row.rush_att} попыток`);
       }
       return details;
     }
@@ -103,7 +103,7 @@
         select.addEventListener('change', redraw);
         redraw();
       } catch (error) {
-        document.querySelector('#error').textContent = `Error loading usage data: ${error.message}`;
+        document.querySelector('#error').textContent = `Не удалось загрузить данные по игрокам: ${error.message}`;
       }
     }
 
@@ -111,26 +111,26 @@
   </script>
 </head>
 <body class="chart-page">
-  <a class="mega-home" href="../index.html">League home</a>
-  <p data-performance-summary role="status" class="chart-policy">Loading performance policy…</p>
+  <a class="mega-home" href="../index.html">На главную</a>
+  <p data-performance-summary role="status" class="chart-policy">Загружаем правила учёта статистики…</p>
   <main class="container">
-    <h1>Team Player Usage</h1>
+    <h1>Распределение приёмов и выносов</h1>
     <p id="chart-period" class="subtitle"></p>
-    <p class="subtitle">Catch and rushing shares use season-to-date team totals. Catch leaders qualify with five catches at any position. Rush leaders qualify with ten attempts.</p>
+    <p class="subtitle">Доли рассчитаны от всех приёмов или выносов команды с начала сезона. В список лидеров входят игроки любой позиции с пятью приёмами или десятью выносами соответственно.</p>
     <div class="controls">
-      <label for="conf">Conference</label>
+      <label for="conf">Конференция</label>
       <select id="conf">
-        <option value="ALL">All conferences</option>
-        <option value="AFC">AFC only</option>
-        <option value="NFC">NFC only</option>
+        <option value="ALL">Все конференции</option>
+        <option value="AFC">Только AFC</option>
+        <option value="NFC">Только NFC</option>
       </select>
     </div>
     <p id="error" role="alert"></p>
     <details class="chart-help">
-      <summary>Catch leaders by team</summary>
-      <div class="chart-table-scroll" tabindex="0" role="region" aria-label="Catch leaders table">
+      <summary>Лидеры команд по приёмам</summary>
+      <div class="chart-table-scroll" tabindex="0" role="region" aria-label="Таблица лидеров по приёмам">
         <table class="chart-table">
-          <thead><tr><th scope="col">Team</th><th scope="col">Catch leader</th><th scope="col">Catch share</th><th scope="col">League rank by share</th><th scope="col">Eligible games</th></tr></thead>
+          <thead><tr><th scope="col">Команда</th><th scope="col">Лидер по приёмам</th><th scope="col">Доля приёмов</th><th scope="col">Место в лиге по доле</th><th scope="col">Учтено игр</th></tr></thead>
           <tbody id="catch-leaders"></tbody>
         </table>
       </div>

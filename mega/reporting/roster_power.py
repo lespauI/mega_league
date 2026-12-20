@@ -84,11 +84,11 @@ def generate_team_narrative(team_metrics: dict, league_context: dict) -> dict[st
 
     # Core unit keys and human labels.
     unit_keys = [
-        ("off_pass_score", "Off Pass"),
-        ("off_run_score", "Off Run"),
-        ("def_cover_score", "Pass Coverage"),
-        ("def_pass_rush_score", "Pass Rush"),
-        ("def_run_score", "Run Defense"),
+        ("off_pass_score", "Пасовая атака"),
+        ("off_run_score", "Выносная атака"),
+        ("def_cover_score", "Каверидж"),
+        ("def_pass_rush_score", "Пас-раш"),
+        ("def_run_score", "Защита против выноса"),
     ]
 
     scores: dict[str, float] = {}
@@ -118,20 +118,20 @@ def generate_team_narrative(team_metrics: dict, league_context: dict) -> dict[st
             low = 40.0
 
         if score >= high:
-            strengths.append(f"{label} unit grades as a clear strength ({score:.1f}).")
+            strengths.append(f"{label} — сильная сторона состава ({score:.1f}).")
         elif score <= low:
-            weaknesses.append(f"{label} unit looks like a liability ({score:.1f}).")
+            weaknesses.append(f"{label} — слабая сторона состава ({score:.1f}).")
 
     # Ensure at least one strength/weakness.
     if not strengths and scores:
         best_key = max(scores, key=scores.get)
         best_label = dict(unit_keys).get(best_key, best_key)
-        strengths.append(f"{best_label} is the most reliable unit on this roster.")
+        strengths.append(f"{best_label} — самое надёжное звено состава.")
 
     if not weaknesses and scores:
         worst_key = min(scores, key=scores.get)
         worst_label = dict(unit_keys).get(worst_key, worst_key)
-        weaknesses.append(f"{worst_label} lags behind the rest of the build.")
+        weaknesses.append(f"{worst_label} уступает остальным звеньям.")
 
     dev_xf = int(team_metrics.get("dev_xf") or 0)
     dev_ss = int(team_metrics.get("dev_ss") or 0)
@@ -142,9 +142,9 @@ def generate_team_narrative(team_metrics: dict, league_context: dict) -> dict[st
 
     dev_phrase = ""
     if total_premium >= 6:
-        dev_phrase = f" built around {total_premium} X-Factor/Superstar pieces"
+        dev_phrase = f". В составе {total_premium} игроков с X-Factor или Superstar"
     elif total_premium >= 3:
-        dev_phrase = " with a solid premium dev core"
+        dev_phrase = ". В составе сильное ядро из игроков с X-Factor и Superstar"
 
     top_contrib_str = str(team_metrics.get("top_contributors") or "")
     top_contrib = ""
@@ -165,16 +165,16 @@ def generate_team_narrative(team_metrics: dict, league_context: dict) -> dict[st
     if team_name:
         if overall_rank:
             summary_parts.append(
-                f"{team_name} currently grades #{overall_rank} in roster power"
+                f"{team_name} занимает {overall_rank}-е место по силе состава"
             )
         else:
             summary_parts.append(
-                f"{team_name} sits in the middle of the roster power pack"
+                f"{team_name} находится в середине рейтинга составов"
             )
     if dev_phrase:
         summary_parts.append(dev_phrase)
     if top_contrib:
-        summary_parts.append(f" headlined by {top_contrib}")
+        summary_parts.append(f". Ведущий игрок — {top_contrib}")
 
     summary = ""
     if summary_parts:
@@ -244,11 +244,11 @@ def render_html_report(
         dev_cfg = cfg.get("dev_multipliers") or DEFAULT_DEV_MULTIPLIERS
 
         unit_labels = {
-            "off_pass": "Off Pass",
-            "off_run": "Off Run",
-            "def_coverage": "Pass Coverage",
-            "pass_rush": "Pass Rush",
-            "run_defense": "Run Defense",
+            "off_pass": "Пасовая атака",
+            "off_run": "Выносная атака",
+            "def_coverage": "Каверидж",
+            "pass_rush": "Пас-раш",
+            "run_defense": "Защита против выноса",
         }
 
         score_key_map = {
@@ -348,8 +348,8 @@ def render_html_report(
 
     normalization = cfg.get("normalization", "zscore")
 
-    title = "Roster Power Rankings — Roster Analytics"
-    subtitle = f"League-wide roster strength overview (normalization: {normalization})"
+    title = "Пауэр-рейтинг составов"
+    subtitle = f"Сила составов по всей лиге · нормализация {normalization}"
 
     # Small helper for per-team radar / spider-style visualization.
     def _radar_svg(team_row: dict) -> str:
@@ -424,7 +424,7 @@ def render_html_report(
     # aligned with draft_class_2026.html for visual consistency.
     parts: list[str] = []
     parts.append("<!DOCTYPE html>")
-    parts.append("<html lang=\"en\">")
+    parts.append("<html lang=\"ru\">")
     parts.append("<head>")
     parts.append("  <meta charset=\"utf-8\" />")
     parts.append("  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />")
@@ -646,8 +646,8 @@ def render_html_report(
     parts.append("      if (titleEl) { titleEl.textContent = name + ' (' + abbr + ')'; }")
     parts.append("      if (subEl) {")
     parts.append("        const bits = [];")
-    parts.append("        if (typeof rank === 'number' && rank) bits.push('#' + rank + ' overall roster grade');")
-    parts.append("        if (typeof overall === 'number') bits.push('Overall ' + overall.toFixed(1));")
+    parts.append("        if (typeof rank === 'number' && rank) bits.push('#' + rank + ' в рейтинге составов');")
+    parts.append("        if (typeof overall === 'number') bits.push('Общий балл ' + overall.toFixed(1));")
     parts.append("        subEl.textContent = bits.join(' • ');")
     parts.append("      }")
     parts.append("      const radarHost = document.getElementById('team-detail-radar');")
@@ -663,7 +663,7 @@ def render_html_report(
     parts.append("      roster.forEach(function(p) { if (p && p.player_id != null) byId[String(p.player_id)] = p; });")
     parts.append("      rosterTable.innerHTML = '';")
     parts.append("      const thead = document.createElement('thead');")
-    parts.append("      thead.innerHTML = '<tr><th>Pos</th><th>Player</th><th class=num>OVR</th><th>Dev</th><th>Top attributes</th></tr>';")
+    parts.append("      thead.innerHTML = '<tr><th>Поз.</th><th>Игрок</th><th class=num>OVR</th><th>Dev trait</th><th>Ключевые атрибуты</th></tr>';")
     parts.append("      rosterTable.appendChild(thead);")
     parts.append("      const tbody = document.createElement('tbody');")
     parts.append("      roster.forEach(function(p) {")
@@ -679,7 +679,7 @@ def render_html_report(
     parts.append("      rosterTable.appendChild(tbody);")
     parts.append("      breakdownRoot.innerHTML = '';")
     parts.append("      const allUnits = ['off_pass','off_run','def_coverage','pass_rush','run_defense'];")
-    parts.append("      const labels = { off_pass: 'Off Pass', off_run: 'Off Run', def_coverage: 'Pass Coverage', pass_rush: 'Pass Rush', run_defense: 'Run Defense' };")
+    parts.append("      const labels = { off_pass: 'Пасовая атака', off_run: 'Выносная атака', def_coverage: 'Каверидж', pass_rush: 'Пас-раш', run_defense: 'Защита против выноса' };")
     parts.append("      const teamUnits = unitsMap && unitsMap[abbr];")
     parts.append("      if (teamUnits) {")
     parts.append("        allUnits.forEach(function(key) {")
@@ -690,17 +690,17 @@ def render_html_report(
     parts.append("          const h = document.createElement('h4');")
     parts.append("          const label = (u.label || labels[key] || key);")
     parts.append("          let grade = '';")
-    parts.append("          if (typeof u.norm_score === 'number') grade = ' — grade ' + u.norm_score.toFixed(1);")
+    parts.append("          if (typeof u.norm_score === 'number') grade = ' — балл ' + u.norm_score.toFixed(1);")
     parts.append("          h.textContent = label + grade;")
     parts.append("          card.appendChild(h);")
     parts.append("          if (typeof u.raw_score === 'number') {")
     parts.append("            const p = document.createElement('p');")
-    parts.append("            p.textContent = 'Raw starter blend: ' + u.raw_score.toFixed(1);")
+    parts.append("            p.textContent = 'Взвешенный балл стартеров до нормализации · ' + u.raw_score.toFixed(1);")
     parts.append("            card.appendChild(p);")
     parts.append("          }")
     parts.append("          const tbl = document.createElement('table');")
     parts.append("          const th = document.createElement('thead');")
-    parts.append("          th.innerHTML = '<tr><th>Pos</th><th class=num>Wt%</th><th class=num>Pos score</th><th>Starters used</th></tr>';")
+    parts.append("          th.innerHTML = '<tr><th>Поз.</th><th class=num>Вес, %</th><th class=num>Балл позиции</th><th>Стартеры</th></tr>';")
     parts.append("          tbl.appendChild(th);")
     parts.append("          const tb = document.createElement('tbody');")
     parts.append("          (u.positions || []).forEach(function(posInfo) {")
@@ -769,15 +769,15 @@ def render_html_report(
     parts.append("  </script>")
     parts.append("</head>")
     parts.append("<body>")
-    parts.append("  <div class=\"topbar\"><a class=\"back\" href=\"../index.html\" title=\"Back to index\">&#8592; Back to Index</a></div>")
+    parts.append("  <div class=\"topbar\"><a class=\"back\" href=\"../index.html\" title=\"На главную\">&#8592; На главную</a></div>")
     parts.append("  <div class=\"container\">")
     parts.append("    <header>")
-    parts.append(f"      <h1>{escape(title)} <span class=\"pill\">Roster-based</span></h1>")
+    parts.append(f"      <h1>{escape(title)} <span class=\"pill\">По составам</span></h1>")
     parts.append(f"      <div class=\"subtitle\">{escape(subtitle)}</div>")
     parts.append(
         "      <div class=\"subtitle\">"
-        "For X/Y roster unit comparison charts (Off vs Def, Pass vs Run, coverage vs pass rush), "
-        "open the <a href='power_rankings_roster_charts.html'>Roster Power Explorer</a>."
+        "На графиках можно сравнить атаку и защиту, пас и вынос, каверидж и пас-раш. "
+        "<a href='power_rankings_roster_charts.html'>Открыть графики составов</a>."
         "</div>"
     )
     parts.append("    </header>")
@@ -785,11 +785,11 @@ def render_html_report(
     # Overview KPIs: show how strong the league actually is instead of
     # three ~50.0 averages from z-score normalization.
     parts.append("    <section class=\"panel\" id=\"overview\">")
-    parts.append("      <div class=\"section-title\">League Overview</div>")
+    parts.append("      <div class=\"section-title\">Обзор лиги</div>")
     parts.append(
-        "      <div class=\"section-intro\">Scores are normalized 0–100 across the league. "
-        "Around 50 is an average roster, 70+ is contender territory, and 40 or below flags a problem build. "
-        "These snapshots show the spread of overall roster strength this season.</div>"
+        "      <div class=\"section-intro\">Баллы по лиге приведены к шкале от 0 до 100. "
+        "Около 50 баллов — средний состав, от 70 — уровень контендера, 40 и ниже — проблемный состав. "
+        "Ниже — разброс общих баллов в текущем сезоне.</div>"
     )
     parts.append("      <div class=\"kpis\">")
 
@@ -803,21 +803,21 @@ def render_html_report(
 
     ov = league_ctx.get("overall_score") or {}
     parts.append(
-        "        <div class=\"kpi\"><b>Best roster score</b><span>"
+        "        <div class=\"kpi\"><b>Лучший балл состава</b><span>"
         + escape(_fmt(ov.get("max")))
         + "</span><div class=\"gbar\"><div class=\"fill\" style=\"width: "
         + escape(_fmt(ov.get("max")))
         + "%\"></div></div></div>"
     )
     parts.append(
-        "        <div class=\"kpi\"><b>League median</b><span>"
+        "        <div class=\"kpi\"><b>Медиана лиги</b><span>"
         + escape(_fmt(ov.get("p50")))
         + "</span><div class=\"gbar\"><div class=\"fill\" style=\"width: "
         + escape(_fmt(ov.get("p50")))
         + "%\"></div></div></div>"
     )
     parts.append(
-        "        <div class=\"kpi\"><b>Weakest roster score</b><span>"
+        "        <div class=\"kpi\"><b>Худший балл состава</b><span>"
         + escape(_fmt(ov.get("min")))
         + "</span><div class=\"gbar\"><div class=\"fill\" style=\"width: "
         + escape(_fmt(ov.get("min")))
@@ -830,17 +830,17 @@ def render_html_report(
 
     # Methodology / configuration overview.
     parts.append("    <section class=\"panel\" id=\"methodology\">")
-    parts.append("      <div class=\"section-title\">Methodology &amp; Config</div>")
+    parts.append("      <div class=\"section-title\">Методика расчёта</div>")
 
-    norm_text = "z-score (mean ~50, spread by standard deviation)"
+    norm_text = "z-score, среднее около 50, разброс по стандартному отклонению"
     if normalization == "minmax":
-        norm_text = "min–max to [0,100] across teams"
+        norm_text = "min–max по командам, от 0 до 100"
 
     parts.append(
         '      <div class="section-intro">'
         + escape(
-            "Each unit score is a position-weighted blend of starter-quality ratings, "
-            "boosted by premium dev traits at high OVR bands and then normalized to a 0–100 scale ("
+            "Балл звена рассчитывается по рейтингам стартеров с учётом весов позиций. "
+            "Высокий OVR даёт право на бонус за dev trait. Затем балл приводится к шкале от 0 до 100 ("
             + norm_text
             + ")."
         )
@@ -853,11 +853,11 @@ def render_html_report(
     # tweaks).
     unit_weight_lines: list[str] = []
     unit_labels = {
-        "off_pass": "Off Pass (QB/WR/TE/OL)",
-        "off_run": "Off Run (RB/FB/TE/OL)",
-        "def_coverage": "Pass Coverage (CB/S/LB)",
-        "pass_rush": "Pass Rush (DE/DT/LB)",
-        "run_defense": "Run Defense (DE/DT/LB/S)",
+        "off_pass": "Пасовая атака (QB/WR/TE/OL)",
+        "off_run": "Выносная атака (RB/FB/TE/OL)",
+        "def_coverage": "Каверидж (CB/S/LB)",
+        "pass_rush": "Пас-раш (DE/DT/LB)",
+        "run_defense": "Защита против выноса (DE/DT/LB/S)",
     }
     for key in ["off_pass", "off_run", "def_coverage", "pass_rush", "run_defense"]:
         weights = UNIT_POSITION_WEIGHTS.get(key, {})
@@ -883,11 +883,11 @@ def render_html_report(
     for dev_code, label in DEV_LABELS.items():
         ladder = dev_cfg.get(dev_code) or DEFAULT_DEV_MULTIPLIERS.get(dev_code, [])
         if not ladder:
-            dev_lines.append(f"{label}: baseline impact only (no extra multiplier by default).")
+            dev_lines.append(f"{label}: базовый балл без дополнительного множителя.")
             continue
         parts_line = []
         for threshold, bonus in ladder:
-            parts_line.append(f"+{bonus * 100:.0f}% above {threshold} OVR")
+            parts_line.append(f"+{bonus * 100:.0f}% от {threshold} OVR")
         dev_lines.append(f"{label}: " + ", ".join(parts_line))
 
     # Overall weighting text. Prefer runtime-configured overall unit
@@ -895,10 +895,10 @@ def render_html_report(
     overall_cfg = cfg.get("overall_unit_weights") or DEFAULT_OVERALL_UNIT_WEIGHTS
     overall_parts: list[str] = []
     for key, label in [
-        ("off_pass", "Off Pass"),
-        ("off_run", "Off Run"),
-        ("def_coverage", "Pass Coverage"),
-        ("pass_rush", "Pass Rush"),
+        ("off_pass", "Пасовая атака"),
+        ("off_run", "Выносная атака"),
+        ("def_coverage", "Каверидж"),
+        ("pass_rush", "Пас-раш"),
     ]:
         w = (overall_cfg.get(key) if isinstance(overall_cfg, dict) else None)
         if w is None or w <= 0:
@@ -908,7 +908,7 @@ def render_html_report(
 
     parts.append("      <div class=\"methodology-grid\">")
     parts.append("        <div class=\"methodology-col\">")
-    parts.append("          <h3>Units &amp; position weighting</h3>")
+    parts.append("          <h3>Звенья и веса позиций</h3>")
     parts.append("          <ul class=\"methodology-list\">")
     for line in unit_weight_lines:
         parts.append("            <li>" + escape(line) + "</li>")
@@ -916,7 +916,7 @@ def render_html_report(
     parts.append("        </div>")
 
     parts.append("        <div class=\"methodology-col\">")
-    parts.append("          <h3>Dev traits impact</h3>")
+    parts.append("          <h3>Влияние dev traits</h3>")
     parts.append("          <ul class=\"methodology-list\">")
     for line in dev_lines:
         parts.append("            <li>" + escape(line) + "</li>")
@@ -924,19 +924,19 @@ def render_html_report(
     parts.append("        </div>")
 
     parts.append("        <div class=\"methodology-col\">")
-    parts.append("          <h3>Normalization &amp; overall score</h3>")
+    parts.append("          <h3>Нормализация и общий балл</h3>")
     if overall_text:
         parts.append(
             "          <p>" + escape(
-                "Overall roster power combines normalized unit scores using: "
+                "Общий балл складывается из нормализованных баллов звеньев: "
                 + overall_text
-                + ". Run Defense is shown as its own unit but not currently weighted into the composite score by default."
+                + ". По умолчанию балл защиты против выноса выводится отдельно с нулевым весом в общем балле."
             )
             + "</p>"
         )
     parts.append(
         "          <p>" + escape(
-            "Normalization method: " + normalization + " (" + norm_text + ")."
+            "Метод нормализации · " + normalization + " (" + norm_text + ")."
         )
         + "</p>"
     )
@@ -946,26 +946,26 @@ def render_html_report(
 
     # Controls + league-wide table.
     parts.append("    <section class=\"panel\" id=\"teams\">")
-    parts.append("      <div class=\"section-title\">Teams – Roster Power Table</div>")
+    parts.append("      <div class=\"section-title\">Рейтинг составов команд</div>")
     parts.append("      <div class=\"controls\">")
-    parts.append("        <label for=\"team-search\">Search team:</label>")
-    parts.append("        <input id=\"team-search\" type=\"search\" placeholder=\"Filter by team or abbrev...\" />")
+    parts.append("        <label for=\"team-search\">Поиск команды</label>")
+    parts.append("        <input id=\"team-search\" type=\"search\" placeholder=\"Название или сокращение\" />")
     parts.append("        <span style=\"flex:1 0 auto\"></span>")
-    parts.append("        <span>Tip: click column headers to sort (overall or any unit).</span>")
+    parts.append("        <span>Нажмите на заголовок столбца для сортировки.</span>")
     parts.append("      </div>")
     parts.append("      <div class=\"table-wrap\">")
     parts.append("        <table class=\"sortable\" id=\"teams-table\">")
     parts.append("          <thead><tr>"
-                 "<th>Rank</th>"
-                 "<th>Team</th>"
-                 "<th>Overall</th>"
-                 "<th>Off Pass</th>"
-                 "<th>Off Run</th>"
-                 "<th>Def Coverage</th>"
-                 "<th>Pass Rush</th>"
-                 "<th>Run Def</th>"
+                 "<th>Место</th>"
+                 "<th>Команда</th>"
+                 "<th>Общий балл</th>"
+                 "<th>Пасовая атака</th>"
+                 "<th>Выносная атака</th>"
+                 "<th>Каверидж</th>"
+                 "<th>Пас-раш</th>"
+                 "<th>Защита против выноса</th>"
                  "<th>Dev traits</th>"
-                 "<th>Top contributors</th>"
+                 "<th>Ведущие игроки</th>"
                  "</tr></thead>")
     parts.append("          <tbody>")
 
@@ -1048,12 +1048,12 @@ def render_html_report(
 
     # Team-level cards with radar-style unit overview and narrative.
     parts.append("    <section class=\"panel\" id=\"team-insights\">")
-    parts.append("      <div class=\"section-title\">Team Unit Profiles &amp; Narratives</div>")
+    parts.append("      <div class=\"section-title\">Профили команд</div>")
     parts.append(
         '      <div class="section-intro">'
         + escape(
-            "Per-team view of unit balance, dev-trait composition, and roster storylines. "
-            "Use alongside the table above when scouting matchups or trade targets."
+            "Баланс звеньев, dev traits и особенности каждого состава. "
+            "Сравнивайте профили с таблицей, чтобы оценить соперника или подобрать игроков для трейда."
         )
         + "</div>"
     )
@@ -1097,11 +1097,11 @@ def render_html_report(
             + ")</span></div>"
         )
         parts.append(
-            '              <div class="team-card-sub">Overall '
+            '              <div class="team-card-sub">Общий балл '
             + escape(f"{overall_score:.1f}")
-            + " (rank "
+            + " · место "
             + escape(str(overall_rank))
-            + ")</div>"
+            + "</div>"
         )
         parts.append("            </div>")
         parts.append("            <div class=\"team-card-dev\">")
@@ -1136,15 +1136,15 @@ def render_html_report(
         parts.append("              " + radar_html)
         parts.append(
             "              <div class=\"radar-labels\">"
-            + "<span>Off Pass "
+            + "<span>Пасовая атака "
             + escape(f"{off_pass:.0f}")
-            + "</span><span>Off Run "
+            + "</span><span>Выносная атака "
             + escape(f"{off_run:.0f}")
-            + "</span><span>Coverage "
+            + "</span><span>Каверидж "
             + escape(f"{cov:.0f}")
-            + "</span><span>Pass Rush "
+            + "</span><span>Пас-раш "
             + escape(f"{rush:.0f}")
-            + "</span><span>Run Def "
+            + "</span><span>Защита против выноса "
             + escape(f"{run_def:.0f}")
             + "</span>"
             + "</div>"
@@ -1157,13 +1157,13 @@ def render_html_report(
             + "\">"
         )
         if summary_text:
-            parts.append("              <p class=\"label\">Summary</p>")
+            parts.append("              <p class=\"label\">Сводка</p>")
             parts.append("              <p>" + escape(summary_text) + "</p>")
         if strengths_text:
-            parts.append("              <p class=\"label\">Strengths</p>")
+            parts.append("              <p class=\"label\">Сильные стороны</p>")
             parts.append("              <p>" + escape(strengths_text) + "</p>")
         if weaknesses_text:
-            parts.append("              <p class=\"label\">Weaknesses</p>")
+            parts.append("              <p class=\"label\">Слабые стороны</p>")
             parts.append("              <p>" + escape(weaknesses_text) + "</p>")
         parts.append("            </div>")
         parts.append("          </div>")
@@ -1178,7 +1178,7 @@ def render_html_report(
     parts.append("    <div id=\"team-detail-overlay\" class=\"team-detail-overlay\" aria-hidden=\"true\">")
     parts.append("      <div class=\"team-detail-backdrop\"></div>")
     parts.append("      <div class=\"team-detail-panel\">")
-    parts.append("        <button type=\"button\" class=\"team-detail-close\" aria-label=\"Close team detail\">&#x00D7;</button>")
+    parts.append("        <button type=\"button\" class=\"team-detail-close\" aria-label=\"Закрыть профиль команды\">&#x00D7;</button>")
     parts.append("        <div class=\"team-detail-header\">")
     parts.append("          <h2 id=\"team-detail-title\"></h2>")
     parts.append("          <p id=\"team-detail-subtitle\" class=\"team-detail-sub\"></p>")
@@ -1187,11 +1187,11 @@ def render_html_report(
     parts.append("          <div class=\"team-detail-radar-shell\"><div id=\"team-detail-radar\"></div></div>")
     parts.append("          <div class=\"team-detail-columns\">")
     parts.append("            <section class=\"team-detail-col\">")
-    parts.append("              <h3>Roster overview (OVR &amp; key attributes)</h3>")
+    parts.append("              <h3>Состав (OVR и ключевые атрибуты)</h3>")
     parts.append("              <table id=\"team-detail-roster\" class=\"team-detail-table\"></table>")
     parts.append("            </section>")
     parts.append("            <section class=\"team-detail-col\">")
-    parts.append("              <h3>Unit strength breakdown</h3>")
+    parts.append("              <h3>Баллы по звеньям</h3>")
     parts.append("              <div id=\"team-detail-breakdown\" class=\"team-detail-breakdown\"></div>")
     parts.append("            </section>")
     parts.append("          </div>")

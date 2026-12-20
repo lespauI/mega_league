@@ -183,11 +183,11 @@ def get_draft_race(afc_divs, nfc_divs):
 def create_html_report(afc_divs, afc_leaders, afc_wc, nfc_divs, nfc_leaders, nfc_wc):
     html = []
     html.append('''<!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MEGA League Playoff Race - Current Standings</title>
+    <title>Гонка за плей-офф MEGA League - Текущая таблица</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
@@ -350,24 +350,24 @@ def create_html_report(afc_divs, afc_leaders, afc_wc, nfc_divs, nfc_leaders, nfc
 </head>
 <body>
     <div class="container">
-        <a href="../index.html">MEGA League home</a>
-        <h1>🏈 MEGA League Playoff Race</h1>
-        <div class="subtitle">Remaining Strength of Schedule Analysis</div>
+        <a href="../index.html">На главную MEGA League</a>
+        <h1>🏈 Гонка за плей-офф MEGA League</h1>
+        <div class="subtitle">Сложность оставшегося расписания</div>
         
-        <iframe src="playoff_race_table.html" class="table-embed" id="tableFrame" title="Playoff probabilities and standings"></iframe>
+        <iframe src="playoff_race_table.html" class="table-embed" id="tableFrame" title="Турнирная таблица и вероятности выхода в плей-офф"></iframe>
         
         <div class="legend">
             <div class="legend-item">
                 <div class="legend-box" style="background: #3b82f6;"></div>
-                <span>Current Division Leaders</span>
+                <span>Лидеры дивизионов</span>
             </div>
             <div class="legend-item">
                 <div class="legend-box" style="background: #22c55e;"></div>
-                <span>Current Wild Card Positions</span>
+                <span>Текущие места Wild Card</span>
             </div>
             <div class="legend-item">
                 <div class="legend-box" style="background: #eab308;"></div>
-                <span>Outside Current Playoff Positions</span>
+                <span>За пределами зоны плей-офф</span>
             </div>
         </div>
 ''')
@@ -377,7 +377,7 @@ def create_html_report(afc_divs, afc_leaders, afc_wc, nfc_divs, nfc_leaders, nfc
     for conf_name, leaders, wc, divs in [('AFC', afc_leaders, afc_wc, afc_divs), 
                                           ('NFC', nfc_leaders, nfc_wc, nfc_divs)]:
         html.append(f'            <div class="conference">')
-        html.append(f'                <h2>{conf_name} Playoff Picture</h2>')
+        html.append(f'                <h2>Расклад в {conf_name}</h2>')
         
         all_teams = leaders[:4] + wc
         
@@ -406,12 +406,12 @@ def create_html_report(afc_divs, afc_leaders, afc_wc, nfc_divs, nfc_leaders, nfc
             tooltip_html = ''
             if 'remaining_opponents' in team and team['remaining_opponents']:
                 tooltip_html = '<div class="sos-tooltip">'
-                tooltip_html += '<div class="tooltip-title">Remaining Schedule</div>'
+                tooltip_html += '<div class="tooltip-title">Оставшиеся матчи</div>'
                 sorted_opps = sorted(team['remaining_opponents'], key=lambda x: x['week'])
                 for opp in sorted_opps:
                     rank_class = get_rank_class(opp['rank'])
                     tooltip_html += f'<div class="opponent-row">'
-                    tooltip_html += f'<span class="opponent-name">Week {opp["week"]}: {opp["name"]}</span>'
+                    tooltip_html += f'<span class="opponent-name">Неделя {opp["week"]}: {opp["name"]}</span>'
                     tooltip_html += f'<span class="opponent-details {rank_class}">#{opp["rank"]}</span>'
                     tooltip_html += '</div>'
                 tooltip_html += '</div>'
@@ -432,11 +432,11 @@ def create_html_report(afc_divs, afc_leaders, afc_wc, nfc_divs, nfc_leaders, nfc
             html.append(f'                        <span class="team-record">{record_display}</span>')
             html.append(f'                    </div>')
             html.append(f'                    <div class="team-details">')
-            html.append(f'                        <span>Model playoff chance: {format_probability(team.get("playoff_chance"), 1)}</span>')
+            html.append(f'                        <span>Шанс выхода в плей-офф: {format_probability(team.get("playoff_chance"), 1)}</span>')
             html.append(f'                        <span>•</span>')
             html.append(f'                        <span class="sos-badge {sos_class}">SOS: {team["remaining_sos"]:.3f}{tooltip_html}</span>')
             html.append(f'                        <span>•</span>')
-            html.append(f'                        <span>{team["remaining_games"]} games left</span>')
+            html.append(f'                        <span>Осталось матчей: {team["remaining_games"]}</span>')
             if div_label:
                 html.append(f'                        <span>{div_label}</span>')
             html.append(f'                    </div>')
@@ -450,21 +450,21 @@ def create_html_report(afc_divs, afc_leaders, afc_wc, nfc_divs, nfc_leaders, nfc
     
     html.append('''        
         <div class="draft-analysis">
-            <h2>Оценка порядка выбора на драфте</h2>
+            <h2>Прогноз порядка выбора на draft</h2>
             <p>Оценка сортирует команды по доле побед (ничья считается за половину победы), затем по сложности оставшегося расписания. Официальный порядок зависит от правил лиги.</p>
             
             <div class="legend" style="margin-bottom: 20px;">
                 <div class="legend-item">
                     <div class="legend-box" style="background: #dc2626;"></div>
-                    <span>Топ-3 Пики (QB Территория)</span>
+                    <span>Пики 1–3</span>
                 </div>
                 <div class="legend-item">
                     <div class="legend-box" style="background: #f59e0b;"></div>
-                    <span>Топ-10 (Премиум Таланты)</span>
+                    <span>Пики 4–10</span>
                 </div>
                 <div class="legend-item">
                     <div class="legend-box" style="background: #84cc16;"></div>
-                    <span>Пики 11-16 (Нормальная Цена)</span>
+                    <span>Пики 11–16</span>
                 </div>
             </div>
             
@@ -494,12 +494,12 @@ def create_html_report(afc_divs, afc_leaders, afc_wc, nfc_divs, nfc_leaders, nfc
         tooltip_html = ''
         if 'remaining_opponents' in team and team['remaining_opponents']:
             tooltip_html = '<div class="sos-tooltip">'
-            tooltip_html += '<div class="tooltip-title">Remaining Schedule</div>'
+            tooltip_html += '<div class="tooltip-title">Оставшиеся матчи</div>'
             sorted_opps = sorted(team['remaining_opponents'], key=lambda x: x['week'])
             for opp in sorted_opps:
                 rank_class = get_rank_class(opp['rank'])
                 tooltip_html += f'<div class="opponent-row">'
-                tooltip_html += f'<span class="opponent-name">Week {opp["week"]}: {opp["name"]}</span>'
+                tooltip_html += f'<span class="opponent-name">Неделя {opp["week"]}: {opp["name"]}</span>'
                 tooltip_html += f'<span class="opponent-details {rank_class}">#{opp["rank"]}</span>'
                 tooltip_html += '</div>'
             tooltip_html += '</div>'
@@ -533,25 +533,25 @@ def create_html_report(afc_divs, afc_leaders, afc_wc, nfc_divs, nfc_leaders, nfc
         </div>
         
         <div class="analysis">
-            <h2>How the probabilities are calculated</h2>
-            <p>The report simulates the remaining season 10,000 times. Team strength is
-            70% performance win percentage and 30% past schedule strength, excluding Force Wins.
-            A team's match win probability is its strength divided by the combined strengths,
-            bounded to 25–75%. Official results and the existing tiebreakers determine playoff seeds.</p>
-            <p><strong>MAKE SUPER BOWL means reaching the Super Bowl, not winning it.</strong>
-            Each conference has seven playoff teams and one first-round bye for seed #1,
-            followed by reseeding. In playoff games, home victory odds are multiplied by
-            10^(75/400), approximately 1.54 (the equivalent of +75 ELO); the resulting probability
-            is also bounded to 25–75%. The simulation stops at the conference finals.
-            Appearance probabilities sum to 100% in AFC and 100% in NFC before rounding.</p>
-            <p>The tables above show the current export's results.
-            <a href="../Formula.md">Formula reference</a> ·
-            <a href="data/import_metadata.json">Export and ELO provenance</a></p>
+            <h2>Как рассчитываются вероятности</h2>
+            <p>Модель симулирует оставшуюся часть сезона 10 000 раз. Сила команды складывается
+            из доли побед (70%) и сложности уже сыгранного расписания (30%) без Force Wins.
+            Шанс победы равен доле силы команды в суммарной силе соперников и ограничен диапазоном 25–75%.
+            Seeds определяются по официальным результатам и действующим правилам tiebreaker.</p>
+            <p>Показатель «Выход в Super Bowl» отражает шанс победы в финале конференции.
+            Из каждой конференции в плей-офф выходят семь команд. Команда с первым seed получает bye, затем применяется reseeding.
+            В плей-офф отношение шансов хозяев на победу к шансам на поражение умножается
+            на 10^(75/400), то есть примерно на 1,54 (эквивалент +75 ELO). Итоговая вероятность
+            также ограничена диапазоном 25–75%. Симуляция заканчивается финалами конференций.
+            До округления сумма вероятностей выхода в Super Bowl составляет 100% в каждой конференции.</p>
+            <p>В таблицах использована актуальная выгрузка.
+            <a href="../Formula.md">Формулы</a> ·
+            <a href="data/import_metadata.json">Источники выгрузки и рейтингов ELO</a></p>
         </div>
 
         <div style="text-align: center; color: #64748b; margin-top: 30px; padding: 20px; background: #f8fafc; border-radius: 10px;">
-            <p><strong>Методология:</strong> SOS (Strength of Schedule) рассчитывается на основе рейтингов соперников по атаке, защите и общей производительности.</p>
-            <p style="margin-top: 10px;">Высокий SOS = Тяжёлое расписание | Низкий SOS = Лёгкий путь в плей-офф</p>
+            <p><strong>Методология:</strong> SOS (Strength of Schedule) рассчитывается на основе рейтингов соперников по атаке, защите и общему результату.</p>
+            <p style="margin-top: 10px;">Чем выше SOS, тем сложнее расписание.</p>
         </div>
     </div>
     <script src="shared/floating_tooltips.js"></script>

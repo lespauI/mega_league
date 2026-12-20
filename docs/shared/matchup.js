@@ -173,15 +173,15 @@ function buildLeagueStats(profiles) {
 
   function strengthLabel(metricValue, metricName) {
     const v = safeNum(metricValue);
-    if (v === null) return 'N/A';
+    if (v === null) return 'нет данных';
     const conf = config[metricName] || { higherIsBetter: true };
     const rawZ = getZ(metricName, v);
-    if (rawZ === null) return 'N/A';
+    if (rawZ === null) return 'нет данных';
     const adjZ = conf.higherIsBetter ? rawZ : -rawZ;
     const abs = Math.abs(adjZ);
-    if (abs >= 1.5) return adjZ > 0 ? 'Major Strength' : 'Major Weakness';
-    if (abs >= 0.75) return adjZ > 0 ? 'Strength' : 'Weakness';
-    return 'Neutral';
+    if (abs >= 1.5) return adjZ > 0 ? 'намного выше среднего' : 'намного ниже среднего';
+    if (abs >= 0.75) return adjZ > 0 ? 'выше среднего' : 'ниже среднего';
+    return 'на уровне лиги';
   }
 
   return {
@@ -410,11 +410,11 @@ function computeSuggestions(myTeam, oppTeam, leagueStats) {
     if (sev && myRushZ > 0.5 && oppDefTotalZ < -0.3) {
       const leagueRush = metricMean('rush_yds_per_att');
       const txtParts = [
-        'Consider testing the ground game.',
-        `Your rush efficiency is ${fmtOne(myOff.rushYdsPerAtt)} YPC` +
-          (Number.isFinite(leagueRush) ? ` vs league ~${fmtOne(leagueRush)}.` : '.'),
+        'Проверьте, как соперник справляется с выносом.',
+        `Ваш вынос приносит ${fmtOne(myOff.rushYdsPerAtt)} YPC` +
+          (Number.isFinite(leagueRush) ? `, в среднем по лиге — около ${fmtOne(leagueRush)}.` : '.'),
         Number.isFinite(oppDef.totalYdsPerGame)
-          ? `They allow ${fmtOne(oppDef.totalYdsPerGame)} yards per game on defense.`
+          ? `Защита соперника пропускает за матч в среднем ${fmtOne(oppDef.totalYdsPerGame)} ярда.`
           : null
       ].filter(Boolean);
       addSuggestion('Attack', 'run-focus', sev, txtParts.join(' '));
@@ -434,14 +434,14 @@ function computeSuggestions(myTeam, oppTeam, leagueStats) {
     if (sev && myPassZ > 0.6 && ((oppDefIntsZ != null && oppDefIntsZ < 0.2) || (oppDefSacksZ != null && oppDefSacksZ < 0.2))) {
       const leaguePass = metricMean('pass_yds_per_att');
       const txtParts = [
-        'Attack: Lean into efficient passing against a defense that creates less disruption.',
-        `You average ${fmtOne(myOff.passYdsPerAtt)} yards per attempt` +
-          (Number.isFinite(leaguePass) ? ` vs league ~${fmtOne(leaguePass)}.` : '.'),
+        'Попробуйте чаще играть пасом.',
+        `В среднем за попытку паса вы набираете ${fmtOne(myOff.passYdsPerAtt)} ярда` +
+          (Number.isFinite(leaguePass) ? `, в среднем по лиге — около ${fmtOne(leaguePass)}.` : '.'),
         Number.isFinite(oppAgg.def_sacks_per_game)
-          ? `They generate only ${fmtOne(oppAgg.def_sacks_per_game)} sacks per game`
+          ? `У защиты соперника за игру в среднем ${fmtOne(oppAgg.def_sacks_per_game)} sacks.`
           : null,
         Number.isFinite(oppAgg.def_ints_per_game)
-          ? `and ${fmtOne(oppAgg.def_ints_per_game)} INTs per game.`
+          ? `Перехватов за игру — ${fmtOne(oppAgg.def_ints_per_game)}.`
           : null
       ].filter(Boolean);
       addSuggestion('Attack', 'pass-focus', sev, txtParts.join(' '));
@@ -458,10 +458,10 @@ function computeSuggestions(myTeam, oppTeam, leagueStats) {
     if (sev && myIntsZ > 0.6 && oppBallHawkZ > 0.6) {
       const leagueInts = metricMean('pass_ints_per_game');
       const txtParts = [
-        'Protect: Emphasize ball security against a takeaway-focused defense.',
-        `You throw ${fmtOne(myAgg.pass_ints_per_game)} INTs per game` +
-          (Number.isFinite(leagueInts) ? ` vs league ~${fmtOne(leagueInts)}.` : '.'),
-        `They average ${fmtOne(oppAgg.def_ints_per_game)} defensive INTs per game.`
+        'Берегите мяч. Защита соперника часто перехватывает пасы.',
+        `Ваши INT за игру — ${fmtOne(myAgg.pass_ints_per_game)}` +
+          (Number.isFinite(leagueInts) ? `, в среднем по лиге — около ${fmtOne(leagueInts)}.` : '.'),
+        `INT защиты соперника за игру — ${fmtOne(oppAgg.def_ints_per_game)}.`
       ];
       addSuggestion('Protect', 'turnovers', sev, txtParts.join(' '));
     }
@@ -475,10 +475,10 @@ function computeSuggestions(myTeam, oppTeam, leagueStats) {
     if (sev && mySacksZ > 0.6 && oppRushZ > 0.6) {
       const leagueSacksAllowed = metricMean('sacks_allowed_per_game');
       const txtParts = [
-        'Protect: Keep the QB clean versus a strong pass rush.',
-        `You allow ${fmtOne(myAgg.sacks_allowed_per_game)} sacks per game` +
-          (Number.isFinite(leagueSacksAllowed) ? ` vs league ~${fmtOne(leagueSacksAllowed)}.` : '.'),
-        `They record ${fmtOne(oppAgg.def_sacks_per_game)} sacks per game on defense.`
+        'Усильте защиту QB против сильного pass rush.',
+        `Вы допускаете в среднем ${fmtOne(myAgg.sacks_allowed_per_game)} sacks за игру` +
+          (Number.isFinite(leagueSacksAllowed) ? `, в среднем по лиге — около ${fmtOne(leagueSacksAllowed)}.` : '.'),
+        `У защиты соперника в среднем ${fmtOne(oppAgg.def_sacks_per_game)} sacks за игру.`
       ];
       addSuggestion('Protect', 'sacks', sev, txtParts.join(' '));
     }
@@ -496,7 +496,7 @@ function computeSuggestions(myTeam, oppTeam, leagueStats) {
         'Defend',
         'pass-defense',
         sev,
-        'Defend: Prioritize coverage against their strong passing attack — lean on split-safety looks, disguise coverages, and limit explosive plays.'
+        'У соперника сильный пас. Попробуйте split safety, маскируйте прикрытие и не давайте принимать мяч в глубине поля.'
       );
     }
   }
@@ -511,7 +511,7 @@ function computeSuggestions(myTeam, oppTeam, leagueStats) {
         'Defend',
         'run-defense',
         sev,
-        'Defend: Commit extra bodies to the run on early downs — load the box, fit aggressively, and force them into obvious passing situations.'
+        'На ранних даунах плотнее играйте против выноса. Усильте бокс и вынудите соперника пасовать на длинных даунах.'
       );
     }
   }
@@ -528,7 +528,7 @@ function computeSuggestions(myTeam, oppTeam, leagueStats) {
         'Defend',
         'wr1-bracket',
         sev,
-        `Consider extra coverage for ${wr1Name}, who has ${fmtOne(wr1Share)}% of team catches. The top three qualifying players have ${fmtOne(top3Share)}%.`
+        `Уделите особое внимание игроку ${wr1Name}. На него приходится ${fmtOne(wr1Share)}% приёмов команды, а на тройку лидеров — ${fmtOne(top3Share)}%.`
       );
     }
   }
@@ -539,7 +539,7 @@ function computeSuggestions(myTeam, oppTeam, leagueStats) {
       'Defend',
       'te-usage',
       sev,
-      `Tight ends account for ${fmtOne(oppUse.te_target_share)}% of catches. Consider protecting the seams.`
+      `На TE приходится ${fmtOne(oppUse.te_target_share)}% приёмов. Прикройте зоны между защитниками на маршрутах seam.`
     );
   }
 
@@ -552,7 +552,7 @@ function computeSuggestions(myTeam, oppTeam, leagueStats) {
         'Defend',
         'bellcow-rb',
         sev,
-        `${rb1Name} handles ${fmtOne(oppUse.rb1_share)}% of team rushes. Fit the run with him as the primary focus.`
+        `${rb1Name} выполняет ${fmtOne(oppUse.rb1_share)}% выносов команды. Учитывайте это при расстановке защиты.`
       );
     } else if (rbbcFlag && oppUse.rb1_share >= 35 && Number.isFinite(oppUse.rb2_share) && oppUse.rb2_share >= 25) {
       const sev = 'moderate';
@@ -560,7 +560,7 @@ function computeSuggestions(myTeam, oppTeam, leagueStats) {
         'Defend',
         'rbbc',
         sev,
-        'Defend: They use a RB committee — plan for multiple backs with different styles and adjust personnel packages accordingly.'
+        'Соперник чередует нескольких RB. Подбирайте персонал под стиль каждого из них.'
       );
     }
   }
@@ -574,7 +574,7 @@ function computeSuggestions(myTeam, oppTeam, leagueStats) {
     suggestions.push({
       category: 'Attack',
       severity: 'moderate',
-      text: `Overall: You profile as a ${labelMy.toLowerCase()} team vs their ${labelOpp.toLowerCase()} profile — lean into what you already do well and avoid overcomplicating the plan.`
+      text: `Ваша команда — ${labelMy.toLowerCase()}, соперник — ${labelOpp.toLowerCase()}. Опирайтесь на свои сильные стороны и не усложняйте план.`
     });
   }
 

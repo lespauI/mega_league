@@ -90,11 +90,11 @@ def create_simulator_html(teams_info, games):
     state = week18_state(games, teams_info)
     if state == 'unavailable':
         return '''<!doctype html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Week 18 Playoff Simulator</title>
+    <title>Симулятор плей-офф · Неделя 18</title>
     <style>
         body { font: 1rem/1.5 system-ui, sans-serif; color: #1e293b; }
         main { max-width: 46rem; margin: 2rem auto; padding: 1rem; }
@@ -103,10 +103,10 @@ def create_simulator_html(teams_info, games):
 </head>
 <body>
     <main>
-        <a href="../index.html">MEGA League home</a>
-        <h1>Week 18 Playoff Simulator</h1>
-        <p>The simulator opens when all games through Week 17 are final and the Week 18 schedule is available.</p>
-        <p><a href="team_scenarios.html">Explore Team Scenarios</a></p>
+        <a href="../index.html">На главную MEGA League</a>
+        <h1>Симулятор плей-офф · Неделя 18</h1>
+        <p>Симулятор станет доступен после завершения всех матчей первых 17 недель и публикации расписания 18-й недели.</p>
+        <p><a href="team_scenarios.html">Сценарии выхода в плей-офф</a></p>
     </main>
 </body>
 </html>
@@ -132,17 +132,17 @@ def create_simulator_html(teams_info, games):
     standings_json = json.dumps(current_standings)
     final_results = state == 'complete'
     subtitle = (
-        'All regular-season games are final.'
+        'Все матчи регулярного сезона завершены.'
         if final_results
-        else 'Choose outcomes for the remaining games to see a playoff seeding scenario.'
+        else 'Выберите победителей оставшихся матчей, чтобы увидеть распределение seeds в плей-офф.'
     )
     
     html = f'''<!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Week 18 Playoff Simulator</title>
+    <title>Симулятор плей-офф · Неделя 18</title>
     <style>
         * {{ margin: 0; padding: 0; box-sizing: border-box; }}
         body {{ 
@@ -412,37 +412,37 @@ def create_simulator_html(teams_info, games):
 </head>
 <body>
     <div class="container">
-        <a href="../index.html">MEGA League home</a>
-        <h1>🏈 Week 18 Playoff Simulator</h1>
+        <a href="../index.html">На главную MEGA League</a>
+        <h1>🏈 Симулятор плей-офф · Неделя 18</h1>
         <p class="subtitle">{subtitle}</p>
         
         <div class="main-grid">
             <div class="games-section">
-                <h2>AFC Week 18 Games</h2>
+                <h2>Матчи AFC · Неделя 18</h2>
                 <div id="afc-games"></div>
             </div>
             
             <div class="games-section">
-                <h2>NFC Week 18 Games</h2>
+                <h2>Матчи NFC · Неделя 18</h2>
                 <div id="nfc-games"></div>
             </div>
         </div>
         
         <div class="action-buttons{' hidden' if final_results else ''}">
-            <button class="btn btn-primary" onclick="simulatePlayoffs()">Calculate Playoff Seeding</button>
-            <button class="btn btn-secondary" onclick="randomizeGames()">Randomize All Games</button>
-            <button class="btn btn-secondary" onclick="resetGames()">Reset Selections</button>
+            <button class="btn btn-primary" onclick="simulatePlayoffs()">Рассчитать seeds плей-офф</button>
+            <button class="btn btn-secondary" onclick="randomizeGames()">Выбрать победителей случайно</button>
+            <button class="btn btn-secondary" onclick="resetGames()">Сбросить выбор</button>
         </div>
         
         <div id="results" class="results-section hidden">
-            <h2>{'Final Playoff Seeding' if final_results else 'Scenario Playoff Seeding'}</h2>
+            <h2>{'Итоговые seeds плей-офф' if final_results else 'Seeds плей-офф по сценарию'}</h2>
             <div class="conference-results">
                 <div class="conference">
-                    <h3>AFC Playoffs</h3>
+                    <h3>Плей-офф AFC</h3>
                     <div id="afc-results"></div>
                 </div>
                 <div class="conference">
-                    <h3>NFC Playoffs</h3>
+                    <h3>Плей-офф NFC</h3>
                     <div id="nfc-results"></div>
                 </div>
             </div>
@@ -483,15 +483,15 @@ def create_simulator_html(teams_info, games):
                             ${{game.home}}
                         </span>
                     </div>
-                    ${{game.completed ? `<p>Final: ${{game.away}} ${{game.away_score}}, ${{game.home}} ${{game.home_score}}</p>` : `
+                    ${{game.completed ? `<p>Итоговый счёт: ${{game.away}} ${{game.away_score}}, ${{game.home}} ${{game.home_score}}</p>` : `
                     <div class="game-buttons">
                         <button class="game-btn" onclick="selectWinner('${{game.id}}', '${{game.away}}')">
                             <img src="${{awayLogo}}" class="team-logo-small" alt="${{game.away}}">
-                            ${{game.away}} Wins
+                            Победа ${{game.away}}
                         </button>
                         <button class="game-btn" onclick="selectWinner('${{game.id}}', '${{game.home}}')">
                             <img src="${{homeLogo}}" class="team-logo-small" alt="${{game.home}}">
-                            ${{game.home}} Wins
+                            Победа ${{game.home}}
                         </button>
                     </div>
                     `}}
@@ -530,7 +530,7 @@ def create_simulator_html(teams_info, games):
         function simulatePlayoffs() {{
             const allGamesSelected = week18Games.every(g => gameSelections[g.id]);
             if (!allGamesSelected) {{
-                alert('Please select a winner for all Week 18 games first!');
+                alert('Выберите победителя каждого незавершённого матча 18-й недели.');
                 return;
             }}
             
@@ -693,15 +693,15 @@ def create_simulator_html(teams_info, games):
             if (h2hTotal > 0) {{
                 const h2h1Pct = (h2h1.W + 0.5 * h2h1.T) / h2hTotal;
                 const h2h2Pct = (h2h1.L + 0.5 * h2h1.T) / h2hTotal;
-                if (h2h1Pct > h2h2Pct) return {{ winner: team1, tiebreaker: `Head-to-head: won ${{h2h1.W}}-${{h2h1.L}}` }};
-                if (h2h2Pct > h2h1Pct) return {{ winner: team2, tiebreaker: `Head-to-head: won ${{h2h1.L}}-${{h2h1.W}}` }};
+                if (h2h1Pct > h2h2Pct) return {{ winner: team1, tiebreaker: `Личные встречи: ${{h2h1.W}}-${{h2h1.L}}` }};
+                if (h2h2Pct > h2h1Pct) return {{ winner: team2, tiebreaker: `Личные встречи: ${{h2h1.L}}-${{h2h1.W}}` }};
             }}
             
             if (stats[team1].division_pct > stats[team2].division_pct) {{
-                return {{ winner: team1, tiebreaker: `Division record: ${{stats[team1].division_W}}-${{stats[team1].division_L}}` }};
+                return {{ winner: team1, tiebreaker: `Баланс в дивизионе: ${{stats[team1].division_W}}-${{stats[team1].division_L}}` }};
             }}
             if (stats[team2].division_pct > stats[team1].division_pct) {{
-                return {{ winner: team2, tiebreaker: `Division record: ${{stats[team2].division_W}}-${{stats[team2].division_L}}` }};
+                return {{ winner: team2, tiebreaker: `Баланс в дивизионе: ${{stats[team2].division_W}}-${{stats[team2].division_L}}` }};
             }}
             
             const commonOpps = new Set(stats[team1].opponents.filter(o => stats[team2].opponents.includes(o)));
@@ -719,18 +719,18 @@ def create_simulator_html(teams_info, games):
                 const common2Pct = common2Total > 0 ? (common2W + 0.5 * common2T) / common2Total : 0;
                 
                 if (common1Pct > common2Pct) {{
-                    return {{ winner: team1, tiebreaker: `Common games: ${{common1W}}-${{common1L}}-${{common1T}}` }};
+                    return {{ winner: team1, tiebreaker: `Матчи с общими соперниками: ${{common1W}}-${{common1L}}-${{common1T}}` }};
                 }}
                 if (common2Pct > common1Pct) {{
-                    return {{ winner: team2, tiebreaker: `Common games: ${{common2W}}-${{common2L}}-${{common2T}}` }};
+                    return {{ winner: team2, tiebreaker: `Матчи с общими соперниками: ${{common2W}}-${{common2L}}-${{common2T}}` }};
                 }}
             }}
             
             if (stats[team1].conference_pct > stats[team2].conference_pct) {{
-                return {{ winner: team1, tiebreaker: `Conference record: ${{stats[team1].conference_W}}-${{stats[team1].conference_L}}` }};
+                return {{ winner: team1, tiebreaker: `Баланс в конференции: ${{stats[team1].conference_W}}-${{stats[team1].conference_L}}` }};
             }}
             if (stats[team2].conference_pct > stats[team1].conference_pct) {{
-                return {{ winner: team2, tiebreaker: `Conference record: ${{stats[team2].conference_W}}-${{stats[team2].conference_L}}` }};
+                return {{ winner: team2, tiebreaker: `Баланс в конференции: ${{stats[team2].conference_W}}-${{stats[team2].conference_L}}` }};
             }}
             
             if (stats[team1].strength_of_victory > stats[team2].strength_of_victory) {{
@@ -750,29 +750,29 @@ def create_simulator_html(teams_info, games):
             const commonNet1 = stats[team1].game_results.filter(g => commonOpps.has(g.opponent)).reduce((sum, g) => sum + (g.pf - g.pa), 0);
             const commonNet2 = stats[team2].game_results.filter(g => commonOpps.has(g.opponent)).reduce((sum, g) => sum + (g.pf - g.pa), 0);
             if (commonNet1 > commonNet2) {{
-                return {{ winner: team1, tiebreaker: `Net points in common games: +${{commonNet1}}` }};
+                return {{ winner: team1, tiebreaker: `Разница очков в матчах с общими соперниками: +${{commonNet1}}` }};
             }}
             if (commonNet2 > commonNet1) {{
-                return {{ winner: team2, tiebreaker: `Net points in common games: +${{commonNet2}}` }};
+                return {{ winner: team2, tiebreaker: `Разница очков в матчах с общими соперниками: +${{commonNet2}}` }};
             }}
             
             const net1 = stats[team1].points_for - stats[team1].points_against;
             const net2 = stats[team2].points_for - stats[team2].points_against;
             if (net1 > net2) {{
-                return {{ winner: team1, tiebreaker: `Net points in all games: +${{net1}}` }};
+                return {{ winner: team1, tiebreaker: `Разница очков во всех матчах: +${{net1}}` }};
             }}
             if (net2 > net1) {{
-                return {{ winner: team2, tiebreaker: `Net points in all games: +${{net2}}` }};
+                return {{ winner: team2, tiebreaker: `Разница очков во всех матчах: +${{net2}}` }};
             }}
             
             if (stats[team1].touchdowns > stats[team2].touchdowns) {{
-                return {{ winner: team1, tiebreaker: `Net touchdowns: ${{stats[team1].touchdowns}}` }};
+                return {{ winner: team1, tiebreaker: `Разница по touchdowns: ${{stats[team1].touchdowns}}` }};
             }}
             if (stats[team2].touchdowns > stats[team1].touchdowns) {{
-                return {{ winner: team2, tiebreaker: `Net touchdowns: ${{stats[team2].touchdowns}}` }};
+                return {{ winner: team2, tiebreaker: `Разница по touchdowns: ${{stats[team2].touchdowns}}` }};
             }}
             
-            return {{ winner: team1, tiebreaker: 'Coin toss' }};
+            return {{ winner: team1, tiebreaker: 'Подбрасывание монеты' }};
         }}
         
         function breakMultiTeamDivisionTie(teams, stats) {{
@@ -796,14 +796,14 @@ def create_simulator_html(teams_info, games):
             const uniqueH2HPercentages = new Set(Object.values(h2hRecords));
             if (uniqueH2HPercentages.size === remaining.length) {{
                 remaining.sort((a, b) => h2hRecords[b] - h2hRecords[a]);
-                return {{ ranked: remaining, tiebreaker: 'Head-to-head record' }};
+                return {{ ranked: remaining, tiebreaker: 'Баланс личных встреч' }};
             }}
             
             remaining.sort((a, b) => stats[b].division_pct - stats[a].division_pct);
             if (stats[remaining[0]].division_pct > stats[remaining[1]].division_pct) {{
                 const winner = remaining[0];
                 const rest = remaining.slice(1);
-                const tiebreaker = `Division record: ${{stats[winner].division_W}}-${{stats[winner].division_L}}`;
+                const tiebreaker = `Баланс в дивизионе: ${{stats[winner].division_W}}-${{stats[winner].division_L}}`;
                 if (rest.length === 1) {{
                     return {{ ranked: [winner, rest[0]], tiebreaker }};
                 }} else if (rest.length === 2) {{
@@ -819,7 +819,7 @@ def create_simulator_html(teams_info, games):
             if (stats[remaining[0]].conference_pct > stats[remaining[1]].conference_pct) {{
                 const winner = remaining[0];
                 const rest = remaining.slice(1);
-                const tiebreaker = `Conference record: ${{stats[winner].conference_W}}-${{stats[winner].conference_L}}`;
+                const tiebreaker = `Баланс в конференции: ${{stats[winner].conference_W}}-${{stats[winner].conference_L}}`;
                 if (rest.length === 1) {{
                     return {{ ranked: [winner, rest[0]], tiebreaker }};
                 }} else if (rest.length === 2) {{
@@ -848,15 +848,15 @@ def create_simulator_html(teams_info, games):
             if (h2hTotal > 0) {{
                 const h2h1Pct = (h2h1.W + 0.5 * h2h1.T) / h2hTotal;
                 const h2h2Pct = (h2h1.L + 0.5 * h2h1.T) / h2hTotal;
-                if (h2h1Pct > h2h2Pct) return {{ winner: team1, tiebreaker: `Head-to-head: won ${{h2h1.W}}-${{h2h1.L}}` }};
-                if (h2h2Pct > h2h1Pct) return {{ winner: team2, tiebreaker: `Head-to-head: won ${{h2h1.L}}-${{h2h1.W}}` }};
+                if (h2h1Pct > h2h2Pct) return {{ winner: team1, tiebreaker: `Личные встречи: ${{h2h1.W}}-${{h2h1.L}}` }};
+                if (h2h2Pct > h2h1Pct) return {{ winner: team2, tiebreaker: `Личные встречи: ${{h2h1.L}}-${{h2h1.W}}` }};
             }}
             
             if (stats[team1].conference_pct > stats[team2].conference_pct) {{
-                return {{ winner: team1, tiebreaker: `Conference record: ${{stats[team1].conference_W}}-${{stats[team1].conference_L}}` }};
+                return {{ winner: team1, tiebreaker: `Баланс в конференции: ${{stats[team1].conference_W}}-${{stats[team1].conference_L}}` }};
             }}
             if (stats[team2].conference_pct > stats[team1].conference_pct) {{
-                return {{ winner: team2, tiebreaker: `Conference record: ${{stats[team2].conference_W}}-${{stats[team2].conference_L}}` }};
+                return {{ winner: team2, tiebreaker: `Баланс в конференции: ${{stats[team2].conference_W}}-${{stats[team2].conference_L}}` }};
             }}
             
             const commonOpps = new Set(stats[team1].opponents.filter(o => stats[team2].opponents.includes(o)));
@@ -874,10 +874,10 @@ def create_simulator_html(teams_info, games):
                 const common2Pct = common2Total > 0 ? (common2W + 0.5 * common2T) / common2Total : 0;
                 
                 if (common1Pct > common2Pct) {{
-                    return {{ winner: team1, tiebreaker: `Common games: ${{common1W}}-${{common1L}}-${{common1T}}` }};
+                    return {{ winner: team1, tiebreaker: `Матчи с общими соперниками: ${{common1W}}-${{common1L}}-${{common1T}}` }};
                 }}
                 if (common2Pct > common1Pct) {{
-                    return {{ winner: team2, tiebreaker: `Common games: ${{common2W}}-${{common2L}}-${{common2T}}` }};
+                    return {{ winner: team2, tiebreaker: `Матчи с общими соперниками: ${{common2W}}-${{common2L}}-${{common2T}}` }};
                 }}
             }}
             
@@ -898,29 +898,29 @@ def create_simulator_html(teams_info, games):
             const confNet1 = stats[team1].conference_points_for - stats[team1].conference_points_against;
             const confNet2 = stats[team2].conference_points_for - stats[team2].conference_points_against;
             if (confNet1 > confNet2) {{
-                return {{ winner: team1, tiebreaker: `Net points in conference: +${{confNet1}}` }};
+                return {{ winner: team1, tiebreaker: `Разница очков в конференции: +${{confNet1}}` }};
             }}
             if (confNet2 > confNet1) {{
-                return {{ winner: team2, tiebreaker: `Net points in conference: +${{confNet2}}` }};
+                return {{ winner: team2, tiebreaker: `Разница очков в конференции: +${{confNet2}}` }};
             }}
             
             const net1 = stats[team1].points_for - stats[team1].points_against;
             const net2 = stats[team2].points_for - stats[team2].points_against;
             if (net1 > net2) {{
-                return {{ winner: team1, tiebreaker: `Net points in all games: +${{net1}}` }};
+                return {{ winner: team1, tiebreaker: `Разница очков во всех матчах: +${{net1}}` }};
             }}
             if (net2 > net1) {{
-                return {{ winner: team2, tiebreaker: `Net points in all games: +${{net2}}` }};
+                return {{ winner: team2, tiebreaker: `Разница очков во всех матчах: +${{net2}}` }};
             }}
             
             if (stats[team1].touchdowns > stats[team2].touchdowns) {{
-                return {{ winner: team1, tiebreaker: `Net touchdowns: ${{stats[team1].touchdowns}}` }};
+                return {{ winner: team1, tiebreaker: `Разница по touchdowns: ${{stats[team1].touchdowns}}` }};
             }}
             if (stats[team2].touchdowns > stats[team1].touchdowns) {{
-                return {{ winner: team2, tiebreaker: `Net touchdowns: ${{stats[team2].touchdowns}}` }};
+                return {{ winner: team2, tiebreaker: `Разница по touchdowns: ${{stats[team2].touchdowns}}` }};
             }}
             
-            return {{ winner: team1, tiebreaker: 'Coin toss' }};
+            return {{ winner: team1, tiebreaker: 'Подбрасывание монеты' }};
         }}
         
         function breakMultiTeamWildcardTie(teams, stats) {{
@@ -978,7 +978,7 @@ def create_simulator_html(teams_info, games):
             if (stats[remaining[0]].conference_pct > stats[remaining[1]].conference_pct) {{
                 const winner = remaining[0];
                 const rest = remaining.slice(1);
-                const tiebreaker = `Conference record: ${{stats[winner].conference_W}}-${{stats[winner].conference_L}}`;
+                const tiebreaker = `Баланс в конференции: ${{stats[winner].conference_W}}-${{stats[winner].conference_L}}`;
                 if (rest.length === 1) {{
                     return {{ ranked: [winner, rest[0]], tiebreaker }};
                 }} else if (rest.length === 2) {{
@@ -1031,7 +1031,7 @@ def create_simulator_html(teams_info, games):
         
         function getSeedingTiebreaker(team1, team2, stats) {{
             if (stats[team1].win_pct > stats[team2].win_pct) {{
-                return `Better record (${{stats[team1].W}}-${{stats[team1].L}} vs ${{stats[team2].W}}-${{stats[team2].L}})`;
+                return `Лучший баланс (${{stats[team1].W}}-${{stats[team1].L}} vs ${{stats[team2].W}}-${{stats[team2].L}})`;
             }}
             
             const h2h1 = stats[team1].head_to_head[team2];
@@ -1040,13 +1040,13 @@ def create_simulator_html(teams_info, games):
                 if (h2hTotal > 0) {{
                     const h2h1Pct = (h2h1.W + 0.5 * (h2h1.T || 0)) / h2hTotal;
                     const h2h2Pct = (h2h1.L + 0.5 * (h2h1.T || 0)) / h2hTotal;
-                    if (h2h1Pct > h2h2Pct) return `Head-to-head (${{h2h1.W}}-${{h2h1.L}})`;
+                    if (h2h1Pct > h2h2Pct) return `Личные встречи (${{h2h1.W}}-${{h2h1.L}})`;
                     if (h2h2Pct > h2h1Pct) return null;
                 }}
             }}
             
             if (stats[team1].conference_pct > stats[team2].conference_pct) {{
-                return `Conference record (${{stats[team1].conference_W}}-${{stats[team1].conference_L}} vs ${{stats[team2].conference_W}}-${{stats[team2].conference_L}})`;
+                return `Баланс в конференции (${{stats[team1].conference_W}}-${{stats[team1].conference_L}} vs ${{stats[team2].conference_W}}-${{stats[team2].conference_L}})`;
             }}
             if (stats[team2].conference_pct > stats[team1].conference_pct) {{
                 return null;
@@ -1063,7 +1063,7 @@ def create_simulator_html(teams_info, games):
                 const common2Pct = common2W / (common2W + common2L) || 0;
                 
                 if (common1Pct > common2Pct) {{
-                    return `Common games (${{common1W}}-${{common1L}} vs ${{common2W}}-${{common2L}})`;
+                    return `Матчи с общими соперниками (${{common1W}}-${{common1L}} vs ${{common2W}}-${{common2L}})`;
                 }}
                 if (common2Pct > common1Pct) {{
                     return null;
@@ -1087,7 +1087,7 @@ def create_simulator_html(teams_info, games):
             const confNet1 = stats[team1].conference_points_for - stats[team1].conference_points_against;
             const confNet2 = stats[team2].conference_points_for - stats[team2].conference_points_against;
             if (confNet1 > confNet2) {{
-                return `Conference net points (+${{confNet1}} vs +${{confNet2}})`;
+                return `Разница очков в конференции (+${{confNet1}} vs +${{confNet2}})`;
             }}
             if (confNet2 > confNet1) {{
                 return null;
@@ -1096,7 +1096,7 @@ def create_simulator_html(teams_info, games):
             const net1 = stats[team1].points_for - stats[team1].points_against;
             const net2 = stats[team2].points_for - stats[team2].points_against;
             if (net1 > net2) {{
-                return `Net points (+${{net1}} vs +${{net2}})`;
+                return `Разница очков (+${{net1}} vs +${{net2}})`;
             }}
             
             return null;
@@ -1143,9 +1143,9 @@ def create_simulator_html(teams_info, games):
                         winner = sameRecordTeams[0];
                     }}
                     
-                    let qualification = 'Division winner';
+                    let qualification = 'Победитель дивизиона';
                     if (tiebreaker) {{
-                        qualification = `Division winner (won tiebreaker: ${{tiebreaker}})`;
+                        qualification = `Победитель дивизиона (победа по tiebreaker: ${{tiebreaker}})`;
                     }}
                     
                     divisionWinners.push({{
@@ -1226,12 +1226,12 @@ def create_simulator_html(teams_info, games):
                     const teamsToAdd = rankedTeams.slice(0, spotsRemaining);
                     
                     teamsToAdd.forEach((t, idx) => {{
-                        let qualification = 'Wild card';
+                        let qualification = 'Wild Card';
                         
                         if (idx === 0 && tiebreakerInfo && tiedTeams.length > 1) {{
-                            qualification = `Wild card (won tiebreaker: ${{tiebreakerInfo}})`;
+                            qualification = `Wild Card (победа по tiebreaker: ${{tiebreakerInfo}})`;
                         }} else if (idx === 0 && tiedTeams.length > 2 && !tiebreakerInfo) {{
-                            qualification = `Wild card (won ${{tiedTeams.length}}-team tiebreaker)`;
+                            qualification = `Wild Card (победа по tiebreaker среди ${{tiedTeams.length}} команд)`;
                         }}
                         
                         wildCards.push({{
@@ -1262,15 +1262,15 @@ def create_simulator_html(teams_info, games):
                         
                         if (divWinner && divWinner.team !== team) {{
                             if (Math.abs(stats[team].win_pct - stats[divWinner.team].win_pct) < 0.001) {{
-                                const qualMatch = divWinner.qualification.match(/won tiebreaker: (.+)\\)/);
+                                const qualMatch = divWinner.qualification.match(/победа по tiebreaker: (.+)\\)/);
                                 if (qualMatch) {{
-                                    reason = `Lost division to ${{divWinner.team}} (${{qualMatch[1]}})`;
+                                    reason = `Уступили в дивизионе команде ${{divWinner.team}} (${{qualMatch[1]}})`;
                                 }} else {{
-                                    reason = `Lost division to ${{divWinner.team}}`;
+                                    reason = `Уступили в дивизионе команде ${{divWinner.team}}`;
                                 }}
                             }} else {{
                                 const winDiff = stats[divWinner.team].W - stats[team].W;
-                                reason = `${{winDiff}} game${{winDiff !== 1 ? 's' : ''}} behind ${{divWinner.team}} in division`;
+                                reason = `Отставание от ${{divWinner.team}} в дивизионе: ${{winDiff}}`;
                             }}
                         }}
                         
@@ -1281,15 +1281,15 @@ def create_simulator_html(teams_info, games):
                             if (stats[team].win_pct < wcWinPct) {{
                                 const winDiff = stats[lastWC.team].W - stats[team].W;
                                 if (reason) reason += '; ';
-                                reason += `${{winDiff}} game${{winDiff !== 1 ? 's' : ''}} behind wild card (${{lastWC.team}}: ${{lastWC.record}})`;
+                                reason += `Отставание от последней команды Wild Card (${{lastWC.team}}: ${{lastWC.record}}): ${{winDiff}}`;
                             }} else if (Math.abs(stats[team].win_pct - wcWinPct) < 0.001) {{
                                 if (reason) reason += '; ';
-                                reason += `Lost wild card tiebreaker`;
+                                reason += `Уступили по tiebreaker за место Wild Card`;
                             }}
                         }}
                         
                         if (!reason) {{
-                            reason = 'Insufficient record for playoffs';
+                            reason = 'Баланс не позволил выйти в плей-офф';
                         }}
                         
                         eliminated[conf].push({{
@@ -1345,7 +1345,7 @@ def create_simulator_html(teams_info, games):
                 const playoffHeader = document.createElement('h4');
                 playoffHeader.style.marginBottom = '15px';
                 playoffHeader.style.color = '#10b981';
-                playoffHeader.textContent = '✓ Playoff Teams';
+                playoffHeader.textContent = '✓ Участники плей-офф';
                 container.appendChild(playoffHeader);
                 
                 playoffSeeds[conf].forEach((seed, index) => {{
@@ -1374,9 +1374,9 @@ def create_simulator_html(teams_info, games):
                             <span>${{seed.team}}${{divLabel}}</span>
                         </div>
                         <div style="font-size: 11px; color: #64748b; margin-top: 4px;">
-                            Div: ${{seed.divRecord}} | Conf: ${{seed.confRecord}}
+                            Дивизион: ${{seed.divRecord}} | Конференция: ${{seed.confRecord}}
                         </div>
-                        <div class="qualification-info">✓ ${{seed.qualification || 'Qualified'}}</div>
+                        <div class="qualification-info">✓ ${{seed.qualification || 'Выход в плей-офф'}}</div>
                         ${{seedingReasonHtml}}
                     `;
                     container.appendChild(seedDiv);
@@ -1387,7 +1387,7 @@ def create_simulator_html(teams_info, games):
                     elimHeader.style.marginTop = '25px';
                     elimHeader.style.marginBottom = '15px';
                     elimHeader.style.color = '#ef4444';
-                    elimHeader.textContent = '✗ Eliminated Teams';
+                    elimHeader.textContent = '✗ Команды вне плей-офф';
                     container.appendChild(elimHeader);
                     
                     eliminated[conf].sort((a, b) => {{
@@ -1408,7 +1408,7 @@ def create_simulator_html(teams_info, games):
                                 <span>${{team.team}}</span>
                             </div>
                             <div style="font-size: 11px; color: #64748b; margin-top: 4px;">
-                                Div: ${{team.divRecord}} | Conf: ${{team.confRecord}}
+                                Дивизион: ${{team.divRecord}} | Конференция: ${{team.confRecord}}
                             </div>
                             <div class="elimination-info">❌ ${{team.reason}}</div>
                         `;

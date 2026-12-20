@@ -39,13 +39,13 @@ test.describe('Current-cycle publication', () => {
       ]));
     });
     for (const [label, mine, theirs] of [
-      ['Offense vs defense', rates[team][0], rates[opponent][1]],
-      ['Defense vs offense', rates[team][1], rates[opponent][0]],
+      ['Нападение против защиты', rates[team][0], rates[opponent][1]],
+      ['Защита против нападения', rates[team][1], rates[opponent][0]],
     ]) {
-      const row = page.locator('.metric-row').filter({ hasText: label + ' · yards per game' });
+      const row = page.locator('.metric-row').filter({ hasText: label + ' · ярды за игру' });
       await expect(row).toBeVisible();
-      if (mine !== null) await expect(row).toContainText('You: ' + mine);
-      if (theirs !== null) await expect(row).toContainText('Them: ' + theirs);
+      if (mine !== null) await expect(row).toContainText('Вы: ' + mine);
+      if (theirs !== null) await expect(row).toContainText('Соперник: ' + theirs);
     }
     await page.goBack();
     await expect(page.locator('#team')).toHaveValue(team);
@@ -86,8 +86,8 @@ test.describe('Current-cycle publication', () => {
     expect(result.actual).toEqual(result.expected);
     expect(result.complete).toBe(true);
     expect(result.unavailableZero).toBe(false);
-    await expect(page.locator('[data-performance-summary]')).toContainText(`excludes ${result.excluded} Force Win games`);
-    await expect(page.locator('[data-performance-summary]')).toContainText('Official standings');
+    await expect(page.locator('[data-performance-summary]')).toContainText(`исключены матчи с Force Win (${result.excluded})`);
+    await expect(page.locator('[data-performance-summary]')).toContainText('Официальная таблица');
   });
   test('playoff table labels the active snapshot week', async ({ page, request }) => {
     const response = await request.get('/docs/data/import_metadata.json');
@@ -95,9 +95,9 @@ test.describe('Current-cycle publication', () => {
     test.skip(metadata.completedThroughWeek === 0, 'Regular-season results are pending.');
     await page.goto('/docs/playoff_race_table.html');
     await expect(page.locator('.subtitle')).toHaveText(
-      `Week ${metadata.completedThroughWeek} Standings & Playoff Probabilities`
+      `Неделя ${metadata.completedThroughWeek} · Турнирная таблица и вероятности выхода в плей-офф`
     );
-    await expect(page).toHaveTitle(`MEGA League Playoff Race - Week ${metadata.completedThroughWeek}`);
+    await expect(page).toHaveTitle(`Гонка за плей-офф MEGA League - Неделя ${metadata.completedThroughWeek}`);
   });
 
   for (const dashboard of [
@@ -134,16 +134,16 @@ test.describe('Current-cycle publication', () => {
     await expect(page.locator('#tbody tr').first()).toBeVisible({ timeout: 15_000 });
     await expect(page.locator('#error')).toHaveText('');
     await expect(page.locator('#elo-source-label')).toContainText(
-      metadata.eloSourceWeek === 0 ? 'season-opening ratings' : `Week ${metadata.eloSourceWeek}`
+      metadata.eloSourceWeek === 0 ? 'на начало сезона' : `неделя ${metadata.eloSourceWeek}`
     );
     if ([1, 2].includes(metadata.seasonNumber)) {
       const teams = await page.locator('#tbody tr').count();
-      await page.getByText('Opponents', { exact: true }).click();
+      await page.getByText('Соперники', { exact: true }).click();
       const colors = await page.locator('#opp-tbody .opp-badge').evaluateAll(
         badges => new Set(badges.map(badge => (badge as HTMLElement).style.backgroundColor)).size
       );
       expect(colors).toBeGreaterThan(1);
-      await page.getByText('Scatter', { exact: true }).click();
+      await page.getByText('График', { exact: true }).click();
       const scatter = page.locator('#scatter-root svg');
       await expect(scatter.locator('.pt')).toHaveCount(teams);
       expect(await scatter.evaluate((svg: SVGSVGElement) => {
@@ -164,16 +164,16 @@ test.describe('Current-cycle publication', () => {
     await page.goto('/docs/matchup_gameplan.html');
     await expect(page.locator('#my-team-select option')).not.toHaveCount(0);
     await expect(page.locator('#opp-team-select option')).not.toHaveCount(0);
-    await expect(page.locator('#matchup-overview')).not.toContainText('Error loading');
+    await expect(page.locator('#matchup-overview')).not.toContainText('Не удалось загрузить');
   });
 
   test('season-opening navigation shows the schedule and pending reports', async ({ page, request }) => {
     const metadata = await (await request.get('/docs/data/import_metadata.json')).json();
     test.skip(metadata.completedThroughWeek !== 0, 'The regular season has results.');
     await page.goto('/index.html');
-    await expect(page.getByRole('heading', { name: new RegExp(`Season ${metadata.seasonNumber}`) })).toBeVisible();
+    await expect(page.getByRole('heading', { name: new RegExp(`Сезон ${metadata.seasonNumber}`) })).toBeVisible();
     await expect(page.locator(`a[href="docs/sos_season${metadata.seasonNumber}.html"]`)).toBeVisible();
-    await expect(page.getByText('Regular-season statistics and playoff reports will be available after games are played.')).toBeVisible();
+    await expect(page.getByText('Статистика регулярки и прогнозы плей-офф появятся после первых матчей.')).toBeVisible();
     await expect(page.locator('a[href="docs/playoff_race_table.html"]')).toHaveCount(0);
   });
 
@@ -214,7 +214,7 @@ test.describe('Current-cycle publication', () => {
     }));
     await page.route('**/docs/data/data_manifest.json', route => route.fulfill({ status: 404, body: 'missing manifest' }));
     await page.goto('/docs/team_player_usage.html');
-    await expect(page.locator('#error')).toContainText(/Error loading usage data: Data manifest request failed/);
+    await expect(page.locator('#error')).toContainText(/Не удалось загрузить данные по игрокам: Ошибка загрузки манифеста/);
   });
 
   test('shared Season 1 and 2 shell resolves ELO module under a project subpath', async ({ page, baseURL }) => {
@@ -257,8 +257,8 @@ test.describe('Current-cycle publication', () => {
 
     for (const season of [1, 2]) {
       await page.goto(new URL(`/league/docs/sos_season${season}.html`, baseURL).href);
-      await expect(page.locator('#error')).toContainText(`This page is for Season ${season}`);
-      await expect(page.locator('#error')).toContainText('active data is Madden 27 Season 5');
+      await expect(page.locator('#error')).toContainText(`Страница для сезона ${season}`);
+      await expect(page.locator('#error')).toContainText('данные Madden 27 за сезон 5');
     }
     expect(requestedModules).toContain('/league/docs/shared/elo_sos.js');
     expect(requestedModules).not.toContain('/league/docs/elo_sos.js');

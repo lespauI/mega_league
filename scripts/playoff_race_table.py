@@ -220,7 +220,7 @@ def get_playoff_tooltip(playoff_prob, team_name, team_data):
     return f'''<div class="prob-tooltip">
         <strong>Вероятность выхода в плей-офф: {format_probability(playoff_prob)}</strong><br><br>
         Рассчитано методом Монте-Карло (10 000 симуляций):<br>
-        • Текущий счёт: {record_str}<br>
+        • Текущий баланс: {record_str}<br>
         • Осталось игр: {remaining}<br>
         • В {format_probability(playoff_prob)} симуляций команда попала в топ-7 конференции<br><br>
         Сила команды: 70% Win% + 30% SoS (без Force Win). Вероятность — отношение силы команды к сумме сил, в пределах 25–75%.
@@ -244,19 +244,19 @@ def get_division_tooltip(div_prob, team_name, div_teams, probabilities):
         return f'''<div class="prob-tooltip">
             <strong>Вероятность победы в дивизионе: {format_probability(div_prob)}</strong><br><br>
             Рассчитано методом Монте-Карло (10 000 симуляций):<br>
-            • Текущий счёт: {record_str}<br>
+            • Текущий баланс: {record_str}<br>
             • Лидер дивизиона<br>
             • В {format_probability(div_prob)} симуляций команда выиграла дивизион<br><br>
-            Учитывается расписание, сила команд и тайбрейкеры.
+            Учитывается расписание, сила команд и tiebreakers.
         </div>'''
     else:
         return f'''<div class="prob-tooltip">
             <strong>Вероятность победы в дивизионе: {format_probability(div_prob)}</strong><br><br>
             Рассчитано методом Монте-Карло (10 000 симуляций):<br>
-            • Текущий счёт: {record_str}<br>
+            • Текущий баланс: {record_str}<br>
             • Лидер: {leader_name} ({leader_record_str}, {format_probability(leader_prob)})<br>
             • В {format_probability(div_prob)} симуляций команда выиграла дивизион<br><br>
-            Учитывается расписание, сила команд и тайбрейкеры.
+            Учитывается расписание, сила команд и tiebreakers.
         </div>'''
 
 def get_bye_tooltip(bye_prob, team_name, probabilities):
@@ -264,33 +264,32 @@ def get_bye_tooltip(bye_prob, team_name, probabilities):
     
     if bye_prob == 0:
         return f'''<div class="prob-tooltip">
-            <strong>Вероятность первого раунда бай: 0%</strong><br><br>
+            <strong>Вероятность bye в первом раунде: 0%</strong><br><br>
             Рассчитано методом Монте-Карло (10 000 симуляций):<br>
-            • Текущий счёт: {team_wins} побед<br>
-            • В 0% симуляций команда была посевом #1<br><br>
-            Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде.
+            • Текущий баланс: {team_wins} побед<br>
+            • В 0% симуляций команда получила первый seed<br><br>
+            Только команда с первым seed в конференции получает bye в первом раунде.
         </div>'''
     
     return f'''<div class="prob-tooltip">
-        <strong>Вероятность первого раунда бай: {format_probability(bye_prob)}</strong><br><br>
+        <strong>Вероятность bye в первом раунде: {format_probability(bye_prob)}</strong><br><br>
         Рассчитано методом Монте-Карло (10 000 симуляций):<br>
-        • Текущий счёт: {team_wins} побед<br>
-        • В {format_probability(bye_prob)} симуляций команда была посевом #1<br><br>
-        Только команда с лучшим рекордом в конференции (посев #1) получает бай в первом раунде плей-офф.
+        • Текущий баланс: {team_wins} побед<br>
+        • В {format_probability(bye_prob)} симуляций команда получила первый seed<br><br>
+        Только команда с первым seed в конференции получает bye в первом раунде плей-офф.
     </div>'''
 
 def get_superbowl_tooltip(sb_prob):
     return f'''<div class="prob-tooltip">
-        <strong>Выход в Супербоул: {format_probability(sb_prob)}</strong><br><br>
-        Это шанс выиграть свою конференцию и выйти в СБ, а не стать чемпионом лиги.<br><br>
+        <strong>Выход в Super Bowl: {format_probability(sb_prob)}</strong><br><br>
+        Вероятность победы в финале конференции.<br><br>
         <b>10 000 симуляций сезона и плей-офф:</b><br>
-        • Сила = 70% доли побед + 30% сложности сыгранного расписания; Force Win исключены.<br>
+        • Сила команды складывается из доли побед (70%) и сложности сыгранного расписания (30%). Матчи с Force Win исключены.<br>
         • Шанс победы в матче = сила команды / сумма сил соперников, в пределах 25–75%.<br>
         • Дома отношение шансов победы к поражению умножается на 1,54 — эквивалент +75 ELO. Итоговая вероятность также ограничена 25–75%.<br>
-        • В каждой конференции 7 участников; только посев #1 пропускает первый раунд. Затем применяется перепосев.<br>
-        • Победитель финала конференции выходит в СБ. Сам Супербоул не разыгрывается.<br><br>
-        Сумма шансов: 100% в AFC и 100% в NFC (до округления). 0% означает отсутствие выходов в выборке.<br>
-        Это оценка модели, а не гарантия результата.
+        • Из каждой конференции выходят семь команд. Команда с первым seed получает bye, затем применяется reseeding.<br>
+        • Симуляция заканчивается финалом конференции.<br><br>
+        До округления сумма вероятностей в каждой конференции составляет 100%. Значение 0% означает, что команда ни разу не вышла в Super Bowl в этих симуляциях.
     </div>'''
 
 def get_rank_class(rank):
@@ -306,11 +305,11 @@ def create_html_table(afc_divs, nfc_divs, probabilities, superbowl_probabilities
     html = []
     
     html.append('''<!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MEGA League Playoff Race - ''' + (f'Week {week}' if week is not None else 'Current Standings') + '''</title>
+    <title>Гонка за плей-офф MEGA League - ''' + (f'Неделя {week}' if week is not None else 'Текущая таблица') + '''</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { 
@@ -703,10 +702,10 @@ def create_html_table(afc_divs, nfc_divs, probabilities, superbowl_probabilities
 <body>
     <div class="container">
         <div class="header">
-            <a id="home-link" href="../index.html">MEGA League home</a>
-            <h1>🏈 MEGA League Playoff Race</h1>
-            <div class="subtitle">''' + (f'Week {week}' if week is not None else 'Current') + ''' Standings & Playoff Probabilities</div>
-            <div class="updated">Updated ''' + now.strftime('%b %d, %Y at %I:%M %p ET') + '''</div>
+            <a id="home-link" href="../index.html">На главную MEGA League</a>
+            <h1>🏈 Гонка за плей-офф MEGA League</h1>
+            <div class="subtitle">''' + (f'Неделя {week} · ' if week is not None else '') + '''Турнирная таблица и вероятности выхода в плей-офф</div>
+            <div class="updated">Обновлено ''' + now.strftime('%d.%m.%Y в %H:%M ET') + '''</div>
         </div>
 
         <div class="conferences-wrapper">
@@ -715,17 +714,17 @@ def create_html_table(afc_divs, nfc_divs, probabilities, superbowl_probabilities
     for conf_name, divs in [('AFC', afc_divs), ('NFC', nfc_divs)]:
         html.append(f'        <div class="conference-section">')
         html.append(f'            <div class="conference-header">{conf_name}</div>')
-        html.append(f'            <div class="table-scroll" tabindex="0" role="region" aria-label="{conf_name} standings and probability table"><table>')
+        html.append(f'            <div class="table-scroll" tabindex="0" role="region" aria-label="{conf_name} — турнирная таблица и вероятности"><table>')
         html.append('                <thead>')
         html.append('                    <tr>')
-        html.append('                        <th>DIV.</th>')
-        html.append('                        <th>TEAM</th>')
-        html.append('                        <th>RECORD</th>')
+        html.append('                        <th>Дивизион</th>')
+        html.append('                        <th>Команда</th>')
+        html.append('                        <th>Баланс</th>')
         html.append('                        <th>SOS</th>')
-        html.append('                        <th>MAKE PLAYOFFS</th>')
-        html.append('                        <th>WIN DIVISION</th>')
-        html.append('                        <th>ROUND 1 BYE</th>')
-        html.append('                        <th>MAKE SUPER BOWL</th>')
+        html.append('                        <th>Выход в плей-офф</th>')
+        html.append('                        <th>Победа в дивизионе</th>')
+        html.append('                        <th>Bye в первом раунде</th>')
+        html.append('                        <th>Выход в Super Bowl</th>')
         html.append('                    </tr>')
         html.append('                </thead>')
         html.append('                <tbody>')
@@ -768,12 +767,12 @@ def create_html_table(afc_divs, nfc_divs, probabilities, superbowl_probabilities
                 remaining_opps = team_data.get('remaining_opponents', [])
                 if remaining_opps:
                     tooltip_html = '<div class="sos-tooltip">'
-                    tooltip_html += '<div class="tooltip-title">Remaining Schedule</div>'
+                    tooltip_html += '<div class="tooltip-title">Оставшиеся матчи</div>'
                     sorted_opps = sorted(remaining_opps, key=lambda x: x['week'])
                     for opp in sorted_opps:
                         rank_class = get_rank_class(opp["rank"])
                         tooltip_html += f'<div class="opponent-row">'
-                        tooltip_html += f'<span class="opponent-name">Week {opp["week"]}: {opp["name"]}</span>'
+                        tooltip_html += f'<span class="opponent-name">Неделя {opp["week"]}: {opp["name"]}</span>'
                         tooltip_html += f'<span class="opponent-details {rank_class}">#{opp["rank"]}</span>'
                         tooltip_html += '</div>'
                     tooltip_html += '</div>'
@@ -809,7 +808,7 @@ def create_html_table(afc_divs, nfc_divs, probabilities, superbowl_probabilities
     
     html.append('''
         <div class="legend">
-            <div class="legend-title">Probability Scale</div>
+            <div class="legend-title">Шкала вероятностей</div>
             <div class="legend-items">
                 <div class="legend-item">
                     <div class="legend-color prob-100"></div>
@@ -817,7 +816,7 @@ def create_html_table(afc_divs, nfc_divs, probabilities, superbowl_probabilities
                 </div>
                 <div class="legend-item">
                     <div class="legend-color prob-90-99"></div>
-                    <span>90% to &lt;100%</span>
+                    <span>90% до &lt;100%</span>
                 </div>
                 <div class="legend-item">
                     <div class="legend-color prob-75-89"></div>
@@ -837,7 +836,7 @@ def create_html_table(afc_divs, nfc_divs, probabilities, superbowl_probabilities
                 </div>
                 <div class="legend-item">
                     <div class="legend-color prob-1-9"></div>
-                    <span>&gt;0% to &lt;10%</span>
+                    <span>&gt;0% до &lt;10%</span>
                 </div>
                 <div class="legend-item">
                     <div class="legend-color prob-0"></div>
@@ -845,7 +844,7 @@ def create_html_table(afc_divs, nfc_divs, probabilities, superbowl_probabilities
                 </div>
             </div>
             <div style="margin-top: 12px; font-size: 0.75em; color: #666;">
-                Percentages show how often each outcome occurred in the model. A display of 0% or 100% describes the simulation sample.
+                Проценты показывают частоту исхода в симуляциях. Даже 0% и 100% относятся только к этой выборке.
             </div>
         </div>
     </div>

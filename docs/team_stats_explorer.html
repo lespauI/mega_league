@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Team Statistics Explorer</title>
+  <title>Статистика команд</title>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="shared/data.js"></script>
   <script src="shared/metrics.js"></script>
@@ -60,7 +60,7 @@
         }
         redraw();
       } catch (error) {
-        document.querySelector('#error').textContent = `Error loading chart data: ${error.message}`;
+        document.querySelector('#error').textContent = `Не удалось загрузить данные графиков: ${error.message}`;
       }
     }
 
@@ -68,12 +68,12 @@
   </script>
 </head>
 <body class="chart-page">
-  <a class="mega-home" href="../index.html">League home</a>
-  <p data-performance-summary role="status" class="chart-policy">Loading performance policy…</p>
+  <a class="mega-home" href="../index.html">На главную</a>
+  <p data-performance-summary role="status" class="chart-policy">Загружаем правила учёта статистики…</p>
   <main class="container">
-    <h1>Team Statistics Explorer</h1>
+    <h1>Статистика команд</h1>
     <p id="chart-period" class="subtitle"></p>
-    <p class="subtitle">Compare performance win percentage with season-to-date team metrics. A linear fit summarizes the values in the current export.</p>
+    <p class="subtitle">Сравните процент побед в учтённых играх с показателями команд с начала сезона. Прямая на графике показывает линейную связь по текущим данным.</p>
     <p id="error" role="alert"></p>
     <div id="root"></div>
   </main>

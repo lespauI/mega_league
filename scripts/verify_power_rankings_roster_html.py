@@ -143,11 +143,11 @@ def verify_phase4_enhancements(html_text: str, csv_path: str) -> None:
     # each major unit and to how dev traits and normalization work so
     # the explanation matches the scoring implementation.
     required_units = [
-        "off pass",
-        "off run",
-        "pass coverage",
-        "pass rush",
-        "run defense",
+        "пасовая атака",
+        "выносная атака",
+        "каверидж",
+        "пас-раш",
+        "защита против выноса",
     ]
     for token in required_units:
         if token not in lower:
@@ -164,7 +164,7 @@ def verify_phase4_enhancements(html_text: str, csv_path: str) -> None:
         )
         sys.exit(1)
 
-    if "normalization method" not in lower and "normalized" not in lower:
+    if "метод нормализации" not in lower:
         print(
             "error: methodology section is missing reference to normalization method",
             file=sys.stderr,
@@ -210,7 +210,7 @@ def verify_phase4_enhancements(html_text: str, csv_path: str) -> None:
         idx = html_text.find(narrative_marker)
         window = html_text[idx : idx + 2000]
         # Require both strengths and weaknesses labels to appear near the narrative.
-        if "Strengths" not in window or "Weaknesses" not in window:
+        if "Сильные стороны" not in window or "Слабые стороны" not in window:
             print(
                 f"error: narrative for team '{abbr}' is missing strengths/weaknesses text",
                 file=sys.stderr,

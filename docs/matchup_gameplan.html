@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Matchup Gameplan Advisor</title>
+  <title>Подготовка к матчу</title>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="shared/data.js"></script>
   <link rel="stylesheet" href="shared/league.css">
@@ -290,84 +290,83 @@
 </head>
 <body>
   <a class="mega-home" href="../index.html">← MEGA League</a>
-  <div data-performance-summary role="status" style="margin:12px;padding:10px;border:1px solid #777;border-radius:6px;font:13px system-ui">Loading performance policy…</div>
+  <div data-performance-summary role="status" style="margin:12px;padding:10px;border:1px solid #777;border-radius:6px;font:13px system-ui">Загружаем данные об играх…</div>
   <div class="container">
-    <h1>Matchup Gameplan Advisor</h1>
-    <p class="subtitle">Compare two teams using regular-season games. Add recent form to see their last four results and scoring rates.</p>
+    <h1>Подготовка к матчу</h1>
+    <p class="subtitle">Сравните команды по матчам регулярного сезона. Чтобы оценить текущую форму, добавьте результаты последних четырёх игр.</p>
 
     <div class="controls">
       <label>
-        My team:
+        Моя команда
         <select id="my-team-select">
-          <option value="">Select team…</option>
+          <option value="">Выберите команду…</option>
         </select>
       </label>
       <label>
-        Opponent:
+        Соперник
         <select id="opp-team-select">
-          <option value="">Select team…</option>
+          <option value="">Выберите команду…</option>
         </select>
       </label>
-      <button type="button" id="swap-teams-btn">Swap</button>
+      <button type="button" id="swap-teams-btn">Поменять</button>
       <fieldset>
-        <legend>Scoring and record</legend>
-        <label><input type="radio" name="window-mode" value="season" checked> Full season</label>
-        <label><input type="radio" name="window-mode" value="recent4"> Include last 4 games</label>
+        <legend>Результаты и очки</legend>
+        <label><input type="radio" name="window-mode" value="season" checked> Весь сезон</label>
+        <label><input type="radio" name="window-mode" value="recent4"> Добавить последние 4 игры</label>
       </fieldset>
     </div>
 
     <details class="panel" open>
-      <summary>Matchup Overview</summary>
+      <summary>Сравнение команд</summary>
       <div class="panel-body" id="matchup-overview">
         <div class="empty-state">
-          Select both <em>My team</em> and <em>Opponent</em> to see the matchup overview.
+          Выберите свою команду и соперника.
         </div>
       </div>
     </details>
 
-    <!-- Placeholders for later phases so the layout is ready -->
     <details class="panel" open>
-      <summary>Your Offense vs Their Defense</summary>
+      <summary>Ваше нападение против защиты соперника</summary>
       <div class="panel-body" id="offense-vs-defense">
         <div class="empty-state muted">
-          Detailed offense/defense matchup panels will appear here in Phase 2.
+          Выберите обе команды.
         </div>
       </div>
     </details>
 
     <details class="panel" open>
-      <summary>Your Defense vs Their Offense</summary>
+      <summary>Ваша защита против нападения соперника</summary>
       <div class="panel-body" id="defense-vs-offense">
         <div class="empty-state muted">
-          Defensive matchup breakdowns will be added in Phase 2.
+          Выберите обе команды.
         </div>
       </div>
     </details>
 
     <details class="panel">
-      <summary>Tendencies & Usage</summary>
+      <summary>Стиль игры и роли игроков</summary>
       <div class="panel-body" id="tendencies">
         <div class="empty-state muted">
-          Player usage and identity summaries will be wired up in Phase 2.
+          Выберите обе команды.
         </div>
       </div>
     </details>
 
     <details class="panel">
-      <summary>Gameplan Suggestions</summary>
+      <summary>План на игру</summary>
       <div class="panel-body" id="suggestions">
         <div class="empty-state muted">
-          Choose both teams to see suggestions.
+          Выберите команды, чтобы увидеть рекомендации.
         </div>
       </div>
     </details>
     <details class="panel">
-      <summary>Sources and definitions</summary>
+      <summary>Источники и методика</summary>
       <div class="panel-body">
-        Team yards per game come from team box scores. Passing and rushing efficiency and turnover totals use player stats.
-        Receiving shares count catches. The leaders need five catches or ten carries to qualify.
-        The comparison uses the full regular season unless marked recent. Suggestions are based on league-relative results and can be unstable early in the season.
-        <p>Source files include <code>team_rankings_stats.csv</code>, <code>team_aggregated_stats.csv</code> and <code>team_player_usage.csv</code>. Refresh them together with <code>python3 scripts/run_all_stats.py</code> after a full build.</p>
+        Ярды за игру берём из командных протоколов. Эффективность паса и выноса, а также потери считаем по статистике игроков.
+        Доли считаем по приёмам. В число лидеров попадают игроки с минимум пятью приёмами или десятью выносами.
+        По умолчанию учитывается весь регулярный сезон. Советы основаны на сравнении со средними показателями лиги. В начале сезона выборка мала.
+        <p>Файлы данных: <code>team_rankings_stats.csv</code>, <code>team_aggregated_stats.csv</code> и <code>team_player_usage.csv</code>.</p>
       </div>
     </details>
   </div>

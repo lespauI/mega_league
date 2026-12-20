@@ -205,11 +205,10 @@ class HtmlReportIncludesSorterTests(unittest.TestCase):
             html_bytes = out_path.read_bytes()
             html = html_bytes.decode("utf-8")
 
-        # Captured from the original monolithic renderer before extraction.
-        # This locks the generated report bytes for this fixed fixture.
+        # Lock the generated Russian report for this fixed fixture.
         self.assertEqual(
             hashlib.sha256(html_bytes).hexdigest(),
-            "720e2701a4eece30859f9bda39e14ff276780fef35691eab08a61ba926153da2",
+            "d1f5cb9300c34ddb8c6fd5774d4401f04e5997ffcd13036adab38df97cf077ef",
         )
 
         # The roster power rankings page should include the simple

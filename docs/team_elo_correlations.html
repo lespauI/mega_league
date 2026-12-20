@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Team ELO Correlations</title>
+  <title>Рейтинг ELO и показатели команд</title>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="shared/data.js"></script>
   <script src="shared/metrics.js"></script>
@@ -42,7 +42,7 @@
       const { loadCurrentElo } = await import('./shared/elo.js');
       const [rows, {byTeam, sourceWeek}] = await Promise.all([loadCsv('team_stats'), loadCurrentElo(d3.csvParse)]);
       for (const row of rows) row.elo = byTeam.get(row.team) ?? null;
-      document.querySelector('#source-week').textContent = `ELO source: Week ${sourceWeek}.`;
+      document.querySelector('#source-week').textContent = `ELO на неделю ${sourceWeek}.`;
       const rankKeys = {
         elo: 'elo_rank',
         win_pct: 'win_rank',
@@ -71,7 +71,7 @@
         }
         redraw();
       } catch (error) {
-        document.querySelector('#error').textContent = `Error loading chart data: ${error.message}`;
+        document.querySelector('#error').textContent = `Не удалось загрузить данные графиков: ${error.message}`;
       }
     }
 
@@ -79,12 +79,12 @@
   </script>
 </head>
 <body class="chart-page">
-  <a class="mega-home" href="../index.html">League home</a>
-  <p data-performance-summary role="status" class="chart-policy">Loading performance policy…</p>
+  <a class="mega-home" href="../index.html">На главную</a>
+  <p data-performance-summary role="status" class="chart-policy">Загружаем правила учёта статистики…</p>
   <main class="container">
-    <h1>Team ELO Correlations</h1>
+    <h1>Рейтинг ELO и показатели команд</h1>
     <p id="chart-period" class="subtitle"></p>
-    <p class="subtitle">Compare regular-season performance with the declared ELO snapshot. ELO and performance can cover different periods.</p>
+    <p class="subtitle">Сравните показатели регулярного сезона со снимком рейтинга ELO. Показатели и рейтинг могут относиться к разным периодам.</p>
     <p id="source-week" class="subtitle"></p>
     <p id="error" role="alert"></p>
     <div id="root"></div>

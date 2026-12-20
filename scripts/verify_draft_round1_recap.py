@@ -50,7 +50,7 @@ def verify_round1(html: str) -> list[str]:
         errs.append("round1: expected at least one r1-card entry")
 
     # Extract picks and ensure ascending order
-    picks = [int(x) for x in re.findall(r"<div\s+class=\"pick\">\s*Pick\s+(\d+)\s*</div>", block, re.I)]
+    picks = [int(x) for x in re.findall(r"<div\s+class=\"pick\">\s*(?:Pick|Пик)\s+(\d+)\s*</div>", block, re.I)]
     if picks:
         if picks != sorted(picks):
             errs.append(f"round1: picks not sorted ascending: {picks}")

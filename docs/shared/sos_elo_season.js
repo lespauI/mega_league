@@ -117,7 +117,7 @@
       const avgX = x(leagueAvg);
       g.append('line').attr('x1', avgX).attr('x2', avgX).attr('y1', 0).attr('y2', rowH * data.length)
         .attr('stroke', '#999').attr('stroke-dasharray', '6,4').attr('stroke-width', 1.5);
-      holder.append('p').text('League average · ' + fmt3(leagueAvg));
+      holder.append('p').text('Среднее по лиге · ' + fmt3(leagueAvg));
 
 
       const bar = g.selectAll('.bar').data(data, d => d.team).join('g').attr('class','bar')
@@ -130,7 +130,7 @@
         .attr('height', y.bandwidth())
         .attr('fill', d => (+d.plus_minus_vs_avg >= 0) ? 'var(--red)' : 'var(--blue)')
         .attr('opacity', 0.75);
-      bindTooltip(bar, d => `${d.team} · #${d.rank} · ${d.games} games · Avg opponent ELO ${fmt3(d.avg_opp_elo)} · Δ ${fmt3(d.plus_minus_vs_avg)}`);
+      bindTooltip(bar, d => `${d.team} · #${d.rank} · Игр: ${d.games} · Средний ELO соперников ${fmt3(d.avg_opp_elo)} · Δ ${fmt3(d.plus_minus_vs_avg)}`);
 
       const labels = svg.append('g').attr('transform', `translate(3,${margin.top})`);
       const lab = labels.selectAll('.label').data(data, d => d.team).join('g').attr('class','label')
@@ -173,19 +173,19 @@
 
       loadData().then(({ rows: allRows, conferences, divisionsByConf, allDivisions, scheduleMap, sourceWeek, cycle }) => {
         document.getElementById('elo-source-label').textContent =
-          `${cycle.edition} Season ${cycle.displaySeason}; ELO source: ${sourceWeek === 0 ? 'season-opening ratings' : `Week ${sourceWeek}+`}.`;
+          `${cycle.edition} · Сезон ${cycle.displaySeason} · ELO: ${sourceWeek === 0 ? 'на начало сезона' : `неделя ${sourceWeek}+`}.`;
         // Default active tab
         activate('table-view');
 
         // TABLE INIT
         const confSel = d3.select('#t_conf');
         const divSel = d3.select('#t_div');
-        confSel.append('option').attr('value','ALL').text('All Conferences');
+        confSel.append('option').attr('value','ALL').text('Все конференции');
         conferences.forEach(c => confSel.append('option').attr('value', c).text(c));
         function refreshDivisions() {
           const conf = confSel.property('value');
           divSel.selectAll('option').remove();
-          divSel.append('option').attr('value','ALL').text('All Divisions');
+          divSel.append('option').attr('value','ALL').text('Все дивизионы');
           const divs = conf==='ALL' ? Array.from(new Set([].concat(...Array.from(divisionsByConf.values())))).sort()
                                     : (divisionsByConf.get(conf) || []);
           divs.forEach(d => divSel.append('option').attr('value', d).text(d));
@@ -240,9 +240,9 @@
         const bConfSel = d3.select('#b_conf');
         const bDivSel = d3.select('#b_div');
         viewSel.selectAll('option').remove();
-        viewSel.append('option').attr('value','LEAGUE').text('League');
-        viewSel.append('option').attr('value','CONF').text('By Conference');
-        viewSel.append('option').attr('value','DIV').text('By Division');
+        viewSel.append('option').attr('value','LEAGUE').text('Вся лига');
+        viewSel.append('option').attr('value','CONF').text('По конференциям');
+        viewSel.append('option').attr('value','DIV').text('По дивизионам');
         bConfSel.selectAll('option').remove();
         conferences.forEach(c => bConfSel.append('option').attr('value', c).text(c));
         bDivSel.selectAll('option').remove();
@@ -257,19 +257,19 @@
           const root = d3.select('#bars-root');
           root.html('');
           const panel = root.append('div').attr('class','panel');
-          panel.append('div').attr('class','header').text(`Season ${cycle.displaySeason} — Strength of Schedule (Avg Opponent ELO)`);
+          panel.append('div').attr('class','header').text(`Сезон ${cycle.displaySeason} · сложность расписания по ELO соперников`);
           const chart = panel.append('div').attr('class','chart-wrap');
           const v = viewSel.property('value');
           if (v === 'LEAGUE') {
-            drawBars(chart, allRows, { title: 'League-wide (ordered by Rank)' });
+            drawBars(chart, allRows, { title: 'Вся лига (по месту в рейтинге)' });
           } else if (v === 'CONF') {
             const c = bConfSel.property('value');
             const rows = allRows.filter(r => String(r.conference||'').toUpperCase() === c);
-            drawBars(chart, rows, { title: `${c} (ordered by Rank)` });
+            drawBars(chart, rows, { title: `${c} (по месту в рейтинге)` });
           } else {
             const d = bDivSel.property('value');
             const rows = allRows.filter(r => String(r.division||'') === d);
-            drawBars(chart, rows, { title: `${d} (ordered by Rank)` });
+            drawBars(chart, rows, { title: `${d} (по месту в рейтинге)` });
           }
         }
         viewSel.on('change', () => { updateBarsVisibility(); redrawBars(); });
@@ -291,16 +291,16 @@
           .text(color => opponentColor.invertExtent(color).map(legendFormat).join('–'));
 
         const oTeam = d3.select('#o_team');
-        oTeam.append('option').attr('value','').text('All teams');
+        oTeam.append('option').attr('value','').text('Все команды');
         allRows.map(row => row.team).sort().forEach(name => oTeam.append('option').text(name));
         const oConfSel = d3.select('#o_conf');
         const oDivSel = d3.select('#o_div');
-        oConfSel.append('option').attr('value','ALL').text('All Conferences');
+        oConfSel.append('option').attr('value','ALL').text('Все конференции');
         conferences.forEach(c => oConfSel.append('option').attr('value', c).text(c));
         function refreshODivisions() {
           const conf = oConfSel.property('value');
           oDivSel.selectAll('option').remove();
-          oDivSel.append('option').attr('value','ALL').text('All Divisions');
+          oDivSel.append('option').attr('value','ALL').text('Все дивизионы');
           const divs = conf==='ALL' ? Array.from(new Set([].concat(...Array.from(divisionsByConf.values())))).sort()
                                     : (divisionsByConf.get(conf) || []);
           divs.forEach(d => oDivSel.append('option').attr('value', d).text(d));
@@ -351,15 +351,15 @@
         }
         redrawOppTable();
 
-        // SCATTER INIT (Own ELO vs SoS)
+        // SCATTER INIT (ELO команды vs SoS)
         const sConfSel = d3.select('#s_conf');
         const sDivSel = d3.select('#s_div');
-        sConfSel.append('option').attr('value','ALL').text('All Conferences');
+        sConfSel.append('option').attr('value','ALL').text('Все конференции');
         conferences.forEach(c => sConfSel.append('option').attr('value', c).text(c));
         function refreshSDivisions() {
           const conf = sConfSel.property('value');
           sDivSel.selectAll('option').remove();
-          sDivSel.append('option').attr('value','ALL').text('All Divisions');
+          sDivSel.append('option').attr('value','ALL').text('Все дивизионы');
           const divs = conf==='ALL' ? Array.from(new Set([].concat(...Array.from(divisionsByConf.values())))).sort()
                                     : (divisionsByConf.get(conf) || []);
           divs.forEach(d => sDivSel.append('option').attr('value', d).text(d));
@@ -397,10 +397,10 @@
           // Axis labels
           svg.append('text').attr('x', margin.left + innerW/2).attr('y', height - 6)
             .attr('text-anchor','middle').attr('fill','#555').attr('font-size',12)
-            .text('Own ELO');
+            .text('ELO команды');
           svg.append('text').attr('transform', `translate(14,${margin.top + innerH/2}) rotate(-90)`) 
             .attr('text-anchor','middle').attr('fill','#555').attr('font-size',12)
-            .text('SoS (Avg Opponent ELO)');
+            .text('SoS (средний ELO соперников)');
 
           // Averages
           const xAvg = d3.mean(data, d => +d.own_elo);
@@ -413,8 +413,8 @@
             .attr('x1', x(xAvg)).attr('x2', x(xAvg))
             .attr('y1', 0).attr('y2', innerH)
             .attr('stroke', '#9aa0a6').attr('stroke-dasharray', '6,4').attr('stroke-width', 1.5);
-          g.append('text').attr('class','avgLineLabel').attr('x', 6).attr('y', y(yAvg)-6).text('Avg Y ' + fmt1(yAvg));
-          g.append('text').attr('class','avgLineLabel').attr('x', x(xAvg)+6).attr('y', 12).text('Avg X ' + fmt1(xAvg));
+          g.append('text').attr('class','avgLineLabel').attr('x', 6).attr('y', y(yAvg)-6).text('Среднее Y ' + fmt1(yAvg));
+          g.append('text').attr('class','avgLineLabel').attr('x', x(xAvg)+6).attr('y', 12).text('Среднее X ' + fmt1(xAvg));
 
           // Parity line: schedule vs team ELO (slope 1 through averages)
           // Equation in data space: y = (x - xAvg) + yAvg
@@ -454,10 +454,12 @@
           const node = g.selectAll('.pt').data(data, d => d.team).join('g').attr('class','pt')
             .attr('transform', d => `translate(${x(+d.own_elo)},${y(+d.avg_opp_elo)})`);
 
-          node.append('circle')
-            .attr('r', 12)
-            .attr('fill', d => (+d.avg_opp_elo) >= (m*+d.own_elo + b) ? 'var(--red)' : 'var(--blue)')
-            .attr('opacity', 0.20);
+          node.append('rect')
+            .attr('x', -16).attr('y', -16).attr('width', 32).attr('height', 32).attr('rx', 4)
+            .attr('fill', d => {
+              const dy = y(+d.avg_opp_elo) - y(m * +d.own_elo + b);
+              return Math.abs(dy) < 1e-6 ? '#f4f7fb' : dy < 0 ? '#dbeafe' : '#fee2e2';
+            });
 
           node.append('image')
             .attr('href', d => d.logoUrl || null)
@@ -466,15 +468,15 @@
             .attr('width', 28)
             .attr('height', 28)
             .attr('opacity', 0.95);
-          bindTooltip(node, d => `${d.team} · ELO ${fmt1(d.own_elo)} · Avg opponent ${fmt1(d.avg_opp_elo)} · Δ vs trend ${fmt1(d.avg_opp_elo - (m*d.own_elo + b))}`);
+          bindTooltip(node, d => `${d.team} · ELO ${fmt1(d.own_elo)} · Средний ELO соперников ${fmt1(d.avg_opp_elo)} · Δ к тренду ${fmt1(d.avg_opp_elo - (m*d.own_elo + b))}`);
 
           const legend = d3.select('#scatter-legend');
           legend.html('');
-          legend.append('span').html(`<span class="swatch" style="background: repeating-linear-gradient(90deg, #bbb, #bbb 2px, transparent 2px, transparent 6px); border: 1px solid #bbb;"></span>Avg X & Y`);
-          legend.append('span').html(`<span class="swatch" style="background: var(--red); opacity:.5"></span>Above trend (harder)`);
-          legend.append('span').html(`<span class="swatch" style="background: var(--blue); opacity:.5"></span>Below trend (easier)`);
-          legend.append('span').style('margin-left','16px').text('Trend line in gray');
-          legend.append('span').style('margin-left','16px').text('Parity line: schedule vs own ELO');
+          legend.append('span').html(`<span class="swatch" style="background: repeating-linear-gradient(90deg, #bbb, #bbb 2px, transparent 2px, transparent 6px); border: 1px solid #bbb;"></span>Средние по X и Y`);
+          legend.append('span').html(`<span class="swatch" style="background: #dbeafe"></span>Выше тренда (сложнее)`);
+          legend.append('span').html(`<span class="swatch" style="background: #fee2e2"></span>Ниже тренда (легче)`);
+          legend.append('span').style('margin-left','16px').text('Серая линия — тренд');
+          legend.append('span').style('margin-left','16px').text('Фиолетовая линия — паритет');
         }
 
         function redrawScatter() {
@@ -482,7 +484,7 @@
           root.html('');
           let rows = applyFilters(allRows, sConfSel.node(), sDivSel.node());
           const panel = root.append('div').attr('class','panel');
-          panel.append('div').attr('class','header').text('Own ELO vs SoS (Avg Opp ELO) — Averages + Trend');
+          panel.append('div').attr('class','header').text('ELO команды и сложность расписания');
           const chart = panel.append('div').attr('class','chart-wrap');
           drawScatter(chart, rows);
           d3.select('#scatter-rowcount').text(rows.length);
@@ -516,7 +518,7 @@
         window.addEventListener('scroll', () => d3.select('.tooltip').style('display','none'), true);
       }).catch(err => {
         console.error(err);
-        d3.select('#error').text('Error loading data: ' + err);
+        d3.select('#error').text('Ошибка загрузки данных: ' + err);
       });
     }
 

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Strength of Schedule Charts</title>
+  <title>Графики сложности календаря</title>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="shared/data.js"></script>
   <script src="shared/metrics.js"></script>
@@ -40,7 +40,7 @@
           row.remaining_sos = number(playoffs[row.team]?.remaining_sos);
         }
       } catch (error) {
-        document.querySelector('#error').textContent = `Playoff model unavailable: ${error.message}`;
+        document.querySelector('#error').textContent = `Данные модели плей-офф недоступны: ${error.message}`;
       }
       return rows;
     }
@@ -57,15 +57,15 @@
           charts.forEach(chart => drawScatter(root, rows, chart));
           const inRange = rows.filter(row => row.playoff_probability > 5 && row.playoff_probability < 99.5);
           drawScatter(root, inRange, {
-            title: 'Estimated Playoff Probability vs Remaining Schedule Strength',
+            title: 'Вероятность выхода в плей-офф и сложность оставшегося календаря',
             xKey: 'playoff_probability', yKey: 'remaining_sos',
-            period: 'This comparison includes model estimates strictly between 5% and 99.5%.',
+            period: 'На графике показаны оценки выше 5% и ниже 99,5%.',
           });
         }
         select.addEventListener('change', redraw);
         redraw();
       } catch (error) {
-        document.querySelector('#error').textContent = `Error loading chart data: ${error.message}`;
+        document.querySelector('#error').textContent = `Не удалось загрузить данные графиков: ${error.message}`;
       }
     }
 
@@ -73,18 +73,18 @@
   </script>
 </head>
 <body class="chart-page">
-  <a class="mega-home" href="../index.html">League home</a>
-  <p data-performance-summary role="status" class="chart-policy">Loading performance policy…</p>
+  <a class="mega-home" href="../index.html">На главную</a>
+  <p data-performance-summary role="status" class="chart-policy">Загружаем правила учёта статистики…</p>
   <main class="container">
-    <h1>Strength of Schedule Charts</h1>
+    <h1>Графики сложности календаря</h1>
     <p id="chart-period" class="subtitle"></p>
-    <p class="subtitle">Compare average opponent strength for completed and remaining games with performance win percentage. Higher strength values indicate tougher schedules.</p>
+    <p class="subtitle">Сравните процент побед в учтённых играх со средней силой сыгранных и оставшихся соперников. Чем выше значение, тем сложнее календарь.</p>
     <div class="controls">
-      <label for="conf">Conference</label>
+      <label for="conf">Конференция</label>
       <select id="conf">
-        <option value="ALL">All conferences</option>
-        <option value="AFC">AFC only</option>
-        <option value="NFC">NFC only</option>
+        <option value="ALL">Все конференции</option>
+        <option value="AFC">Только AFC</option>
+        <option value="NFC">Только NFC</option>
       </select>
     </div>
     <p id="error" role="alert"></p>

@@ -63,8 +63,8 @@ python3 scripts/generate_draft_class_analytics.py --year 2027 \
   --players "$draft_export/MEGA_players.csv" --teams "$draft_export/MEGA_teams.csv" \
   --section-intros scripts/fixtures/section_intros_2027.json \
   --mock-md scripts/fixtures/analytics_2027.md \
-  --draft-label 'Madden 27 Season 1 Draft' \
-  --title 'Madden 27 Season 1 Draft — MEGA League' --out docs/draft_class_2027.html
+  --draft-label 'Драфт после сезона 1 Madden 27' \
+  --title 'Драфт после сезона 1 Madden 27 — MEGA League' --out docs/draft_class_2027.html
 python3 scripts/verify_draft_class_analytics.py 2027 \
   --players "$draft_export/MEGA_players.csv" --html docs/draft_class_2027.html
 python3 scripts/verify_draft_round1_recap.py 2027 --html docs/draft_class_2027.html

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Team Statistics Correlations</title>
+  <title>Связи между показателями команд</title>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="shared/data.js"></script>
   <script src="shared/metrics.js"></script>
@@ -69,7 +69,7 @@
         select.addEventListener('change', redraw);
         redraw();
       } catch (error) {
-        document.querySelector('#error').textContent = `Error loading chart data: ${error.message}`;
+        document.querySelector('#error').textContent = `Не удалось загрузить данные графиков: ${error.message}`;
       }
     }
 
@@ -77,18 +77,18 @@
   </script>
 </head>
 <body class="chart-page">
-  <a class="mega-home" href="../index.html">League home</a>
-  <p data-performance-summary role="status" class="chart-policy">Loading performance policy…</p>
+  <a class="mega-home" href="../index.html">На главную</a>
+  <p data-performance-summary role="status" class="chart-policy">Загружаем правила учёта статистики…</p>
   <main class="container">
-    <h1>Team Statistics Correlations</h1>
+    <h1>Связи между показателями команд</h1>
     <p id="chart-period" class="subtitle"></p>
-    <p class="subtitle">Compare pairs of season-to-date team metrics. R² describes the share of variation in the Y values accounted for by the linear fit in the teams shown.</p>
+    <p class="subtitle">Сравните показатели команд с начала сезона. R² показывает, какую долю разброса по оси Y описывает прямая для команд на графике.</p>
     <div class="controls">
-      <label for="conf">Conference</label>
+      <label for="conf">Конференция</label>
       <select id="conf">
-        <option value="ALL">All conferences</option>
-        <option value="AFC">AFC only</option>
-        <option value="NFC">NFC only</option>
+        <option value="ALL">Все конференции</option>
+        <option value="AFC">Только AFC</option>
+        <option value="NFC">Только NFC</option>
       </select>
     </div>
     <p id="error" role="alert"></p>
