@@ -8,7 +8,8 @@ const meta = require('../docs/data/import_metadata.json');
 const {issueState} = require('./weekly_pitch.cjs');
 const root = path.resolve(__dirname,'..');
 const base = 'https://lespaui.github.io/mega_league/';
-const preview = process.argv.includes('--local');
+const prepare = process.argv.includes('--prepare');
+const preview = prepare || process.argv.includes('--local');
 
 async function main(){
   if(!require('../docs/data/build_manifest.json').taskIds.includes('weekly')) return;
@@ -51,15 +52,21 @@ async function main(){
     const bottom=Math.floor((await page.locator('.front .column-chart').boundingBox()).y);
     const cover=await page.screenshot({clip:{x:0,y:0,width:1280,height:bottom-1},type:'jpeg',quality:94});
     assert(cover.length<2000000,'Обложка превышает лимит NeonSportz.');
-    const folder=path.join(root,'.cache','neon',preview?'preview':'live');
-    await fs.mkdir(folder,{recursive:true});
-    const image=path.join(folder,`s${seasonNumber}-w${weekIndex+1}.jpg`);
-    await fs.writeFile(image,cover);
+    const asset=`analytics_ui/covers/s${seasonNumber}-w${weekIndex+1}.jpg`;
+    const image=path.join(root,prepare || !preview ? asset : '.cache/neon/preview/'+path.basename(asset));
+    if (preview) {
+      await fs.mkdir(path.dirname(image),{recursive:true});
+      await fs.writeFile(image,cover,{flag:prepare?'wx':'w'});
+    } else {
+      const response=await page.request.get(base+asset);
+      assert(response.ok(),'Обложка не доступна на сайте.');
+      assert((await response.body()).equals(await fs.readFile(image)),'На сайте другая обложка.');
+    }
     const title=key+' — '+content.headline;
     assert(title.length<=200 && content.summary.length<=4096);
     const extra=content.stories.length?'Ещё в выпуске\n\n'+content.stories.map(t=>'- '+t).join('\n')+'\n\n':'';
     const markdown=content.summary+'\n\n'+extra+`[Читать выпуск №${weekIndex+1} на MEGA WEEKLY →](${link})`;
-    console.log(JSON.stringify({preview,key,title,summary:content.summary,markdown,link,image},null,2));
+    console.log(JSON.stringify({preview,key,title,summary:content.summary,markdown,link,image:preview?image:base+asset},null,2));
   } finally {await browser.close();}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});
