@@ -2,7 +2,6 @@
   if (!window.MEGA) return;
   const {power, gm, luck, allplay, form, dna, teams} = MEGA;
   const {club, logo, num, delta, pct, tone, record, select, intro, facts, versus} = MegaUI;
-  const {scatter} = MegaCharts;
   const chapters = {power:'Сила', gm:'GM', luck:'Удача', allplay:'All-Play', form:'Форма', dna:'Стиль'};
   const el = id => document.getElementById(id);
   const title = document.querySelector('.mast');
@@ -68,24 +67,16 @@
   function gmSection() {
     const isElo = axis === 'elo';
     const trend = isElo ? 'eloTrend' : 'scoreTrend';
-    const rows = gm.rows.filter(r => Number.isFinite(r[trend].differencePp))
-      .sort((a,b) => b[trend].differencePp-a[trend].differencePp);
     const r = row(gm), t = r[trend];
-    const extremes = [rows[0], rows.at(-1)].filter(Boolean).map(a =>
-      `${a.team} <b class="${tone(a[trend].differencePp)}">${delta(a[trend].differencePp)} п. п.</b>`);
     const labels = {offense:'Очки', defense:'Пропущено', passing:'Ярды за пас', rushing:'Ярды за вынос'};
-    el('gm').innerHTML = intro(isElo ? 'Кто опережает стартовый ELO?' : 'Кто играет сильнее своего состава?',
-      extremes.join('　/　'),select('axis','Ориентир GM',[['overallScore','Сила состава'],['elo','Стартовый ELO']],axis))
-      + `<div class="legend"><b>Доля побед</b><b class="up">■ Выше ожиданий</b><b class="down">■ Ниже ожиданий</b></div>`
-      + scatter(width(),rows,gm.models[isElo ? 'eloTrend' : 'overallScoreTrend'],axis,trend,team)
-      + facts([[team+' · '+record(r.record),pct(r.record.winPct)],[isElo?'ELO':'Состав',num(r[axis])],
-        ['Ожидание',num(t.expectedWinPct)+'%'],['Разница',delta(t.differencePp)+' п. п.',tone(t.differencePp)],
-        ['В победах',delta(t.winsEquivalent,2),tone(t.winsEquivalent)]])
+    el('gm').innerHTML = `<div class="quad-controls">${select('axis','Ориентир GM',[['overallScore','Сила состава'],['elo','Стартовый Elo']],axis)}</div>`
+      + MegaCharts.quadrant(width(),team,axis)
+      + `<div class="unit">Разница в пересчёте на победы <b>${delta(t.winsEquivalent,2)}</b></div>`
       + `<div class="unit"><b>К среднему в группе состава № ${r.tier.number}</b>` +
         Object.entries(r.efficiency).map(([key,m]) =>
           `<span>${labels[key]} <b class="${tone(m.higherIsBetter ? m.difference : -m.difference)}">${delta(m.difference,2)}</b></span>`
         ).join('') + '</div>'
-      + note('gm','Пунктир — ожидание в пределах 0–100%. Линии ведут к точным позициям команд. Это сравнение команд, без оценки личного вклада GM.');
+      + note('gm','Сравниваем команды. На результат влияют календарь и число сыгранных матчей, а не только решения GM.');
   }
 
   function luckSection() {

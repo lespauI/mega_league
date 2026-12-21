@@ -210,3 +210,30 @@ body:has(.rail) #chapters,body:has(.rail) .jump {display:none}
 }
 
 .report-content>.archive-note {display:block;padding:10px 0;font-size:14px;color:var(--blue)}
+
+/* Roster strength vs. team record, shared by Statistics and Teams. */
+.quad {color:#142b41;font-family:Golos,Arial,sans-serif}
+.quad h2 {font:700 clamp(32px,3.8vw,64px)/1.13 Oswald,sans-serif;letter-spacing:-.03em}
+.quad h2 span {color:var(--red)}
+.quad-controls {margin-bottom:14px}
+.quad-key,.quad-key span,.quad-result {display:flex;align-items:center;gap:8px}
+.quad-key {gap:10px 24px;flex-wrap:wrap;font-size:15px;font-weight:bold;padding:16px 0;border-bottom:1px solid}
+.quad-key span:before {content:'';width:18px;height:18px;border:1px solid #84b7da;background:#d4e7f5;border-radius:4px}
+.quad-key span:nth-child(2):before {background:#f9d6d0;border-color:#e49c92}
+.quad-key span:nth-child(n+3):before {height:0;width:28px;border:none;border-top:3px solid;border-radius:0;background:none}
+.quad-key span:last-child:before {border-top:2px dashed #726e64}
+.quad .plot {width:100%;display:block}
+.quad .quad-zone {font-family:Oswald,sans-serif;font-weight:700;fill:#aba79e;text-transform:uppercase}
+.quad [data-team] {cursor:pointer}
+.quad [data-team]:is(:focus-visible,:hover,[aria-pressed=true]) rect {stroke:#142b41;stroke-width:3}
+.quad-result {flex-wrap:wrap;justify-content:space-between;border-block:2px solid;padding:12px 0;font-size:16px}
+.quad-result b {font-size:1.2em}
+.quad-result span {white-space:nowrap}
+.quad small {display:block;margin:10px 0;color:var(--muted);font:400 14px/1.45 Golos,Arial,sans-serif}
+#quadrants {border-top:3px solid var(--ink);padding-block:22px}
+@media(max-width:780px){
+  .quad-key,.quad-result {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;font-size:clamp(12px,3.5vw,15px)}
+  .quad-result>b {grid-column:1/-1}
+  .quad-result b {font-size:1em}
+  .quad-key span:before {width:14px;height:14px}
+}

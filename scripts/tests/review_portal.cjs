@@ -112,7 +112,7 @@ async function reviewNavigation(browser) {
     await page.fill('#find-chart','сэки');
     const hits=await page.locator('[data-keys]:visible').count();
     assert(hits>0);
-    await page.locator('[data-keys]:visible').first().click();
+    await page.locator('[data-keys][href*="pair="]:visible').first().click();
     await page.waitForURL(u=>u.searchParams.has('pair'));
     const pair=new URL(page.url()).searchParams.get('pair');
     const plot=report.locator('[data-pair="'+pair+'"]');
@@ -187,7 +187,42 @@ async function review(browser, width) {
     await choose('team','SF');
     }
     assert.deepEqual(await page.locator('.pages > a').allTextContents(),['Газета','Команды','Игроки','Сезон','Статистика']);
+    if(name==='stats'||name==='index'){
+      if(name==='stats'){
+        await page.locator('.feed-jumps a[href="#quadrants"]').click();
+        assert.equal(await page.locator('#quadrants nav a').count(),10);
+        await page.locator('#quadrants nav a').first().click();
+        const share=await page.evaluate(()=>Math.round(MEGA.dna.rows.find(r=>r.id==='SF').values.passShare*100));
+        assert.equal(await page.locator('#quad-play strong').innerText(),share+'% пас / '+(100-share)+'% вынос');
+        await check();
+      }
+      const all=page.locator('.quad');
+      assert.equal(await all.count(),name==='stats'?10:1);
+      for(const quad of await all.all()){
+        assert.equal(await quad.locator('.quad-zone').count(),4);
+        const boxes=await quad.locator('[data-team] rect').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect()));
+        assert.equal(boxes.length,codes.length);
+        for(const [i,a] of boxes.entries())for(const b of boxes.slice(i+1)){
+          assert(a.right<=b.left || b.right<=a.left || a.bottom<=b.top || b.bottom<=a.top,'Overlapping team logos');
+        }
+      }
+      const quad=all.first();
+      await quad.locator('[data-team="Jets"]').press('Enter');
+      assert.equal(await page.locator('#team').inputValue(),'NYJ');
+      assert.equal(await all.locator('[data-team="Jets"][aria-pressed=true]').count(),await all.count());
+      await choose('team','SF');
+      if(name==='index'){
+        await choose('axis','elo');
+        assert.match(await quad.locator('h2').innerText(),/Elo/i);
+        await choose('axis','overallScore');
+      }
+    }
     if(name==='stats'){
+      await page.locator('#quadrants .feed-title a').click();
+      await page.fill('#find-chart','квадранты');
+      assert.equal(await page.locator('#topics .line:visible').count(),10);
+      await page.fill('#find-chart','');
+      await page.locator('#topics .intro a').click();
       const charts=page.locator('.pair-story');
       const count=await charts.count();
       assert(count>=10 && count<=15);

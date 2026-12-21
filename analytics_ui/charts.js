@@ -8,7 +8,7 @@ window.MegaCharts = (() => {
     `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" fill="${color}" font-weight="bold">${esc(value)}</text>`;
   const logo = (x, y, name, size) =>
     `<image href="${src(name)}" x="${x-size/2}" y="${y-size/2}" width="${size}" height="${size}"/>`;
-  const mark = (team, desc, content) => `<g role="button" tabindex="0" data-team="${esc(team)}"
+  const mark = (team, desc, content, attributes='') => `<g role="button" tabindex="0" data-team="${esc(team)}" ${attributes}
     aria-label="${esc(desc)}"><title>${esc(desc)}</title>${content}</g>`;
   const colors = ['#124899','#00848b','#687797','#c65117','#81213e','#25714b'];
 
@@ -60,60 +60,137 @@ window.MegaCharts = (() => {
     return svg(width, height, 'Места в рейтинге силы по неделям', grid + '<g fill="none">' + paths + '</g>' + labels);
   }
 
-  // Pre-sort candidate offsets by distance. The first free slot gets the crest,
-  // the original point remains at its actual position and has a leader line.
-  function scatter(width, rows, model, axis, trend, selected) {
-    const small = width < 650, isElo = axis === 'elo';
-    const size = small ? 30 : 42, font = small ? 12 : 16;
-    const x1 = small ? 44 : 75, x2 = width - size/2 - 4, y1 = 26, y2 = small ? 355 : 420;
-    const lo = isElo ? 880 : 15, hi = isElo ? 1120 : 85;
-    const step = isElo ? (small ? 60 : 30) : (small ? 20 : 10);
-    const values = rows.map(r => r[axis]).filter(Number.isFinite);
-    const min = Math.min(lo, ...values), max = Math.max(hi, ...values);
-    const X = v => x1 + (v-min)/(max-min) * (x2-x1);
-    const Y = v => y2 - v*(y2-y1);
-    let grid = '', lines = '', marks = '';
-    for (const tick of [0,.25,.5,.75,1]) {
-      grid += line(x1,Y(tick),x2,Y(tick)) + label(x1-8,Y(tick)+5,pct(tick,0),font,'end');
+  // Prefer points on the same win-rate line. Reserve the captions before
+  // placing any team and keep a wider search for tied records early in a season.
+  const offsets = [];
+  for(let dy=-120;dy<=120;dy+=4)for(let dx=-120;dx<=120;dx+=4){
+    offsets.push([dx,dy,dx*dx+dy*dy*1.6]);
+  }
+  offsets.sort((a,b)=>a[2]-b[2]);
+
+  function scatter(width, rows, selected, {xLabel,yLabel,zones,xScale,yScale,predict,desc}) {
+    const small=width<650;
+    const size=small?30:Math.min(48,Math.round(width/20)), font=small?11:16;
+    const x1=small?54:78, x2=width-size/2-5, y1=small?64:76, y2=y1+(small?410:Math.max(442,width*.43));
+    const X=xScale.range([x1,x2]), Y=yScale.range([y2,y1]);
+    const mean=k=>rows.reduce((s,r)=>s+r[k],0)/rows.length;
+    const mx=X(mean('x')), my=Y(mean('y'));
+    let grid=label(x1,19,yLabel+' ↑',font,'start')+label(x2,19,xLabel+' →',font,'end');
+    for(const tick of Y.ticks(5)){
+      grid+=line(x1,Y(tick),x2,Y(tick))+label(x1-size/2-5,Y(tick)+4,Y.tickFormat(5)(tick),font,'end');
     }
-    for (let tick=Math.ceil(min/step)*step;tick<=max;tick+=step) {
-      grid += line(X(tick),y1,X(tick),y2) + label(X(tick),y2+size/2+17,tick,font);
+    const count=small?5:10;
+    for(const tick of X.ticks(count)){
+      grid+=line(X(tick),y1-size/2,X(tick),y2+size/2)+label(X(tick),y2+size/2+21,X.tickFormat(count)(tick),font);
     }
-    grid += label((x1+x2)/2, y2+size/2+44, isElo ? 'Стартовый ELO' : 'Сила состава', font+1);
-    if (Number.isFinite(model.slope) && Number.isFinite(model.intercept)) {
-      const expected = v => Math.min(1, Math.max(0, v*model.slope+model.intercept));
-      const breaks = [0,1].map(n => (n-model.intercept)/model.slope).filter(v => min<v && v<max);
-      const points = [min,...breaks,max].sort((a,b)=>a-b).map(v => X(v)+','+Y(expected(v)));
-      grid += `<polyline points="${points.join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="9 6"/>`;
+    const mid='stroke="#726e64" stroke-width="1.6" stroke-dasharray="6 6"';
+    grid+=line(mx,y1-size/2,mx,y2+size/2,mid)+line(x1,my,x2,my,mid);
+    const used=[];
+    const zoneFont=Math.min(39,width*.034,(Math.min(mx-x1,x2-mx)-5)/9);
+    const outside=small || zoneFont<20 || Math.min(my-y1,y2-my)<180;
+    for(const [i,text] of zones.entries()){
+      const left=i%2===0;
+      const cx=left?(x1+mx)/2:(mx+x2)/2;
+      const cy=i<2?y1+(my-y1)*.31:y2-(y2-my)*.31;
+      const f=outside?Math.min(22,width/23):zoneFont;
+      const u=outside?(left?width*.26:width*.76):cx;
+      const v=outside?(i<2?37:y2+size/2+46):cy;
+      grid+=`<text class="quad-zone" x="${u}" y="${v+f*.34}" font-size="${f}" text-anchor="middle">${text}</text>`;
+      if(!outside)used.push([u,v,Math.min(text.length*f*.28,(left?mx-x1:x2-mx)/2),f*.52]);
     }
-    const used = [], offsets = [];
-    for (let dy=-120;dy<=120;dy+=4) {
-      for (let dx=-172;dx<=172;dx+=4) offsets.push([dx,dy,dx*dx+dy*dy*1.6]);
+    if(predict){
+      const [min,max]=X.domain(), [low,high]=Y.domain();
+      const slope=(predict(max)-predict(min))/(max-min);
+      const breaks=slope?[low,high].map(n=>min+(n-predict(min))/slope).filter(v=>min<v&&v<max):[];
+      const points=[min,...breaks,max].sort((a,b)=>a-b).map(v=>X(v)+','+Y(Math.min(high,Math.max(low,predict(v)))));
+      grid+=`<polyline points="${points.join(' ')}" fill="none" stroke="#142b41" stroke-width="${small?2:3}"/>`;
     }
-    offsets.sort((a,b) => a[2]-b[2]);
-    for (const r of [...rows].sort((a,b) => Math.abs(b[trend].differencePp)-Math.abs(a[trend].differencePp))) {
-      const diff = r[trend].differencePp;
-      if (![diff,r[axis],r.record.winPct].every(Number.isFinite)) continue;
-      const x = X(r[axis]), y = Y(r.record.winPct);
-      const [dx,dy] = offsets.find(([i,j]) =>
-        x+i>=x1-4 && x+i<=x2 && y+j>=y1 && y+j<=y2 &&
-        used.every(([u,v]) => Math.abs(u-x-i)>size+1 || Math.abs(v-y-j)>size+1)) || [0,0];
-      const u=x+dx, v=y+dy, c=diff>0?'var(--blue)':diff<0?'var(--red)':'var(--muted)';
-      used.push([u,v]);
-      if (dx || dy) {
-        const trim = (size / 2) / Math.max(Math.abs(dx), Math.abs(dy));
-        const endX = u-dx*trim, endY = v-dy*trim;
-        lines += line(x,y,endX,endY,'stroke="var(--paper)" stroke-width="3"')
-          + line(x,y,endX,endY,`stroke="${c}" stroke-width="1.4"`)
-          + `<circle cx="${x}" cy="${y}" r="2.8" stroke="var(--paper)" fill="${c}"/>`;
+    let lines='',marks='',highlight='';
+    for(const r of rows){
+      const diff=r.favor, x=X(r.x), y=Y(r.y);
+      const free=(u,v)=>u>=x1&&u<=x2&&v>=y1&&v<=y2&&
+        used.every(([a,b,w,h])=>Math.abs(u-a)>=w+size/2+2||Math.abs(v-b)>=h+size/2+2);
+      let pos;
+      for(const [i,j] of offsets){
+        const u=x+i,v=y+j;
+        if(free(u,v)){pos=[u,v];break}
       }
-      const fill = diff>0 ? '#c9e3f6' : diff<0 ? '#f9c9c4' : 'var(--track)';
-      const border = selected === r.team ? 'stroke="var(--ink)" stroke-width="2.5"' : '';
-      marks += mark(r.team,`${r.team} · ${num(r[axis])} · ${pct(r.record.winPct)} · ${delta(diff)} п. п.`,
-        `<rect x="${u-size/2}" y="${v-size/2}" width="${size}" height="${size}" rx="4" fill="${fill}" ${border}/>`
-        + logo(u,v,r.team,size-4));
+      if(!pos){
+        let best=Infinity;
+        for(let v=y1;v<=y2;v+=5)for(let u=x1;u<=x2;u+=5){
+          const d=(u-x)**2+(v-y)**2;
+          if(d<best&&free(u,v)){pos=[u,v];best=d}
+        }
+      }
+      const [u,v]=pos||[x,y];
+      used.push([u,v,size/2,size/2]);
+      const distance=Math.max(Math.abs(u-x),Math.abs(v-y));
+      if(distance>size/2+2){
+        const trim=size/2/distance, endX=u-(u-x)*trim, endY=v-(v-y)*trim;
+        const leader=line(x,y,endX,endY,'stroke="var(--paper)" stroke-width="3"')+
+          line(x,y,endX,endY,'stroke="#53606b" stroke-width="1.3"')+
+          `<circle cx="${x}" cy="${y}" r="2.7" stroke="var(--paper)" fill="#152c42"/>`;
+        if(selected===r.team)highlight=leader;
+        else lines+=leader;
+      }
+      const fill=diff>0?'#d4e7f5':diff<0?'#f9d6d0':'var(--track)';
+      const border=diff>0?'#84b7da':diff<0?'#e49c92':'var(--rule)';
+      marks+=mark(r.team,r.team+' · '+desc(r),
+        `<rect x="${u-size/2}" y="${v-size/2}" width="${size}" height="${size}" rx="6" fill="${fill}" stroke="${border}"/>`+
+        logo(u,v,r.team,size-4),`aria-pressed="${selected===r.team}" data-club="${esc(club(r.team).code)}"`);
     }
-    return svg(width,y2+size/2+50,'Доля побед и ожидаемая доля побед',grid+marks+'<g pointer-events="none">'+lines+'</g>');
+    return svg(width,y2+size/2+(outside?65:34),yLabel+' и '+xLabel,grid+lines+marks+'<g pointer-events="none">'+highlight+'</g>');
+  }
+
+  // The team profile runs without D3.
+  function scale(min,max,step,format=String){
+    let start,end;
+    const project=v=>start+(v-min)/(max-min)*(end-start);
+    project.range=([a,b])=>{start=a;end=b;return project};
+    project.domain=()=>[min,max];
+    project.tickFormat=()=>format;
+    project.ticks=()=>{
+      const ticks=[];
+      for(let v=Math.ceil(min/step)*step;v<=max;v+=step)ticks.push(v);
+      return ticks;
+    };
+    return project;
+  }
+
+  function quadrant(width,team,axis='overallScore'){
+    const elo=axis==='elo',trend=elo?'eloTrend':'scoreTrend';
+    const model=MEGA.gm.models[elo?'eloTrend':'overallScoreTrend'];
+    const rows=MEGA.gm.rows.filter(r=>[r[axis],r.record.winPct,r[trend].differencePp].every(Number.isFinite))
+      .sort((a,b)=>b[trend].differencePp-a[trend].differencePp);
+    if(!rows.length || !Number.isFinite(model?.slope) || !Number.isFinite(model?.intercept))
+      return '<p>Для сравнения пока недостаточно данных.</p>';
+    const small=width<650, step=elo?(small?60:30):(small?10:5);
+    const values=rows.map(r=>r[axis]);
+    const min=Math.floor(Math.min(...values)/step)*step-(small?0:step/2);
+    const max=Math.max(min+step,Math.ceil(Math.max(...values)/step)*step+(small?0:step/2));
+    const plot=scatter(width,rows.map(r=>({team:r.team,x:r[axis],y:r.record.winPct,favor:r[trend].differencePp})),team,{
+      xLabel:elo?'Стартовый Elo':'Сила состава',yLabel:'Победы, %',
+      zones:elo?['Открытие сезона','Держат марку','В поисках игры','Ниже ожиданий']:
+        ['Тащат на скилле','Всё по плану','Идёт перестройка','Вопросы к GM'],
+      xScale:scale(min,max,step),yScale:scale(0,1,.25,v=>pct(v,0)),
+      predict:v=>v*model.slope+model.intercept,
+      desc:r=>`${num(r.x)} · ${pct(r.y)} · ${delta(r.favor)} п. п.`
+    });
+    const r=rows.find(r=>r.team===team);
+    const extremes=[rows[0],rows.at(-1)].map(a=>
+      `${esc(a.team)} <b class="${tone(a[trend].differencePp)}">${delta(a[trend].differencePp)} п. п.</b>`);
+    return `<div class="quad">
+      <h2>${elo?'Кто опережает стартовый Elo?':'Кто тащит состав, <span>а кого тащит состав?</span>'}</h2>
+      <p>Самые большие отклонения от тренда — ${extremes.join(' и ')}.</p>
+      <div class="quad-key"><span>Выше тренда</span><span>Ниже тренда</span><span>Тренд лиги</span><span>Средние по лиге</span></div>
+      ${plot}
+      <div class="quad-result" aria-live="polite">${r?`<b>${esc(team)}　${MegaUI.record(r.record)}</b>
+        <span>${elo?'Elo':'Состав'} <b>${num(r[axis])}</b></span><span>Победы <b>${pct(r.record.winPct)}</b></span>
+        <span>По тренду <b>${num(r[trend].expectedWinPct)}%</b></span>
+        <span>Разница <b class="${tone(r[trend].differencePp)}">${delta(r[trend].differencePp)} п. п.</b></span>`:
+        esc(team)+' · Недостаточно данных'}</div>
+      <small>Выберите логотип для сравнения. Линии от сдвинутых логотипов ведут к точным позициям команд.</small>
+    </div>`;
   }
 
   function fullWeek(index){
@@ -137,5 +214,5 @@ window.MegaCharts = (() => {
       ).join('') + '</div>'
     return {current, charts};
   }
-  return {conferences,scatter,fullWeek};
+  return {...window.MegaCharts,conferences,scatter,quadrant,fullWeek};
 })();

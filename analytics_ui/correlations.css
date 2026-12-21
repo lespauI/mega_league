@@ -40,3 +40,18 @@ body[data-page=stats]{--paper:#f8f4e9;--ink:#1b1916;--red:#c52324;--title:Oswald
 .criteria {margin-bottom:18px;max-width:85ch;font-size:14px;color:var(--muted)}
 .criteria summary {width:fit-content;cursor:pointer;font-weight:bold;color:var(--blue)}
 .outlier {margin-top:1em;font-size:15px;line-height:1.45}
+#quadrants nav {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 24px;margin-bottom:32px}
+#quadrants nav a {padding:10px 0;border-top:1px solid var(--rule);font-weight:700}
+#quadrants nav b {color:var(--red);margin-right:8px}
+#quadrants article {border-top:3px solid var(--ink);padding:20px 0 42px}
+#quadrants article>a {color:var(--red);font-size:14px;font-weight:bold;display:inline-block;margin-bottom:8px}
+#quadrants .quad-mean:before {background:none;border:0;border-top:2px dashed #726e64;width:28px;height:0;border-radius:0}
+#quadrants .quad-result>b {display:flex;align-items:center;gap:8px}
+#quadrants .quad-result strong {color:var(--blue)}
+#quadrants .quad-result span {white-space:normal}
+@media(max-width:780px){
+  #quadrants .quad-result strong {grid-column:1/-1}
+}
+/* Each collection has its own deep links and scroll origin. */
+#quadrants:not(:target):not(:has(article:target)),
+#quadrants:is(:target,:has(article:target)) ~ #feed {display:none}

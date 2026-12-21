@@ -26,14 +26,14 @@ window.Correlations = (() => {
     ['Составы','power_rankings_roster_charts','off_pass_score','off_run_score','Насколько сбалансированы составы в нападении?'],
     ['Составы','power_rankings_roster_charts','offense_score','defense_score','Кто собрал сильный состав по обе стороны мяча?']
   ];
-  function prepare(){
+  function leagueRows(){
     const files=window.weeklyFiles;
     const manifest=JSON.parse(files['data_manifest.json']);
     const csv=key=>d3.csvParse(files[manifest.data[key]],d3.autoType);
     const lookup=(key,name='team')=>new Map(csv(key).map(r=>[r[name],r]));
     const stats=lookup('team_stats'), rosters=lookup('roster_rankings','team_name');
     const sos=lookup('rankings_sos'), elo=lookup('elo','Team');
-    const rows=csv('rankings_stats').map(r=>{
+    return csv('rankings_stats').map(r=>{
       const team=r.team, squad=rosters.get(team);
       const scores=(...keys)=>keys.every(k=>Number.isFinite(squad?.[k]))?d3.mean(keys,k=>squad[k]):null;
       return {...r,...stats.get(team),...squad,team,logoUrl:src(team),elo:elo.get(team)?.ELO,
@@ -41,6 +41,8 @@ window.Correlations = (() => {
         offense_score:scores('off_pass_score','off_run_score'),
         defense_score:scores('def_cover_score','def_pass_rush_score','def_run_score')};
     });
+  }
+  function prepare(rows){
     const candidates=[];
     for (const [topic,page,xKey,yKey,title] of catalog){
       if(!MEGA.catalog.some(p=>p.path===page+'.html')) continue;
@@ -69,8 +71,8 @@ window.Correlations = (() => {
     return picks.sort((a,b)=>order.indexOf(a.topic)-order.indexOf(b.topic));
   }
   let picks;
-  function show(root,team) {
-    picks??=prepare();
+  function show(root,team,rows) {
+    picks??=prepare(rows);
     if (!picks.length) {
       root.innerHTML='<h1>Статистика</h1><p>Пока нет пар с |r| от 0,50 и данными хотя бы 24 команд.</p><a href="#topics">Все графики ↓</a>';
       return;
@@ -122,5 +124,5 @@ window.Correlations = (() => {
     }
     highlight(list);
   }
-  return {show,selectTeam};
+  return {show,selectTeam,leagueRows};
 })();

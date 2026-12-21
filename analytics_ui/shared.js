@@ -124,7 +124,7 @@ window.MegaUI = (() => {
         ['team_scenarios.html','Сценарии команд'],['playoffs','Цена матча'],['playoffs#rooting','За кого болеть'],
         ['playoffs#conference','Гонка в конференции'],['playoffs#schedule','Календарь'],
         ['sos_graphs.html','Сила расписания'],['playoffs#picks','Гонка за первый пик']]],
-      ['Статистика', [['stats','Связи в цифрах'],['stats#topics','Библиотека графиков'],
+      ['Статистика', [['stats','Связи в цифрах'],['stats#quadrants','Квадранты'],['stats#topics','Библиотека графиков'],
         ['team_stats_explorer.html','Статистика команд'],['rankings_explorer.html','Рейтинги'],['team_elo_correlations.html','Корреляции ELO']]]
     ].map(([label,links])=>[label,links.filter(([id])=>id && (!id.endsWith('.html') || catalog.some(x=>x.path===id)))]);
     const key=report || (current==='player'?'players':current);
@@ -147,7 +147,7 @@ window.MegaUI = (() => {
   };
   function markSection(){
     const links=[...document.querySelectorAll('.rail a[data-here=true]')];
-    const current=links.find(a=>a.hash===location.hash)||links[0];
+    const current=links.find(a=>a.hash===(location.hash.startsWith('#quad-')?'#quadrants':location.hash))||links[0];
     for(const a of links){
       if(a===current)a.setAttribute('aria-current','location');
       else a.removeAttribute('aria-current');
