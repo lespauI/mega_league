@@ -48,7 +48,7 @@ TASK_OUTPUTS: dict[str, tuple[str, ...]] = {
     "scenario_html": ("docs/team_scenarios.html",),
     "week18_simulator": ("docs/week18_simulator.html",),
     "draft_race": ("output/draft_race/draft_race_report.md",),
-    "roster_rankings": ("output/power_rankings_roster.csv", "docs/power_rankings_roster.html"),
+    "roster_rankings": ("output/power_rankings_roster.csv", "docs/power_rankings_roster.html", "docs/data/roster_history.js"),
     "publish_browser_data": (
         "docs/data/MEGA_teams.csv",
         "docs/data/MEGA_users.csv",
@@ -61,7 +61,7 @@ TASK_OUTPUTS: dict[str, tuple[str, ...]] = {
         "docs/data/data_manifest.json",
     ),
     "weekly": ("docs/weekly/data.js", "docs/weekly/home.html", "docs/weekly/reports/race.js",
-               "docs/weekly/history.html", "catalog.html"),
+               "docs/weekly/history.html", "docs/weekly/roster.html", "catalog.html"),
     "index": ("index.html",),
 }
 

@@ -88,6 +88,10 @@ def create_staging_workspace(repository_root: Path) -> tuple[Path, Path, dict[st
             shutil.copy2(source, target)
 
     # Only the historical observations and cached portraits survive a rebuild.
+    roster_history = workspace / "docs/data/roster_history.js"
+    if roster_history.is_file():
+        (workspace / ".cache").mkdir(exist_ok=True)
+        roster_history.rename(workspace / ".cache/roster_history.js")
     weekly = workspace / "docs/weekly"
     if weekly.exists():
         for name, destination in (("snapshots", "history"), ("portraits", "portal/portraits")):

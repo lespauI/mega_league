@@ -7,7 +7,7 @@ import shutil
 def render_page(source):
     # Keep one maintained copy of scripts, stylesheets and fonts.
     source = re.sub(r'((?:src|href)=")([\w-]+\.(?:js|css)")', r'\1../../analytics_ui/\2', source)
-    return source.replace("../.cache/portal/", "").replace("../docs/shared/", "../shared/")
+    return source.replace("../docs/data/", "../data/").replace("../.cache/portal/", "").replace("../docs/shared/", "../shared/")
 
 
 def publish_weekly(root, modules):
