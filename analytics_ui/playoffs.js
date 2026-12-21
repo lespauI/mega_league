@@ -44,6 +44,9 @@
     const race=Object.entries(standings).filter(([,v])=>v.conference===s.conference)
       .sort((a,b)=>b[1].playoff_probability-a[1].playoff_probability);
     const schedule=MEGA.schedules[team].schedule;
+    const scores=new Map(MEGA.allplay.rows.filter(g=>g.team===team&&Number.isFinite(g.teamScore)&&Number.isFinite(g.opponentScore))
+      .map(g=>[g.weekIndex,' · '+g.teamScore+'–'+g.opponentScore+(g.forceWin?' FW':'')]));
+    const bye=schedule.length===17?Array.from({length:18},(_,i)=>i).find(i=>!schedule.some(g=>g.weekIndex===i)):undefined;
     const maxElo=Math.max(...schedule.map(g=>g.oppElo));
     const scenarios=t.recordScenarios.filter(x=>x.reliable).sort((a,b)=>b.sampleSize-a.sampleSize).slice(0,6);
     main.innerHTML=`<div class="jump"><a href="#odds">Цена матча</a>${games.length?'<a href="#leverage">Шансы на плей-офф</a>':''}<a href="#rooting">За кого болеть</a><a href="#conference">Сценарии</a><a href="#schedule">Календарь</a><a href="#picks">Первый пик</a></div><section id="odds">
@@ -68,9 +71,9 @@
       <div><div class="sheet"><h3>Какой баланс нужен ${team}?</h3><p>Частые сценарии финиша и шансы пройти при каждом из них.</p>
       ${scenarios.map(x=>row(x.record,'Симуляций · '+textNum(x.sampleSize),bar(x.playoffProbability,1),pct(x.playoffProbability))).join('')||'Недостаточно симуляций'}</div></div></div>
       <div class="note"><a href="${MegaUI.reportURL("playoff_race.html",team)}">Playoff Race ↗</a><a href="${MegaUI.reportURL("team_scenarios.html",team)}">Сценарии ↗</a><a href="#schedule">Сила календаря ↓</a></div></section>
-      <section id="schedule"><h2>Календарь ${MegaUI.teamLink(team)}</h2><p>Стартовый ELO соперников · весь регулярный сезон</p>
+      <section id="schedule"><h2>Календарь ${MegaUI.teamLink(team)}</h2><p>Стартовый ELO соперников · счёт ${team} указан первым${bye===undefined?'':' · Bye на неделе '+(bye+1)}</p>
       <div class="cols">${schedule.map(g=>`<div class="sheet"><a href="${MegaUI.route('scout',team)}&opponent=${club(g.opponent).code}">
-        ${row(logo(g.opponent)+g.opponent,'Неделя '+(g.weekIndex+1)+' · '+(g.homeAway==='home'?'дома':'в гостях'),
+        ${row(logo(g.opponent)+g.opponent,'Неделя '+(g.weekIndex+1)+' · '+(g.homeAway==='home'?'дома':'в гостях')+(scores.get(g.weekIndex)||''),
           bar(g.oppElo,maxElo,club(g.opponent).primary),num(g.oppElo))}</a></div>`).join('')}</div>
       <div class="note">Выберите соперника для сравнения команд. ${location.protocol.startsWith('http')?
         '<a href="'+MegaUI.reportURL('sos_season'+r.seasonNumber+'.html',team)+'">Графики SoS ↗</a>':''}</div></section>`;

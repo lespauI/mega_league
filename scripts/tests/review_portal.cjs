@@ -93,7 +93,28 @@ async function reviewNavigation(browser) {
   try {
     const home=url('analytics_ui/home.html');
     await page.goto(home);
-    await page.selectOption('#favorite-club','CLE');
+    const latest=await page.inputValue('#issue');
+    const before=await page.evaluate(()=>MEGA.weeklyHistory.at(-2)?.weekIndex);
+    if(before!==undefined){
+      await page.selectOption('#issue',String(before));
+      await page.goBack();
+      assert.equal(await page.inputValue('#issue'),latest);
+      assert.equal(new URL(page.url()).searchParams.get('week'),latest);
+    }
+    await page.locator('.open-finder').click();
+    await page.fill('.finder input','плейофф');
+    assert.match(await page.locator('.hits a').first().getAttribute('href'),/playoff_race/);
+    await page.keyboard.press('Escape');
+    await page.locator('.open-finder').click();
+    await page.fill('.finder input','sacks interceptions');
+    await page.locator('.hits a[href*="pair="]').first().waitFor();
+    assert.match(await page.locator('.hits a').first().getAttribute('href'),/pair=/);
+    await page.fill('.finder input','INT');
+    assert.doesNotMatch(await page.locator('.hits').innerText(),/Saints/);
+    await page.keyboard.press('Escape');
+    await page.locator('.pick-now').click();
+    assert.equal(await page.locator('.club-grid button').count(),32);
+    await page.locator('.club-grid [data-code="CLE"]').click();
     await page.waitForURL(u=>u.searchParams.get('team')==='CLE');
     await page.goto(home);
     assert.equal(await page.inputValue('#favorite-club'),'CLE');
@@ -108,7 +129,11 @@ async function reviewNavigation(browser) {
     assert.equal(await page.inputValue('#favorite-club'),'CLE');
     const previous=await page.evaluate(()=>MEGA.weeklyHistory.at(-2)?.weekIndex);
     if(previous!==undefined)await page.selectOption('#issue',String(previous));
-    await page.locator('.pages>a').getByText('Статистика').click();
+    await page.locator('.pages>a').getByText('Аналитика').click();
+    for(const [term,path] of [['сила календаря','sos_graphs'],['анализ драфта','draft_class'],['соотношение пас вынос','#quad-play'],['обмены','trade_dashboard']]){
+      await page.fill('#find-chart',term);
+      assert((await page.locator('.found-links a').first().getAttribute('href')).includes(path),term);
+    }
     await page.fill('#find-chart','сэки');
     const hits=await page.locator('[data-keys]:visible').count();
     assert(hits>0);
@@ -186,9 +211,14 @@ async function review(browser, width) {
     }
     await choose('team','SF');
     }
-    assert.deepEqual(await page.locator('.pages > a').allTextContents(),['Газета','Команды','Игроки','Сезон','Статистика']);
+    assert.deepEqual(await page.locator('.pages > a').allTextContents(),['Газета','Моя команда','Лига','Игроки','Аналитика']);
     if(name==='stats'||name==='index'){
       if(name==='stats'){
+        for(const theme of await page.locator('[data-theme]').all()){
+          await theme.click();
+          assert(await page.locator('.found-links a').count()>0);
+          await page.locator('.clear-search').click();
+        }
         await page.locator('.feed-jumps a[href="#quadrants"]').click();
         assert.equal(await page.locator('#quadrants nav a').count(),10);
         await page.locator('#quadrants nav a').first().click();
@@ -212,6 +242,8 @@ async function review(browser, width) {
       assert.equal(await all.locator('[data-team="Jets"][aria-pressed=true]').count(),await all.count());
       await choose('team','SF');
       if(name==='index'){
+        const rank=await page.evaluate(()=>MEGA.rosterRanks['49ers'].overall_rank);
+        assert.equal(await page.locator('.summary [href*="power_rankings_roster"] strong').innerText(),'№ '+rank);
         await choose('axis','elo');
         assert.match(await quad.locator('h2').innerText(),/Elo/i);
         await choose('axis','overallScore');
@@ -220,7 +252,7 @@ async function review(browser, width) {
     if(name==='stats'){
       await page.locator('#quadrants .feed-title a').click();
       await page.fill('#find-chart','квадранты');
-      assert.equal(await page.locator('#topics .line:visible').count(),10);
+      assert.equal(await page.locator('#topics .line[href*="#quad-"]:visible').count(),10);
       await page.fill('#find-chart','');
       await page.locator('#topics .intro a').click();
       const charts=page.locator('.pair-story');
@@ -250,7 +282,7 @@ async function review(browser, width) {
       for(const i of await page.evaluate(()=>MEGA.weeklyHistory.map(w=>w.weekIndex))){
         await choose('issue',i);
         assert.equal(await page.locator('#issue').inputValue(),String(i));
-        const statsLink=await page.locator('.pages > a').getByText('Статистика').getAttribute('href');
+        const statsLink=await page.locator('.pages > a').getByText('Аналитика').getAttribute('href');
         assert.equal(new URL(statsLink,page.url()).searchParams.get('issue'),String(i));
         assert.equal(new URL(page.url()).searchParams.get('week'),String(i));
         assert.equal(await page.locator('#ranking g[data-team]').count(),32);
@@ -299,7 +331,7 @@ async function review(browser, width) {
       for(const i of await page.evaluate(()=>MEGA.weeklyHistory.map(w=>w.weekIndex))){
         await choose('issue',i);
         assert.equal(await page.locator('#issue').inputValue(),String(i));
-        const statsLink=await page.locator('.pages > a').getByText('Статистика').getAttribute('href');
+        const statsLink=await page.locator('.pages > a').getByText('Аналитика').getAttribute('href');
         assert.equal(new URL(statsLink,page.url()).searchParams.get('issue'),String(i));
         await check();
       }
@@ -334,15 +366,20 @@ async function review(browser, width) {
     if(await page.locator('.menu-toggle').isVisible())await page.locator('.menu-toggle').click();
   };
   await openMenu();
-  await page.locator('.pages > a').getByText('Сезон').click();
+  await page.locator('.pages > a').getByText('Лига').click();
   assert.equal(await page.locator('.rail a[href*="playoff_race_table"]').count(),0);
   const report=page.frameLocator('iframe').first();
   const table=page.locator('.race-standings');
   await table.locator('.team-cell').first().waitFor();
   assert.equal(await table.locator('.team-cell').count(),32);
-  const colors=['rgb(187, 29, 40)','rgb(20, 94, 158)'];
-  assert.deepEqual(await table.locator('.conference-header').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).backgroundColor)),colors);
-  assert.deepEqual(await page.locator('.conference h2[data-conf]').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).color)),colors);
+  const colors={AFC:'rgb(187, 29, 40)',NFC:'rgb(20, 94, 158)'};
+  const conference=await page.evaluate(()=>MEGA.playoffProbabilities[MegaUI.favorite].conference);
+  for(const [selector,property] of [['.conference-header','backgroundColor'],['.conference h2[data-conf]','color']]){
+    const headers=page.locator(selector);
+    assert.equal(await headers.first().getAttribute('data-conf'),conference);
+    assert.deepEqual(await headers.evaluateAll((nodes,key)=>Object.fromEntries(nodes.map(n=>[n.dataset.conf,getComputedStyle(n)[key]])),property),colors);
+  }
+  assert.equal(await table.locator('#club-standing').getAttribute('data-team'),await page.evaluate(()=>MegaUI.favorite));
   assert.equal(await page.locator('iframe').count(),0);
   const box=await table.boundingBox();
   assert(box.width>width*.65);
@@ -351,7 +388,10 @@ async function review(browser, width) {
   ).map(el=>el.className)),[]);
   const tip=table.locator('.sos-badge').first();
   await tip.hover();
-  await table.locator('.floating-report-tooltip').waitFor();
+  const tooltip=table.locator('.floating-report-tooltip');
+  await tooltip.waitFor();
+  const badgeBox=await tip.boundingBox(), tipBox=await tooltip.boundingBox();
+  assert(tipBox.y+tipBox.height<=badgeBox.y||tipBox.y>=badgeBox.y+badgeBox.height);
   await page.mouse.wheel(0,480);
   await page.waitForFunction(()=>scrollY>250);
   await table.locator('.floating-report-tooltip').waitFor({state:'hidden'});
@@ -361,7 +401,7 @@ async function review(browser, width) {
   assert.equal(await page.locator('.brand svg').count(),1);
   for(const [label,selector] of [['Сила составов','h1'],['Анализ драфта','#positions']]){
     await openMenu();
-    await page.locator('.pages > a').getByText(label==='Сила составов'?'Команды':'Игроки').click();
+    await page.locator('.pages > a').getByText(label==='Сила составов'?'Моя команда':'Игроки').click();
     await page.locator('.rail').getByText(label,{exact:true}).waitFor({state:'attached'});
     await openMenu();
     await page.locator('.rail').getByText(label,{exact:true}).click();

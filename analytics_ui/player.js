@@ -27,7 +27,7 @@
     return titles;
   }
   function draw(team){
-    const back=route('players',codeName(params.get('from'))||team)+'&find='+encodeURIComponent(params.get('find')||'')+'#club';
+    const back=route('players',codeName(params.get('from'))||MegaUI.favorite)+'&find='+encodeURIComponent(params.get('find')||'')+'#club';
     if(!player){main.innerHTML=`<h1>Игрок не найден</h1><a href="${back}">К поиску →</a>`;return}
     const p=player, games=logs.get(p.id)||[];
     document.title=p.name+' · MEGA WEEKLY';
@@ -60,7 +60,7 @@
       }).join('')||'<p>Нет доступных игровых протоколов.</p>'}
       </section><div class="read-next"><a href="${route('index',p.team)}">Профиль ${p.team} →</a>
       ${draft?`<a href="${MegaUI.rookieURL(team,draft.playerId)}">Разбор пика № ${draft.overallPick} →</a>`:''}
-      <a href="${route('players',p.team)}">Гонка за MVP →</a></div>`;
+      <a href="${route('players',MegaUI.favorite)}">Гонка за MVP →</a></div>`;
     if(!keys.length)return;
     const measure=document.getElementById('measure');
     const positionGames=[...logs.values()].flat().filter(g=>g.playerId!==p.id&&g.position===p.position);

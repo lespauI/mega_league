@@ -79,3 +79,26 @@ button[aria-pressed=true] {background:#e8dfce}
   .style-row span {font-size:.95em}
   .style-row b {font-size:15px}
 }
+
+#profile {flex-wrap:wrap;gap:14px 2vw;font-family:Golos,Arial,sans-serif}
+#profile .identity h1 {font-family:Oswald,sans-serif;letter-spacing:-.03em}
+#profile .summary {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+#profile .summary a {border-left:1px solid var(--rule);padding:6px 12px;font-size:14px;white-space:normal}
+#profile .summary strong {display:flex;align-items:center;gap:6px;min-height:36px;font:700 clamp(20px,2.1vw,32px)/1.2 Oswald,sans-serif;color:var(--blue);letter-spacing:-.02em}
+#profile .summary img {width:1.2em;height:1.2em}
+#profile .summary small {font-size:12px;color:var(--muted);font-weight:400}
+.club-details {flex:1 0 100%;display:flex;flex-wrap:wrap;gap:8px 18px;border-top:1px solid var(--rule);padding-top:12px;justify-content:space-between}
+.club-details a {font-size:14px;font-weight:400}
+.club-details b {white-space:nowrap;color:var(--blue)}
+@media(max-width:820px){
+  #profile .summary {grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}
+  #profile .summary a:nth-child(odd) {border:0;padding-left:0}
+  #profile .summary a {font-size:13px;padding:0 6px}
+  .club-details {display:grid;grid-template-columns:1fr}
+  .club-details a {display:flex;justify-content:space-between;gap:6px}
+}
+.score-link {display:block;margin-top:8px;font-size:14px;color:var(--blue)}
+.club-games {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:0 32px;margin-top:16px}
+.club-games a {display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--rule);font-size:clamp(14px,1.3vw,18px)}
+.club-games b {white-space:nowrap;margin-left:auto}
+.club-games small {color:var(--muted)}
