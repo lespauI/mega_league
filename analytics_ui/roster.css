@@ -33,11 +33,11 @@
 #timeline [aria-pressed=true] .tag {fill:var(--ink);text-decoration:underline}
 .caption {padding:12px 0;border-block:2px solid;flex-wrap:wrap}
 .caption>div:last-child {text-align:right}
-.factors {display:grid;grid-template-columns:repeat(4,1fr);margin:14px 0;min-height:110px}
+.factors {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:14px 0;min-height:110px}
 .factors>div {padding:0 14px;border-left:1px solid var(--rule)}
 .factors>div:first-child {padding-left:0;border-left:none}
 .factors>div:last-child {padding-right:0}
-.factor {font-size:16px}
+.factor {font-size:16px;flex-wrap:wrap;gap:4px}
 .factor strong {font-size:22px}
 .factors p {font-size:15px;line-height:1.45}
 .hint {border-top:1px solid var(--rule);padding-top:10px}
@@ -47,7 +47,11 @@
 .team-row svg {width:100%;height:38px}
 .team-row span:nth-child(2) {text-align:center}
 .team-row[aria-current],a.team-row:hover {background:var(--track)}
-@media(max-width:850px) {
+.scales {display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 16px;font-size:15px}
+.scales button {padding:8px 12px;background:var(--track)}
+.scales button[aria-pressed=true] {background:var(--ink);color:var(--paper)}
+.scales span {color:var(--muted);font-size:14px;margin-left:6px}
+@media(max-width:1020px) {
   .summary-row>div+div {padding-inline:1vw}
   .factors {grid-template-columns:repeat(2,1fr);gap:14px 0}
   .factors>div:nth-child(odd) {padding-left:0;border:none}
@@ -55,6 +59,9 @@
   .caption>div:last-child {text-align:left}
 }
 @media(max-width:650px) {
+  .scales {display:grid;grid-template-columns:1fr 1fr;font-size:14px}
+  .scales button {padding:10px 0;text-align:center}
+  .scales span {grid-column:1/-1;margin:0;font-size:13px}
   .headline {gap:8px;margin-bottom:12px}
   .headline small,.key,.hint {font-size:12px}
   .headline select {font-size:14px;padding:4px;margin:0}

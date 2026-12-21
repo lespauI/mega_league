@@ -9,6 +9,7 @@ import sys
 
 from .inputs import (
     _collect_teams_by_abbrev,
+    _normalize_pos_for_mapping,
     assign_unit,
     get_attr_keys_for_pos,
     safe_float,
@@ -18,24 +19,53 @@ from .inputs import (
 
 # Position importance weights per unit; values are normalized internally.
 UNIT_POSITION_WEIGHTS: dict[str, dict[str, float]] = {
-    "off_pass": {"QB": 0.45, "WR": 0.30, "TE": 0.10, "OL": 0.15},
-    "off_run": {"RB": 0.35, "OL": 0.40, "TE": 0.15, "FB": 0.10},
+    "off_pass": {"QB": 0.40, "WR": 0.30, "TE": 0.10, "OL": 0.15, "RB": 0.05},
+    "off_run": {"RB": 35 / 90, "OL": 40 / 90, "TE": 15 / 90},
     "def_coverage": {"CB": 0.50, "S": 0.30, "LB": 0.20},
-    "pass_rush": {"DE": 0.40, "DT": 0.30, "LB": 0.30},
+    "pass_rush": {"DE": 0.55, "DT": 0.35, "LB": 0.10},
     "run_defense": {"DT": 0.35, "DE": 0.25, "LB": 0.30, "S": 0.10},
     "special": {"K": 0.50, "P": 0.50},
 }
 
 
-# Dev trait multipliers by dev tier and OVR band.
-DEFAULT_DEV_MULTIPLIERS: dict[str, list[tuple[int, float]]] = {
-    # X-Factor
-    "3": [(85, 0.10), (80, 0.05)],
-    # Superstar
-    "2": [(85, 0.07), (80, 0.03)],
-    # Star / Normal: no bonus by default
-    "1": [],
-    "0": [],
+ROTATION_SHARES = {"WR": (0.45, 0.35, 0.20), "RB": (0.75, 0.25)}
+
+# Only positions with multiple assignments need a unit-specific profile.
+# Keys use the NeonSportz header without the common Rating suffix.
+UNIT_ATTRIBUTES = {
+    "off_pass": {
+        "OL": ("passBlock", "passBlockPower", "passBlockFinesse", "aware"),
+        "TE": ("catch", "cIT", "routeRunShort", "routeRunMed", "speed", "specCatch", "release"),
+        "RB": ("catch", "routeRunShort", "speed", "accel", "changeOfDirection", "passBlock"),
+    },
+    "off_run": {
+        "OL": ("runBlock", "runBlockPower", "runBlockFinesse", "impactBlock", "strength"),
+        "TE": ("runBlock", "leadBlock", "impactBlock", "strength"),
+        "RB": ("speed", "accel", "agility", "breakTackle", "truck", "jukeMove", "spinMove",
+               "stiffArm", "carry", "bCV"),
+    },
+    "def_coverage": {"LB": ("zoneCover", "manCover", "speed", "accel", "playRec"),
+                     "S": ("zoneCover", "manCover", "speed", "accel", "playRec", "catch", "aware")},
+    "pass_rush": {
+        "DE": ("accel", "speed", "blockShed"),
+        "DT": ("accel", "strength", "blockShed"),
+        "LB": ("accel", "speed", "blockShed"),
+    },
+    "run_defense": {
+        "DE": ("blockShed", "strength", "tackle", "pursuit", "playRec"),
+        "DT": ("blockShed", "strength", "tackle", "pursuit", "playRec"),
+        "LB": ("blockShed", "tackle", "pursuit", "playRec", "speed", "hitPower"),
+        "S": ("tackle", "pursuit", "hitPower", "playRec", "speed"),
+    },
+}
+
+# Integer OVRs sample a linear ramp. Keep the existing ladder interface for
+# callers supplying custom tiers.
+DEV_START, DEV_FULL = 75, 85
+DEFAULT_DEV_MULTIPLIERS = {
+    tier: [(ovr, cap * (ovr - DEV_START) / (DEV_FULL - DEV_START))
+           for ovr in range(DEV_FULL, DEV_START, -1)] if cap else []
+    for tier, cap in {"3": .10, "2": .07, "1": 0, "0": 0}.items()
 }
 
 
@@ -45,8 +75,9 @@ DEFAULT_DEV_MULTIPLIERS: dict[str, list[tuple[int, float]]] = {
 DEFAULT_OVERALL_UNIT_WEIGHTS: dict[str, float] = {
     "off_pass": 0.30,
     "off_run": 0.20,
-    "def_coverage": 0.30,
-    "pass_rush": 0.20,
+    "def_coverage": 0.25,
+    "pass_rush": 0.15,
+    "run_defense": 0.10,
 }
 
 
@@ -59,15 +90,20 @@ def _dev_multiplier(ovr: int, dev: str, overrides: dict | None = None) -> float:
     return 0.0
 
 
-def _player_base_attr_score(player: dict) -> float:
+def _player_base_attr_score(player: dict, unit_type: str = "") -> float:
     """Compute a base score from key attributes for the player's position.
 
     Falls back to overall rating when attribute fields are missing.
     """
 
     pos = player.get("position") or player.get("normalized_pos") or ""
-    keys = get_attr_keys_for_pos(str(pos))
+    profile = UNIT_ATTRIBUTES.get(unit_type, {}).get(_normalize_pos_for_mapping(str(pos)))
+    keys = [field + "Rating" for field in profile] if profile else get_attr_keys_for_pos(str(pos))
     values: list[float] = []
+    if unit_type == "pass_rush" and profile:
+        moves = [safe_float(player.get(k), None) for k in ("powerMovesRating", "finesseMovesRating")]
+        if any(m is not None for m in moves):
+            values.append(max(m for m in moves if m is not None))
     for key in keys:
         val = safe_float(player.get(key), None)
         if val is not None:
@@ -79,8 +115,8 @@ def _player_base_attr_score(player: dict) -> float:
     return float(safe_int(player.get("ovr"), 0) or 0)
 
 
-def _player_unit_score(player: dict, dev_multipliers: dict | None = None) -> float:
-    base = _player_base_attr_score(player)
+def _player_unit_score(player: dict, dev_multipliers: dict | None = None, *, unit_type: str = "") -> float:
+    base = _player_base_attr_score(player, unit_type)
     dev = str(player.get("dev") or "0")
     ovr_for_band = safe_int(player.get("ovr"), 0) or 0
     bonus = _dev_multiplier(ovr_for_band, dev, overrides=dev_multipliers)
@@ -103,10 +139,10 @@ def _score_unit_with_breakdown(
             "positions": [
                 {
                     "pos": "QB",
-                    "weight": 0.45,
-                    "weight_share": 0.45,
+                    "weight": 0.40,
+                    "weight_share": 0.40,
                     "avg_unit_score": 92.3,
-                    "contribution": 41.5,
+                    "contribution": 36.92,
                     "contribution_share": 0.34,
                     "players": [
                         {"player_id": "123", "unit_score": 95.1},
@@ -144,12 +180,15 @@ def _score_unit_with_breakdown(
             continue
 
         player_entries: list[dict] = []
-        for p in chosen:
+        shares = ROTATION_SHARES.get(pos, (1.0,) * len(chosen))[:len(chosen)]
+        share_total = sum(shares)
+        for p, share in zip(chosen, shares):
             pid = p.get("player_id") or p.get("id") or ""
-            unit_val = _player_unit_score(p, dev_multipliers=dev_multipliers)
+            unit_val = _player_unit_score(p, dev_multipliers=dev_multipliers, unit_type=unit_type)
             player_entries.append(
                 {
                     "player_id": str(pid),
+                    "share": share / share_total,
                     "unit_score": round(float(unit_val), 1),
                 }
             )
@@ -157,7 +196,7 @@ def _score_unit_with_breakdown(
         if not player_entries:
             continue
 
-        avg = sum(e["unit_score"] for e in player_entries) / len(player_entries)
+        avg = sum(e["unit_score"] * e["share"] for e in player_entries)
         contrib = (w / total_w) * avg
         score += contrib
 
@@ -210,6 +249,7 @@ def score_unit(
 def normalize_unit_scores(
     raw_scores: dict[str, float],
     method: str = "zscore",
+    *, reference: dict[str, float] | None = None,
 ) -> dict[str, float]:
     """Normalize raw unit scores into 0–100 scale.
 
@@ -221,7 +261,10 @@ def normalize_unit_scores(
     if not raw_scores:
         return {}
 
-    values = list(raw_scores.values())
+    # A fixed reference keeps unrelated player changes out of the absolute trend.
+    values = list((reference if reference is not None else raw_scores).values())
+    if not values:
+        raise ValueError("Empty normalization reference")
     if all(not math.isfinite(v) for v in values):
         return {k: 0.0 for k in raw_scores.keys()}
 
@@ -255,8 +298,7 @@ def compute_overall_score(units: dict[str, float], weights: dict[str, float] | N
     """Compute overall power score from normalized unit scores.
 
     Default composite (passing-era emphasis):
-    - 30% Off Pass, 20% Off Run, 30% Pass Coverage, 20% Pass Rush.
-    Run Defense and Special Teams can be folded in via *weights*.
+    - 30% Off Pass, 20% Off Run, 25% Pass Coverage, 15% Pass Rush, 10% Run Defense.
     """
 
     default_weights = dict(DEFAULT_OVERALL_UNIT_WEIGHTS)

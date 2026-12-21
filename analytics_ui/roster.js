@@ -2,16 +2,19 @@
   const {main, run, options, codeName} = Magazine;
   const {logo, club, select, num, delta, tone, esc} = MegaUI;
   const {points, weights, edition} = window.rosterHistory;
-  const labels = {off_pass:'Пас', off_run:'Вынос', def_coverage:'Прикрытие', pass_rush:'Пас-раш'};
+  const labels = {off_pass:'Пас', off_run:'Вынос', def_coverage:'Прикрытие', pass_rush:'Пас-раш', run_defense:'Против выноса'};
   const traits = ['Normal','Star','Superstar','X-Factor'];
   const last = points.at(-1), first = points[0];
   const period = p => 'Сезон '+p.season+' · '+(p.week ?
     'Неделя '+p.week+(p.week===9?' · Середина регулярки':p.week===18 && p.games===p.played?' · Конец регулярки':'') :
     'Предсезонка после драфта');
   const date = p => p.date.split('-').reverse().join('.');
-  const change = (a,b,code) => +(b.teams[code].score-a.teams[code].score).toFixed(1);
+  let absolute = new URLSearchParams(location.search).get('scale')==='absolute';
+  const scoreOf = row => absolute ? row.absolute : row.score;
+  const rankOf = row => absolute ? row.absoluteRank : row.rank;
+  const change = (a,b,code) => +(scoreOf(b.teams[code])-scoreOf(a.teams[code])).toFixed(1);
   const large = 2;
-  let compare = '', sort = 'gain', selected, current;
+  let compare = '', sort = 'gain', selected, current, keepPoint;
 
   // Compare only the players actually selected by the scoring model.
   function positionDetail(before, after) {
@@ -25,18 +28,19 @@
     const out = names(a,b), added = names(b,a);
     const notes = [];
     if (out || added) notes.push((out || 'нет игрока')+' → '+(added || 'нет игрока'));
-    const shared = Object.keys(b).filter(id=>a[id] && b[id][3]!==a[id][3]);
-    const impact = id => Math.abs(b[id][3]-a[id][3]);
+    const shared = Object.keys(b).filter(id=>a[id] && (b[id][3]!==a[id][3] || b[id][4]!==a[id][4]));
+    const impact = id => Math.abs(b[id][3]*b[id][4]-a[id][3]*a[id][4]);
     if (shared.length) {
       const id = shared.sort((x,y)=>impact(y)-impact(x))[0];
-      const [name,ovr,dev,value] = b[id], old = a[id];
+      const [name,ovr,dev,value,share] = b[id], old = a[id];
       const details = [];
+      if (share!==old[4]) details.push('доля '+num(old[4]*100,0)+'% → '+num(share*100,0)+'%');
       if (dev!==old[2]) details.push(traits[old[2]]+' → '+traits[dev]);
       if (ovr!==old[1]) details.push('OVR '+old[1]+' → '+ovr);
       if (!details.length) details.push('оценка '+num(old[3])+' → '+num(value));
       notes.push(esc(name)+' · '+details.join(', '));
     }
-    const league = (after.raw-before.raw)*(after.score-before.score)<0;
+    const league = !absolute && (after.raw-before.raw)*(after.score-before.score)<0;
     return (league?'На фоне лиги динамика обратная. ':'')+
       '<b>'+pos+'</b> · '+(notes.join('. ') || 'изменение оценки группы');
   }
@@ -46,18 +50,17 @@
     const p = points[i], prev = points[i-1], row = p.teams[current];
     const prior = prev?.teams[current];
     const amount = prev ? change(prev,p,current) : 0;
-    const same = prior && Object.keys(weights).every(k=>row.units[k].raw===prior.units[k].raw &&
-      row.units[k].score===prior.units[k].score);
+    const same = prior && amount===0 && Object.keys(weights).every(k=>scoreOf(row.units[k])===scoreOf(prior.units[k]));
     const title = prev ? `<span class="${tone(amount)}">${delta(amount)}</span> к прошлой точке` : 'Первый доступный срез';
     const note = !prev ? 'Сравнение начнётся со следующей точки.' :
-      same ? 'Оценки всех четырёх групп остались прежними.' :
+      same ? 'Оценки пяти групп остались прежними.' :
       `Вклад групп с ${date(prev)} · в баллах общего рейтинга`;
     const units = Object.entries(weights).map(([k,w])=>{
       const a = prior?.units[k], b = row.units[k];
-      const gain = a ? (b.score-a.score)*w : 0;
+      const gain = a ? (scoreOf(b)-scoreOf(a))*w : 0;
       const text = a && !same && Math.abs(gain)>=.005 ? positionDetail(a,b) : '';
       return {gain, text, label:labels[k], html:`<div><div class="factor"><b>${labels[k]}</b>
-        <strong class="${tone(gain)}">${a && !same ? delta(gain,2) : num(b.score)}</strong></div>
+        <strong class="${tone(gain)}">${a && !same ? delta(gain,2) : num(scoreOf(b))}</strong></div>
         ${text ? `<p>${text}</p>` : ''}</div>`};
     }).sort((a,b)=>Math.abs(b.gain)-Math.abs(a.gain));
     const status = p.games && p.played<p.games ? ' · '+p.played+' из '+p.games+' игр' : '';
@@ -72,8 +75,8 @@
     });
     document.querySelector('#explanation').innerHTML = `<div class="caption">
       <div><b>${period(p)}</b><small>${date(p)}${status}</small></div>
-      <div><b>${current} · ${num(row.score)} · № ${row.rank}</b>
-      ${compare?`<small>${compare} · ${num(p.teams[compare].score)} · № ${p.teams[compare].rank}</small>`:''}</div>
+      <div><b>${current} · ${num(scoreOf(row))} · № ${rankOf(row)}</b>
+      ${compare?`<small>${compare} · ${num(scoreOf(p.teams[compare]))} · № ${rankOf(p.teams[compare])}</small>`:''}</div>
       <div><b>${title}</b><small>${note}</small></div></div>
       <div class="factors">${units.map(u=>u.html).join('')}</div>`;
   }
@@ -84,7 +87,7 @@
     const compact = width < 680, height = compact ? 242 : 300;
     const left = width<360 ? 23 : 32, step = (width-left-6)/points.length;
     const x = i => left+(i+.5)*step;
-    const score = (i,c=current) => points[i].teams[c].score;
+    const score = (i,c=current) => scoreOf(points[i].teams[c]);
     const values = points.flatMap((p,i)=>compare?[score(i),score(i,compare)]:[score(i)]);
     const tick = Math.max(...values)-Math.min(...values)>23 ? 10 : 5;
     const low = Math.max(0,Math.floor((Math.min(...values)-1)/tick)*tick);
@@ -125,7 +128,7 @@
       const big = Math.abs(d)>=large, cy=y(score(i));
       const tag = p.week ? (compact?'Н':'Нед. ')+p.week : (step<100?'Пред.':'После драфта');
       const value = num(score(i)), color = big?tone(d):'base';
-      art+=`<g data-point="${i}" tabindex="0" role="button" aria-label="${period(p)}, ${value}, место ${p.teams[current].rank}">
+      art+=`<g data-point="${i}" tabindex="0" role="button" aria-label="${period(p)}, ${value}, место ${rankOf(p.teams[current])}">
         <path class="guide" d="M${x(i)} 29V${height}"/>
         <circle class="halo" cx="${x(i)}" cy="${cy}" r="12"/>
         <circle class="dot ${color}" cx="${x(i)}" cy="${cy}" r="${big?7:5}"/>
@@ -164,36 +167,43 @@
   }
 
   function table() {
-    const rows = options.map(([c,name])=>({c,name,gain:change(first,last,c),rank:last.teams[c].rank}));
+    const rows = options.map(([c,name])=>({c,name,gain:change(first,last,c),rank:rankOf(last.teams[c])}));
     rows.sort((a,b)=>sort==='rank'?a.rank-b.rank:sort==='loss'?a.gain-b.gain:b.gain-a.gain);
     document.querySelector('#league').innerHTML = rows.map(({c,name,gain,rank})=>{
-      const coords=points.map((p,i)=>[i*120/(points.length-1),40-p.teams[c].score*.5].join(',')).join(' ');
-      return `<a class="team-row" href="${MegaUI.route('roster',name)}" ${current===c?'aria-current="true"':''}>
+      const coords=points.map((p,i)=>[i*120/(points.length-1),40-scoreOf(p.teams[c])*.5].join(',')).join(' ');
+      return `<a class="team-row" href="${MegaUI.route('roster',name)}${absolute?'&scale=absolute':''}" ${current===c?'aria-current="true"':''}>
         <span>${logo(name)} ${name}</span><svg viewBox="-2 -12 124 56" aria-hidden="true">
         <polyline points="${coords}" class="${tone(gain)}"/></svg>
-        <span>${num(first.teams[c].score)}</span><b>${num(last.teams[c].score)}</b>
+        <span>${num(scoreOf(first.teams[c]))}</span><b>${num(scoreOf(last.teams[c]))}</b>
         <b class="${tone(gain)}">${delta(gain)}</b><span>№ ${rank}</span></a>`;
     }).join('');
   }
 
   function draw(name) {
     current=club(name).code;
-    if(last.source!==MEGA.power.snapshotId) {
+    if(window.rosterHistory.modelVersion!==2 || last.source!==MEGA.power.snapshotId) {
       main.innerHTML='<p role="alert">Срезы состава и текущего выпуска не совпадают.</p>';
       return;
     }
     if(current===compare) compare='';
     const end=last.teams[current], gain=change(first,last,current);
     const changes=points.map((p,i)=>i?Math.abs(change(points[i-1],p,current)):0);
-    selected=changes.indexOf(Math.max(...changes));
+    selected=keepPoint ?? changes.indexOf(Math.max(...changes));
+    keepPoint=undefined;
     const choices=[['','Без сравнения'],...options.filter(([c])=>c!==current)];
     main.innerHTML=`<section id="trend">
       <div class="headline"><div><small>${edition}　/　${date(first)} — ${date(last)}</small>
         <h1>Динамика состава</h1></div>
         <label>Сравнение ${select('compare','Сравнить с командой',choices,compare)}</label></div>
+      <div class="scales" role="group" aria-label="Шкала силы состава">
+        <button data-scale="relative" aria-pressed="${!absolute}">Относительная</button>
+        <button data-scale="absolute" aria-pressed="${absolute}">Абсолютная</button>
+        <span>${absolute?'Единая шкала по лиге на '+date(first)+' · Сезон '+first.season+', неделя '+first.week:
+          'Сравнение с 32 командами в каждом срезе'}</span>
+      </div>
       <div class="summary-row"><div>${logo(name)} <strong>${name}</strong></div>
-        <div><small>Сила</small><strong>${num(end.score)}</strong></div>
-        <div><small>Место</small><strong>№ ${end.rank}</strong></div>
+        <div><small>Сила</small><strong>${num(scoreOf(end))}</strong></div>
+        <div><small>Место</small><strong>№ ${rankOf(end)}</strong></div>
         <div><small>С первого среза</small><strong class="${tone(gain)}">${delta(gain)}</strong></div>
       </div>
       <div class="key"><b>━ ${name}</b><b id="peer"></b><span class="up">● Рост от 2</span>
@@ -204,13 +214,26 @@
       <details class="rules"><summary>Какие данные доступны и как читать график</summary>
       <p>Первый экспорт Madden 27 сохранился на 12-й неделе сезона 1. Неделя 18 — конец регулярки. Между ней и предсезонкой сезона 2 прошли плей-офф, межсезонье и драфт. Разделить их влияние по этим данным нельзя. Следующий срез — неделя 4 сезона 2.</p>
       <p>Каждый шаг — последний доступный срез недели. Даты взяты из обновлений игроков NeonSportz. Пунктир соединяет точки через пропущенные периоды. «Пред.» означает предсезонку после драфта. Данные неполной недели могут измениться.</p>
-      <p>Шкала от 0 до 100, ориентир по лиге — 50. Пас и прикрытие дают по 30%, вынос и пас-раш — по 20%. Баллы зависят от характеристик игроков, бонусов развития и распределения оценок всех 32 команд. Из-за округления сумма вкладов может немного отличаться от общего изменения.</p>
+      <p>Шкала от 0 до 100, ориентир по лиге — 50. В относительном режиме каждый срез сравнивается с лигой на свою дату. В абсолютном режиме среднее и разброс для каждой группы зафиксированы по первому срезу. Места в обоих режимах считаются среди команд выбранного среза по соответствующей шкале.</p>
+      <p>${Object.entries(weights).map(([k,w])=>labels[k]+' — '+num(w*100,0)+'%').join(', ')}. Все срезы пересчитаны по одной формуле. FB не влияет на оценку. В расчёте участвуют три WR, два HB и по одному игроку каждой позиции OL. Из-за округления сумма вкладов может немного отличаться от общего изменения.</p>
       <p>Для каждой группы показана позиция с наибольшим изменением до сравнения с лигой. В скобках указан OVR. Замена в расчётной группе не обязательно означает трейд. Если состав группы сохранился, показано главное изменение у игрока.</p></details>
     </section>
     <section id="clubs"><div class="headline"><h2>Все команды</h2>
       ${select('sort','Сортировка',[['gain','Сначала рост'],['loss','Сначала спад'],['rank','По месту']],sort)}</div>
       <div class="team-row headings"><span>Команда</span><span>Динамика</span><span>Старт</span><span>Сейчас</span><span>Δ</span><span>Место</span></div>
       <div id="league"></div></section>`;
+    for (const button of main.querySelectorAll('[data-scale]')) {
+      button.onclick=()=>{
+        if (button.getAttribute('aria-pressed')==='true') return;
+        keepPoint=selected;
+        absolute=button.dataset.scale==='absolute';
+        const url=new URL(location.href);
+        url.searchParams.set('scale',button.dataset.scale);
+        history.replaceState(null,'',url);
+        repaint();
+        main.querySelector('[data-scale][aria-pressed=true]').focus({preventScroll:true});
+      };
+    }
     document.querySelector('#compare').onchange=e=>{
       compare=e.target.value;
       document.querySelector('#peer').textContent=compare?'━ '+codeName(compare):'';
@@ -221,7 +244,7 @@
     graph();
     table();
   }
-  run(draw);
+  const repaint=run(draw);
   let width=main.clientWidth;
   new ResizeObserver(()=>{
     if(width!==main.clientWidth && document.querySelector('#timeline')) {

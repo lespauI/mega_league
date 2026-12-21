@@ -9,6 +9,7 @@ from html import escape
 
 from ..roster.scoring import (
     DEFAULT_DEV_MULTIPLIERS,
+    DEV_START, DEV_FULL,
     DEFAULT_OVERALL_UNIT_WEIGHTS,
     DEV_LABELS,
     UNIT_POSITION_WEIGHTS,
@@ -717,6 +718,7 @@ def render_html_report(
     parts.append("              const parts = [tag];")
     parts.append("              if (ovr !== '') parts.push(String(ovr));")
     parts.append("              if (dev) parts.push(dev);")
+    parts.append("              if (pl.share != null) parts.push('· ' + (pl.share*100).toFixed(1) + '% группы');")
     parts.append("              return parts.join(' ');")
     parts.append("            }).filter(Boolean).join('; ');")
     parts.append("            tr.innerHTML = '<td>' + (posInfo.pos || '') + '</td>' +")
@@ -839,8 +841,12 @@ def render_html_report(
     parts.append(
         '      <div class="section-intro">'
         + escape(
-            "Балл звена рассчитывается по рейтингам стартеров с учётом весов позиций. "
-            "Высокий OVR даёт право на бонус за dev trait. Затем балл приводится к шкале от 0 до 100 ("
+            "Состав оценивается по характеристикам игроков с учётом их задач. "
+            "В пасе для OL важна защита QB, на выносе — блоки на выносе. В пас-раше учитывается лучший из двух приёмов обыгрыша. "
+            "На каждой позиции линии LT, LG, C, RG, RT берём по одному игроку. "
+            "По OVR выбираем трёх WR (45%, 35%, 20%) и двух HB (75%, 25%). FB не входит в оценку. "
+            "Учитываем травмированных игроков основного состава, исключаем тренировочный состав. "
+            "Балл звена приводится к шкале от 0 до 100 ("
             + norm_text
             + ")."
         )
@@ -853,8 +859,8 @@ def render_html_report(
     # tweaks).
     unit_weight_lines: list[str] = []
     unit_labels = {
-        "off_pass": "Пасовая атака (QB/WR/TE/OL)",
-        "off_run": "Выносная атака (RB/FB/TE/OL)",
+        "off_pass": "Пасовая атака (QB/WR/TE/OL/RB)",
+        "off_run": "Выносная атака (RB/TE/OL)",
         "def_coverage": "Каверидж (CB/S/LB)",
         "pass_rush": "Пас-раш (DE/DT/LB)",
         "run_defense": "Защита против выноса (DE/DT/LB/S)",
@@ -871,39 +877,45 @@ def render_html_report(
             if w <= 0:
                 continue
             pct = (w / total) * 100.0
-            parts_line.append(f"{pos} {pct:.0f}%")
+            parts_line.append(f"{pos} {pct:g}%" if pct.is_integer() else f"{pos} {pct:.1f}%")
         if parts_line:
             unit_label = unit_labels.get(key, key)
-            unit_weight_lines.append(f"{unit_label}: " + ", ".join(parts_line))
+            unit_weight_lines.append(f"{unit_label} — " + ", ".join(parts_line))
 
     # Dev trait ladder description. Prefer any runtime configuration
     # provided via the CLI, falling back to defaults.
     dev_cfg = cfg.get("dev_multipliers") or DEFAULT_DEV_MULTIPLIERS
     dev_lines: list[str] = []
     for dev_code, label in DEV_LABELS.items():
-        ladder = dev_cfg.get(dev_code) or DEFAULT_DEV_MULTIPLIERS.get(dev_code, [])
+        ladder = dev_cfg.get(dev_code, [])
         if not ladder:
-            dev_lines.append(f"{label}: базовый балл без дополнительного множителя.")
+            dev_lines.append(f"{label} — без бонуса.")
             continue
         parts_line = []
+        if dev_cfg == DEFAULT_DEV_MULTIPLIERS:
+            dev_lines.append(f"{label} — бонус линейно растёт от 0% при {DEV_START} OVR "
+                             f"до {ladder[0][1] * 100:.0f}% при {DEV_FULL} OVR и дальше не меняется.")
+            continue
         for threshold, bonus in ladder:
-            parts_line.append(f"+{bonus * 100:.0f}% от {threshold} OVR")
-        dev_lines.append(f"{label}: " + ", ".join(parts_line))
+            parts_line.append(f"+{bonus * 100:g}% от {threshold} OVR")
+        dev_lines.append(f"{label} — " + ", ".join(parts_line))
 
     # Overall weighting text. Prefer runtime-configured overall unit
     # weights so the explanation matches the actual composite score.
-    overall_cfg = cfg.get("overall_unit_weights") or DEFAULT_OVERALL_UNIT_WEIGHTS
+    overall_cfg = {**DEFAULT_OVERALL_UNIT_WEIGHTS, **(cfg.get("overall_unit_weights") or {})}
+    total_weight = sum(w for w in overall_cfg.values() if w > 0)
     overall_parts: list[str] = []
     for key, label in [
         ("off_pass", "Пасовая атака"),
         ("off_run", "Выносная атака"),
         ("def_coverage", "Каверидж"),
         ("pass_rush", "Пас-раш"),
+        ("run_defense", "Защита против выноса"),
     ]:
         w = (overall_cfg.get(key) if isinstance(overall_cfg, dict) else None)
         if w is None or w <= 0:
             continue
-        overall_parts.append(f"{label} {w * 100:.0f}%")
+        overall_parts.append(f"{label} {w * 100 / total_weight:.0f}%")
     overall_text = " + ".join(overall_parts)
 
     parts.append("      <div class=\"methodology-grid\">")
@@ -928,9 +940,9 @@ def render_html_report(
     if overall_text:
         parts.append(
             "          <p>" + escape(
-                "Общий балл складывается из нормализованных баллов звеньев: "
+                "Вклад звеньев в общий балл — "
                 + overall_text
-                + ". По умолчанию балл защиты против выноса выводится отдельно с нулевым весом в общем балле."
+                + "."
             )
             + "</p>"
         )

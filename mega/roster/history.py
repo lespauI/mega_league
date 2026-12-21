@@ -6,14 +6,19 @@ from pathlib import Path
 
 from mega.inputs.games import is_active_regular_season_game
 from .inputs import read_csv
-from .scoring import DEFAULT_OVERALL_UNIT_WEIGHTS, _score_unit_with_breakdown
+from .scoring import (
+    DEFAULT_OVERALL_UNIT_WEIGHTS, _compute_ranks, _score_unit_with_breakdown,
+    compute_overall_score, normalize_unit_scores,
+)
 
 COLUMNS = {
     "off_pass": "off_pass_score",
     "off_run": "off_run_score",
     "def_coverage": "def_cover_score",
     "pass_rush": "def_pass_rush_score",
+    "run_defense": "def_run_score",
 }
+MODEL_VERSION = 2
 HISTORY = Path("docs/data/roster_history.js")
 PREFIX = "window.rosterHistory="
 
@@ -44,9 +49,9 @@ def observation(metadata, games, players, metrics):
                 starters = {}
                 for entry in group["players"]:
                     p = by_id[entry["player_id"]]
-                    starters[p["rosterId"]] = [p["player_name"], p["ovr"], p["dev"], entry["unit_score"]]
+                    starters[p["rosterId"]] = [p["player_name"], p["ovr"], p["dev"], entry["unit_score"], entry["share"]]
                 groups[group["pos"]] = {"value": group["contribution"], "players": starters}
-            units[unit] = {"score": row[column], "raw": round(raw, 5), "groups": groups}
+            units[unit] = {"score": row[column], "raw": raw, "groups": groups}
         teams[code] = {"score": row["overall_score"], "rank": row["overall_rank"], "units": units}
     return {
         "season": metadata["seasonNumber"], "week": week, "played": played, "games": len(schedule),
@@ -57,9 +62,29 @@ def observation(metadata, games, players, metrics):
 
 def read_history(path):
     history = json.loads(path.read_text().removeprefix(PREFIX).removesuffix(";\n"))
-    if history["weights"] != DEFAULT_OVERALL_UNIT_WEIGHTS or history["edition"] != "Madden 27":
+    if (history.get("modelVersion") != MODEL_VERSION or history["weights"] != DEFAULT_OVERALL_UNIT_WEIGHTS
+            or history["edition"] != "Madden 27"):
         raise ValueError("Incompatible roster history")
     return history["points"]
+
+
+def _add_absolute_scores(points):
+    """Apply the first observation's unit distributions to every roster."""
+    baseline = points[0]["teams"]
+    reference = {key: {c: team["units"][key]["raw"] for c, team in baseline.items()} for key in COLUMNS}
+    for point in points:
+        teams = point["teams"]
+        fixed = {}
+        for key in COLUMNS:
+            current = {c: team["units"][key]["raw"] for c, team in teams.items()}
+            fixed[key] = normalize_unit_scores(current, reference=reference[key])
+        scores = {c: compute_overall_score({k: fixed[k][c] for k in COLUMNS}) for c in teams}
+        ranks = _compute_ranks(scores)
+        for code, row in teams.items():
+            row["absolute"] = round(scores[code], 1)
+            row["absoluteRank"] = ranks[code]
+            for key in COLUMNS:
+                row["units"][key]["absolute"] = round(fixed[key][code], 1)
 
 
 def write_history(path, points):
@@ -68,7 +93,9 @@ def write_history(path, points):
     ordered = [by_week[key] for key in sorted(by_week)]
     if not ordered or any(p["teams"].keys() != ordered[-1]["teams"].keys() for p in ordered):
         raise ValueError("Inconsistent roster history")
-    data = {"edition": "Madden 27", "weights": DEFAULT_OVERALL_UNIT_WEIGHTS, "points": ordered}
+    _add_absolute_scores(ordered)
+    data = {"edition": "Madden 27", "modelVersion": MODEL_VERSION,
+            "weights": DEFAULT_OVERALL_UNIT_WEIGHTS, "points": ordered}
     payload = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     path.write_text(PREFIX + payload + ";\n")
 

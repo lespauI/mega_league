@@ -634,10 +634,8 @@ def assign_unit(position: str, side_hint: str | None = None) -> str:
 
 # Starter / rotation target counts per unit and normalized position.
 UNIT_ROLE_COUNTS: dict[str, dict[str, int]] = {
-    # Passing: QB + 2 WR + TE + RB, behind 5 OL.
-    "off_pass": {"QB": 1, "WR": 2, "TE": 1, "RB": 1, "OL": 5},
-    # Rushing: RB + FB + 2 blocking TEs + 5 OL.
-    "off_run": {"RB": 1, "TE": 2, "FB": 1, "OL": 5},
+    "off_pass": {"QB": 1, "WR": 3, "TE": 1, "RB": 2, "OL": 5},
+    "off_run": {"RB": 2, "TE": 2, "OL": 5},
     "def_coverage": {"CB": 3, "S": 2, "LB": 2},
     "pass_rush": {"DE": 2, "DT": 2, "LB": 2},
     "run_defense": {"DE": 2, "DT": 2, "LB": 3, "S": 1},
@@ -650,7 +648,9 @@ def _group_by_normalized_pos(players: list[dict]) -> dict[str, list[dict]]:
         pos = p.get("normalized_pos") or _normalize_pos_for_mapping(p.get("position", ""))
         grouped.setdefault(pos, []).append(p)
     for lst in grouped.values():
-        lst.sort(key=lambda r: -safe_int(r.get("ovr"), 0) or 0)
+        # Stable ties across report sorting and reordered exports.
+        lst.sort(key=lambda r: (-(safe_int(r.get("ovr"), 0) or 0),
+                                str(r.get("rosterId") or r.get("player_id") or r.get("id") or "")))
     return grouped
 
 
@@ -661,7 +661,10 @@ def select_unit_starters(players: list[dict], unit_type: str) -> dict[str, list[
     """
 
     roles = UNIT_ROLE_COUNTS.get(unit_type, {})
-    grouped = _group_by_normalized_pos(players)
+    # Rate the contracted roster, including injured players, without practice squads.
+    grouped = _group_by_normalized_pos([
+        p for p in players if str(p.get("isOnPracticeSquad", "")).lower() not in ("true", "1")
+    ])
     selected: dict[str, list[dict]] = {}
     for pos, count in roles.items():
         pool = grouped.get(pos, [])
@@ -669,5 +672,16 @@ def select_unit_starters(players: list[dict], unit_type: str) -> dict[str, list[
             # No players at this position; leave empty to reflect a weakness.
             selected[pos] = []
             continue
-        selected[pos] = pool[: max(0, int(count))]
+        if pos == "OL":
+            # Never substitute a second guard for a named center. Generic OL
+            # labels in older inputs can fill unoccupied slots.
+            slots = ("LT", "LG", "C", "RG", "RT")
+            starters = {}
+            for p in pool:
+                starters.setdefault(str(p.get("position", "")).upper(), p)
+            line = [starters[slot] for slot in slots if slot in starters]
+            generic = [p for p in pool if str(p.get("position", "")).upper() in ("OL", "")]
+            selected[pos] = (line + generic)[:count]
+        else:
+            selected[pos] = pool[:count]
     return selected
