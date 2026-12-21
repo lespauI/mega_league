@@ -73,11 +73,11 @@ DEFAULT_DEV_MULTIPLIERS = {
 # normalized unit scores. Exposed as a constant so the HTML report can
 # document the actual configuration in use.
 DEFAULT_OVERALL_UNIT_WEIGHTS: dict[str, float] = {
-    "off_pass": 0.30,
+    "off_pass": 0.25,
     "off_run": 0.20,
-    "def_coverage": 0.25,
-    "pass_rush": 0.15,
-    "run_defense": 0.10,
+    "def_coverage": 0.20,
+    "pass_rush": 0.20,
+    "run_defense": 0.15,
 }
 
 
@@ -297,8 +297,8 @@ def normalize_unit_scores(
 def compute_overall_score(units: dict[str, float], weights: dict[str, float] | None = None) -> float:
     """Compute overall power score from normalized unit scores.
 
-    Default composite (passing-era emphasis):
-    - 30% Off Pass, 20% Off Run, 25% Pass Coverage, 15% Pass Rush, 10% Run Defense.
+    Default composite (45% offense, 55% defense):
+    - 25% Off Pass, 20% Off Run, 20% Pass Coverage, 20% Pass Rush, 15% Run Defense.
     """
 
     default_weights = dict(DEFAULT_OVERALL_UNIT_WEIGHTS)

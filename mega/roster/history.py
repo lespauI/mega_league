@@ -18,7 +18,7 @@ COLUMNS = {
     "pass_rush": "def_pass_rush_score",
     "run_defense": "def_run_score",
 }
-MODEL_VERSION = 2
+MODEL_VERSION = 3
 HISTORY = Path("docs/data/roster_history.js")
 PREFIX = "window.rosterHistory="
 
