@@ -59,7 +59,7 @@ TASKS: dict[str, Task] = {
     "playoff_html": Task("playoff_html", "Playoff race report", "scripts/playoff_race_html.py", dependencies=("playoff_table",)),
     "scenario_html": Task("scenario_html", "Team scenario viewer", "scripts/generate_team_scenario_html.py", dependencies=("scenarios",)),
     "draft_race": Task("draft_race", "Draft pick race analysis", "scripts/top_pick_race_analysis.py", optional=True, dependencies=("scenarios",)),
-    "roster_rankings": Task("roster_rankings", "Roster power rankings", "scripts/power_rankings_roster.py", dependencies=("inputs",)),
+    "roster_rankings": Task("roster_rankings", "Roster power rankings", "scripts/power_rankings_roster.py", arguments=("--history",), dependencies=("inputs",)),
     "publish_browser_data": Task("publish_browser_data", "Browser data publication", dependencies=("verify_sos_elo", "sos_rankings", "scenarios"), action="publish"),
     "weekly": Task("weekly", "MEGA Weekly", "scripts/review_analytics.py"),
     "index": Task("index", "Navigation page generation", "scripts/generate_index.py"),

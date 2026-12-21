@@ -3,6 +3,35 @@ import { test, expect } from './fixtures';
 // These checks derive their cycle and team expectations from the current import,
 // rather than relying on a player, team assignment, or franchise calendar year.
 test.describe('Current-cycle publication', () => {
+  test('roster trend uses the active snapshot and explains changes', async ({ page, request }) => {
+    const meta = await (await request.get('/docs/data/import_metadata.json')).json();
+    test.skip(!meta.completedThroughWeek, 'Weekly is published once games are played');
+    await page.goto('/docs/weekly/roster.html');
+    await expect(page.locator('#league a')).toHaveCount(32);
+    const history = await page.evaluate(() => {
+      const points = (window as any).rosterHistory.points;
+      const code = (document.querySelector('#team') as HTMLSelectElement).value;
+      const changes = points.map((p: any, i: number) => i ?
+        Math.abs(p.teams[code].score - points[i-1].teams[code].score) : 0);
+      return {id: points.at(-1).source, count: points.length, jump: changes.findIndex((v: number) => v>=2)};
+    });
+    expect(history.id).toBe(meta.snapshotId);
+    const points = page.locator('#timeline [data-point]');
+    await expect(points).toHaveCount(history.count);
+    if (history.jump >= 0) {
+      await points.nth(history.jump).hover();
+      await expect(page.locator('#jump-tip')).toBeVisible();
+      await expect(page.locator('.factors p').first()).toBeVisible();
+    }
+    await points.last().focus();
+    await expect(points.last()).toHaveAttribute('aria-pressed', 'true');
+    await page.selectOption('#compare', {index: 1});
+    await expect(page.locator('.trace.peer').first()).toBeVisible();
+    await page.setViewportSize({width: 360, height: 740});
+    await expect(page.locator('#timeline svg')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  });
+
   test('home keeps roster rankings and opens the selected matchup, standings and schedule', async ({ page, request }) => {
     const metadata = await (await request.get('/docs/data/import_metadata.json')).json();
     await page.setViewportSize({ width: 360, height: 740 });

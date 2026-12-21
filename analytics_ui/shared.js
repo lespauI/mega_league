@@ -115,7 +115,7 @@ window.MegaUI = (() => {
       ['Газета', [['home','Выпуск недели'],['edition','Результаты и рекорды']]],
       ['Команды', [
         ['index','Обзор команды'],['index#power','Power Rankings'],['power_rankings_roster.html','Сила составов'],
-        ['power_rankings_roster_charts.html','Графики составов'],['index#gm','Работа GM'],['index#luck','Удача'],
+        ['roster','Динамика состава'],['power_rankings_roster_charts.html','Графики составов'],['index#gm','Работа GM'],['index#luck','Удача'],
         ['index#allplay','All-Play'],['index#form','Форма команд'],['index#dna','Стиль игры'],
         ['scout','Соперник'],['scout#series','Личные встречи'],['scout#leaders','Лидеры сезона']]],
       ['Игроки', [['players','Гонка за MVP'],['rookies','Новички на поле'],['players#club','Поиск игроков'],['players#draft','Рост OVR'],
@@ -195,6 +195,7 @@ window.MegaUI = (() => {
   function recommendations(page,team){
     const links={
       index:[['scout','Разобрать соперника'],['playoffs#odds',priceLabel(team)]],
+      roster:[['power_rankings_roster.html','Рейтинг составов'],['index#gm','Работа GM']],
       scout:[['index#form','Сравнить форму'],['playoffs#rooting','За кого болеть']],
       players:[['rookies','Новички на поле'],['index#gm','Состав и результат']],
       rookies:[['players','Гонка за MVP'],['players#draft','Рост OVR']],

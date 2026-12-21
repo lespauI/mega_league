@@ -8,6 +8,10 @@ The `docs/` folder is the static site for the MEGA League project. The maintaine
 
 [The home page](../index.html) shows the latest fully played week. [The catalog](../catalog.html) retains the original dashboard links. Run `python3 scripts/run_all.py` to refresh both. Edit the templates in `analytics_ui/` and the adapters in `mega/experiments/`. The pipeline generates `weekly/` and preserves the observed history in `weekly/snapshots/`.
 
+[Roster trends](weekly/roster.html) compare all 32 clubs using the same normalized scores as Roster Power Rankings. Open **Команды → Динамика состава**. Hover, focus or tap a point for the four weighted contributions and the largest position changes. A colored marker indicates a move of at least two points since the previous observation. Dashed lines span missing periods.
+
+The full runner passes `--history` to the roster task. It carries forward `data/roster_history.js` and replaces the current week's entry on each import. Week 0 represents the preseason. The file contains starter groups with player name, OVR, development tier and model score keyed by roster ID. Preserve it alongside the build manifests. To audit the initial ten observations, run `python3 scripts/backfill_roster_history.py /tmp/mega-roster-baseline.js` from the repository root with Git history available. The backfill uses the latest available exports from Season 1 Week 12 through Season 2 Week 5, including the verified November 11 regular-season ZIP. It never writes to the archive. Later builds need no Git access.
+
 ## Playoff & SoS
 
 | Page                          | Purpose                                                     | How to (re)generate                                                               |

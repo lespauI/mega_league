@@ -5,6 +5,7 @@ import argparse
 import json
 import os
 import sys
+from pathlib import Path
 
 from .inputs import build_team_index, export_team_rosters, normalize_player_row, read_players, read_teams
 from .scoring import (
@@ -149,12 +150,16 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Enable verbose logging",
     )
 
+    parser.add_argument("--history", action="store_true", help="Update the active league history during a full build")
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = build_arg_parser()
     args = parser.parse_args(argv)
+    if args.history and (args.weights_json or args.dev_multipliers_json or args.normalization != "zscore"
+                         or args.players != "MEGA_players.csv" or args.teams != "MEGA_teams.csv"):
+        parser.error("--history requires the active inputs and default scoring model")
 
     # Optional JSON-based configuration for overall unit weights and
     # dev multipliers. These override the hard-coded defaults when
@@ -246,6 +251,9 @@ def main(argv: list[str] | None = None) -> int:
         dev_multipliers=dev_multipliers,
     )
     write_power_rankings_csv(args.out_csv, teams_metrics)
+    if args.history:
+        from .history import update_history
+        update_history(Path.cwd(), players_by_team, teams_metrics)
 
     # Phase 3: HTML report generation.
     league_ctx = compute_league_context(teams_metrics)
