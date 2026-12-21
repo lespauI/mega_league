@@ -7,6 +7,23 @@ test.describe('Current-cycle publication', () => {
     const metadata = await (await request.get('/docs/data/import_metadata.json')).json();
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto('/index.html');
+    if (metadata.completedThroughWeek > 0) {
+      await expect(page.locator('body')).toHaveAttribute('data-page', 'home');
+      const latest = await page.evaluate(() => {
+        const { awards } = (window as any).MEGA;
+        return awards.weeks.filter(({ summary: s }: any) => s.scheduledGames > 0 &&
+          s.completedGames === s.scheduledGames).at(-1)?.weekIndex;
+      });
+      if (latest === undefined) {
+        await expect(page.locator('h1')).toContainText('Ждём завершения');
+        await page.goto('/catalog.html');
+      } else {
+        await expect(page.locator('#issue')).toHaveValue(String(latest));
+        await expect(page.locator('#ranking g[data-team]')).toHaveCount(32);
+        expect(await page.evaluate(() => (window as any).MEGA.weekly.snapshotId)).toBe(metadata.snapshotId);
+        await page.locator('footer a[href$="catalog.html"]').click();
+      }
+    }
     await expect(page.locator('a[href*="roster_cap_tool"], a[href*="depth_chart"]')).toHaveCount(0);
     await expect(page.locator('a[href="docs/power_rankings_roster.html"]')).toBeVisible();
     await expect(page.locator('a[href="docs/power_rankings_roster_charts.html"]')).toBeVisible();

@@ -1,0 +1,33 @@
+@import url('press-fonts.css');
+body[data-page=player]{--title:Oswald,sans-serif;font:16px/1.45 Golos,Arial,sans-serif}
+.bio,.honors,.averages,.fixture,.gamebar span {display:flex;align-items:center;gap:14px}
+.bio {gap:3vw;padding:26px 0}
+.bio .face,.bio>.logo {width:clamp(94px,16vw,205px);flex:none;border-radius:0}
+.bio>.logo {height:auto}
+.bio .face img:first-child {height:100%;object-fit:cover;border-radius:0}
+.bio .face img.logo {bottom:0;right:0;width:36%;height:36%}
+.bio h1 {margin:.17em 0;overflow-wrap:anywhere}
+.bio p {margin:.65em 0;font-weight:700}
+.return,.honors a {color:var(--blue);font-size:14px}
+.honors {border-top:2px solid;padding:14px 0;flex-wrap:wrap}
+.honors b {color:var(--red)}
+.trend,#games {border-top:3px solid;padding:22px 0}
+.averages {display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0}
+.averages strong {display:block;font-size:clamp(30px,3vw,49px)}
+.averages>div+div {border-left:1px solid var(--rule);padding-left:12px}
+.gamebar,#games article {display:grid;grid-template-columns:10em 1fr 4em;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--rule)}
+.gamebar i {display:block;height:18px;background:var(--track)}
+.gamebar strong {text-align:right;font-size:21px}
+.gamebar span,.fixture {gap:.4em}
+#games article {grid-template-columns:1fr 1fr auto;padding:18px 0}
+#games article:target {background:var(--track);box-shadow:inset 4px 0 var(--red);padding-left:12px}
+.fixture strong {font-size:22px}
+@media(max-width:760px){
+  #games article {grid-template-columns:1fr;gap:7px}
+  .bio {align-items:start;font-size:14px}
+  .bio h1 {font-size:34px}
+  .gamebar {font-size:13px;gap:5px;grid-template-columns:10em 1fr 3em}
+  .averages {align-items:stretch;gap:5px}
+  .averages small {display:block;min-height:3em;font-size:12px}
+  .trend .intro {flex-wrap:wrap}
+}

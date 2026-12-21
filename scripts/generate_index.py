@@ -62,7 +62,7 @@ def categorize_files(*, final_week=False):
     categories = {"Reports & Visualizations": [], "Documentation": []}
     for entry in site_manifest.get("pages", []):
         filename = entry.get("path", "")
-        if not filename or not (DOCS_DIR / filename).is_file():
+        if entry.get("landing") or not filename or not (DOCS_DIR / filename).is_file():
             continue
         if entry.get("feature") and entry["feature"] not in import_metadata.get("enabledFeatures", []):
             continue
@@ -152,19 +152,22 @@ def briefing(metadata, games, teams):
     if current:
         progress = (f'<p>Сыграно матчей: {completed} из {len(current)}</p>'
                     f'<progress value="{completed}" max="{len(current)}" aria-label="Сыграно на этой неделе"></progress>')
+    from mega.experiments import ASSET_DIR
+    codes = {t["names"][0]: t["code"] for t in json.loads((ASSET_DIR / "teams.json").read_text())}
     options = []
     for team, matchup in team_schedule(games, teams).items():
         attrs = ''
         if matchup:
             attrs = (f' data-opponent="{escape(matchup["opponent"])}" data-week="{matchup["week"]}"'
                      f' data-venue="{"vs" if matchup["home"] else "@"}"')
-        options.append(f'<option{attrs}>{escape(team)}</option>')
+        code = escape(codes.get(team, ""))
+        options.append(f'<option{attrs} data-code="{code}">{escape(team)}</option>')
     now = datetime.now(ZoneInfo('America/New_York')).strftime('%d.%m.%Y · %H:%M ET')
     summary = f'''<div class="briefing">
       <div><h1>{escape(metadata['game'])} · Сезон {season} · {phase}</h1>
       <div class="week">{title}</div>{progress}</div>
       <div class="pick"><label for="team">Моя команда</label>
-      <select id="team"><option value="">Все команды</option>{''.join(options)}</select>
+      <select id="team" data-edition="{escape(metadata['game'])}"><option value="">Все команды</option>{''.join(options)}</select>
       <p id="next" aria-live="polite">Выберите команду, чтобы увидеть соперника.</p></div>
     </div><div class="stamp">Обновлено {now}</div>'''
     if not metadata['completedThroughWeek']:
@@ -194,7 +197,7 @@ def score_strip(games, metadata, teams):
             + ''.join(cards) + '</ul></section>')
 
 
-def main():
+def main(*, weekly=None):
     missing = [key for key in ('MEGA_teams.csv', 'MEGA_games.csv', 'MEGA_players.csv') if not (ROOT_DIR / key).is_file()]
     body = ''
     if missing:
@@ -233,9 +236,20 @@ def main():
 <main class="wrap">{body}</main>
 </body></html>
 '''
+    if weekly is None and not missing and BUILD_MANIFEST_PATH.is_file():
+        build = json.loads(BUILD_MANIFEST_PATH.read_text())
+        weekly = "weekly" in build.get("taskIds", []) and build.get("completedThroughWeek", 0) > 0
+        if weekly:
+            for name in ("docs/weekly/data.js", "docs/weekly/home.html"):
+                if build["snapshotId"] != metadata["snapshotId"] or _sha256(ROOT_DIR / name) != build["artifacts"][name]:
+                    raise ValueError("Weekly is out of date. Run scripts/run_all.py")
+    if weekly:
+        (ROOT_DIR / 'catalog.html').write_text(page, encoding='utf-8')
+        page = (DOCS_DIR / 'weekly/home.html').read_text(encoding='utf-8')
+        page = page.replace('<head>', '<head>\n  <base href="docs/weekly/">', 1)
     (ROOT_DIR / 'index.html').write_text(page, encoding='utf-8')
     print('Generated root index.html')
 
 
 if __name__ == '__main__':
-    main()
+    main(weekly=True if "--weekly" in sys.argv else None)

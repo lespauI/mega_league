@@ -1,0 +1,42 @@
+@import url('press-fonts.css');
+body[data-page=stats]{--paper:#f8f4e9;--ink:#1b1916;--red:#c52324;--title:Oswald,sans-serif;background:var(--paper);font:16px/1.45 Golos,Arial,sans-serif}
+#feed {padding-top:30px}
+#feed h1,#feed h2,#topics h2 {font-weight:700;letter-spacing:-.03em}
+.feed-title,.feed-jumps {display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.feed-title b,.pair-copy>b {color:var(--red);font-size:14px;letter-spacing:.08em}
+.feed-title h1 {margin-top:8px}
+.feed-title a,.full-list {display:inline-block;background:var(--ink);color:var(--paper);font-weight:bold;padding:11px 16px}
+.feed-title a:hover,.full-list:hover {background:var(--red)}
+.feed-intro {max-width:83ch;margin-block:18px;color:#504e47}
+.feed-jumps {border-top:1px solid;padding:14px 0;font-weight:700}
+.pair-story {display:grid;grid-template-columns:minmax(230px,26%) minmax(0,1fr);gap:4vw;border-top:3px solid var(--ink);padding:30px 0 42px}
+.pair-copy h2 {font-size:clamp(29px,2.65vw,44px);line-height:1.16;margin:12px 0 22px}
+.strength {display:flex;align-items:center;gap:16px;font:700 29px Oswald,sans-serif}
+.strength small {font:14px Golos,Arial,sans-serif}
+.team-readout {margin:20px 0 16px;border-block:1px solid var(--rule);padding:12px 0;font-weight:bold}
+.team-readout>div {display:flex;gap:12px;align-items:center;justify-content:space-between;font:14px Golos,Arial,sans-serif;margin:8px 0}
+.team-readout strong {font:700 16px Golos,Arial,sans-serif;letter-spacing:0;white-space:nowrap}
+.pair-copy a {font-weight:bold;color:var(--blue)}
+.pair-plot .panel>summary {display:none}
+.pair-plot .chart-wrap {padding:0}
+.pair-plot .chart-axis-name {margin:0 0 8px;color:var(--ink)}
+.pair-plot .chart-note,.pair-plot .chart-help {font-size:13px;color:var(--muted)}
+.pair-plot .chart-point.chosen rect {stroke:var(--ink);stroke-width:2.5}
+.pair-plot .chart-axis .tick line {stroke:#dcd7cb}
+.pair-plot .chart-fit {stroke:var(--ink);stroke-width:2}
+.pair-plot .chart-axis text {fill:var(--ink)}
+#chart-tooltip {z-index:30}
+@media(max-width:850px) {
+  .pair-story {display:block;padding:18px 0 25px}
+  .pair-copy {display:contents}
+  .pair-story {display:flex;flex-direction:column;gap:10px}
+  .pair-copy h2,.team-readout {margin:0}
+  .pair-plot {min-width:0;order:1}
+  .team-readout {order:2}
+  .pair-copy a {order:3}
+  .feed-jumps {font-size:14px;gap:10px}
+  .pair-plot .chart-axis text {font-size:10px}
+}
+.criteria {margin-bottom:18px;max-width:85ch;font-size:14px;color:var(--muted)}
+.criteria summary {width:fit-content;cursor:pointer;font-weight:bold;color:var(--blue)}
+.outlier {margin-top:1em;font-size:15px;line-height:1.45}

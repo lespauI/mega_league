@@ -1,0 +1,69 @@
+@import url("press-fonts.css");
+:root {
+  --title:Oswald,'Arial Narrow',sans-serif;
+  --red:#c52324;--ink:#1b1916;--paper:#f8f4e9;--rule:#c9c4b8;
+  --mast:92px;
+  font:400 clamp(16px,1.22vw,19px)/1.44 Golos,Arial,sans-serif;
+  font-synthesis:none;
+}
+body {max-width:1480px;padding-inline:4vw}
+.mast {--mast:92px;border-bottom:3px solid var(--ink);gap:3vw}
+.pages {justify-content:center;gap:clamp(20px,3vw,54px);font:700 clamp(15px,1.25vw,19px) Golos,sans-serif}
+.pages a[aria-current] {background:none;color:var(--red);padding:7px 0;box-shadow:inset 0 -3px}
+select {border:1px solid var(--rule);padding:6px 9px;border-radius:4px;font:700 15px Golos,sans-serif}
+#period {font-size:14px;letter-spacing:.01em;padding:9px 0;border-bottom:1px solid var(--ink)}
+#period b,.rubric {font:700 15px/1.3 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.06em}
+#period span {color:var(--muted);font-weight:400}
+#issue {border:none;font-size:14px;padding-right:2px}
+h1,h2,h3,strong,.feature h1,.feature .ribbon {font-weight:700;letter-spacing:-.025em;line-height:1.08}
+h2 {font-size:clamp(30px,3vw,44px)}
+h3 {font-size:clamp(20px,2vw,28px)}
+section+section {border-top:2px solid var(--ink)}
+.intro a,.more,.actions,.note,footer,.rules {font-size:15px}
+.who b {font-weight:700;letter-spacing:-.02em}
+.who small {font-weight:400;line-height:1.35}
+.boxline {font-weight:400;font-variant-numeric:tabular-nums}
+.performance {padding:16px 0}
+.actions .action {padding:.6em 1.2em}
+.feature .ribbon {text-transform:uppercase}
+.feature h1 {letter-spacing:-.035em;line-height:1.05}
+@media(max-width:1080px){
+  :root,.mast {--mast:106px}
+  .pages {justify-content:space-between;font-size:16px;gap:4px}
+  .pages a[aria-current] {padding-inline:0}
+}
+@media(max-width:650px){
+  .mast {gap:0 6px}
+  #period {gap:4px;padding-block:7px}
+  #period b,#period span,#issue {font-size:12px}
+  .picker select {font-size:13px}
+  .pages {font-size:15px}
+  .who b {font-size:19px}
+}
+@media(max-width:650px){
+  :root,.mast {--mast:88px}
+  .picker select {max-width:32vw}
+}
+.mast .pages {flex-grow:0}
+.contents {display:flex;justify-content:space-between;gap:12px;padding:18px 0;border-block:2px solid;font:700 clamp(14px,1.3vw,19px) Golos,sans-serif}
+.contents a:hover {color:var(--red)}
+@media(max-width:680px){
+  .contents {display:grid;grid-template-columns:1fr 1fr}
+  .contents a:nth-child(even) {text-align:right}
+  .mast .brand {margin:auto}
+}
+.discovery {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4vw}
+.discovery article {border-top:3px solid;padding-block:16px}
+.discovery h2 {margin:10px 0 14px;font-size:clamp(28px,3vw,46px)}
+.discovery .more {display:inline-block;margin-top:22px}
+.discovery .logo {height:28px;width:32px;vertical-align:middle}
+.spark,.duel {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;font:600 clamp(14px,1.2vw,18px) Golos,sans-serif;padding:9px 0}
+.spark i,.duel i {height:7px;display:block;background:var(--blue)}
+.spark {display:grid;grid-template-columns:1fr auto}
+.spark i {grid-column:1/-1}
+.duel {padding-block:15px}
+.duel i {width:100%;background:linear-gradient(to right,var(--blue) var(--part),var(--red) var(--part))}
+.duel strong {font-size:1.28em}
+.swing .line {flex-wrap:wrap}
+.swing .range {width:100%;height:8px;background:linear-gradient(to right,var(--rule) var(--lo),var(--blue) var(--lo) var(--hi),var(--rule) var(--hi))}
+@media(max-width:820px){.discovery{grid-template-columns:minmax(0,1fr)}}

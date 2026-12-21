@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEGA · История снимков</title>
+<link rel="stylesheet" href="../../analytics_ui/shared.css">
+<style>
+header {display:flex;align-items:center;justify-content:space-between;border-bottom:5px solid var(--red);padding:16px 0}
+#version {margin:20px 0}
+table {border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td {padding:.45em .2em;text-align:right;border-bottom:1px solid var(--rule)}
+th:first-child,td:first-child{text-align:left}
+thead {border-bottom:2px solid}
+td:last-child {width:29%;background:linear-gradient(to right,#cde1ef var(--v), transparent var(--v)) center left/100% 72% no-repeat}
+td img{margin-right:.5em}
+footer{margin-top:24px;flex-wrap:wrap}
+@media(max-width:650px){table{font-size:14px}th:nth-child(3),td:nth-child(3),th:nth-child(4),td:nth-child(4){display:none}header{font-size:14px}}}
+</style>
+<header class="mast"><a class="brand" href="../../analytics_ui/home.html">MEGA</a><a href="../../analytics_ui/report.html?detail=history" id="detail">Все показатели ↗</a></header>
+<main>
+<section>
+<h1>История снимков</h1>
+<label>Версия <select id="version"></select></label>
+<h3 id="progress"></h3>
+<p id="observed"></p>
+<p id="notice"></p>
+</section>
+<table>
+<thead><tr><th>Команда</th><th>Баланс</th><th>ЭЛО</th><th>Сила состава</th><th>Плей-офф</th></tr></thead>
+<tbody></tbody>
+</table>
+</main>
+<footer><a href="../../analytics_ui/index.html">Команды</a><a href="../../analytics_ui/report.html?detail=history">Источники и методика ↗</a></footer>
+<script src="data.js"></script>
+<script src="../../analytics_ui/shared.js"></script>
+<script>document.querySelector('.brand').innerHTML=MegaUI.wordmark</script>
+<script>
+const versions = [...window.MEGA.history.versions].reverse()
+const clubs = new Map(window.MEGA.teams.map(t => [t.names[0], t]))
+const picker = document.querySelector('#version')
+const fmt = value => Number.isFinite(value) ? value.toLocaleString('ru-RU',{maximumFractionDigits:1}) : '—'
+const date = v => new Date(v.observedAt).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short',timeZone:'UTC'})
+versions.forEach((v,i)=>picker.add(new Option('Сезон '+v.seasonNumber+' · Н'+(v.weekIndex+1)+' · '+date(v), i)))
+function render() {
+  const v = versions[picker.selectedIndex]
+  const {completedGames,scheduledGames} = v.weekCompleteness
+  document.querySelector('#progress').textContent = 'Сыграно '+completedGames+' из '+scheduledGames+' матчей недели'
+  document.querySelector('#observed').textContent = 'Снимок от '+date(v)+' UTC. Команды отсортированы по шансам на плей-офф.'
+  document.querySelector('#notice').textContent = versions.length===1 ? 'Пока сохранена одна версия. Динамика появится со следующим снимком.' : ''
+  const body = document.querySelector('tbody')
+  body.replaceChildren()
+  for (const r of [...v.rows].sort((a,b)=>(b.forecast?.playoffProbability??-1)-(a.forecast?.playoffProbability??-1))) {
+    const row = body.insertRow(), team = row.insertCell(), club = clubs.get(r.team)
+    if (club) {
+      const img = new Image()
+      img.className='logo'
+      img.src='teams/'+club.slug+'.png'
+      img.alt=''
+      team.append(img)
+    }
+    team.append(r.team)
+    const {wins,losses,ties} = r.record
+    row.insertCell().textContent = [wins,losses,...(ties?[ties]:[])].join('–')
+    row.insertCell().textContent = fmt(r.elo)
+    row.insertCell().textContent = fmt(r.rosterStrength?.overallScore)
+    const prob = r.forecast?.playoffProbability, cell = row.insertCell()
+    cell.textContent = Number.isFinite(prob) ? fmt(prob)+'%' : '—'
+    cell.style.setProperty('--v',(prob??0)+'%')
+  }
+}
+picker.onchange=render
+render()
+</script>
+</html>

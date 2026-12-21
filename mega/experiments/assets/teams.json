@@ -1,0 +1,322 @@
+[
+  {
+    "code": "SF",
+    "slug": "sf",
+    "primary": "#AA0000",
+    "secondary": "#B3995D",
+    "names": [
+      "49ers",
+      "San Francisco 49ers"
+    ]
+  },
+  {
+    "code": "CHI",
+    "slug": "chi",
+    "primary": "#0B162A",
+    "secondary": "#C83803",
+    "names": [
+      "Bears",
+      "Chicago Bears"
+    ]
+  },
+  {
+    "code": "CIN",
+    "slug": "cin",
+    "primary": "#FB4F14",
+    "secondary": "#111111",
+    "names": [
+      "Bengals",
+      "Cincinnati Bengals"
+    ]
+  },
+  {
+    "code": "BUF",
+    "slug": "buf",
+    "primary": "#00338D",
+    "secondary": "#C60C30",
+    "names": [
+      "Bills",
+      "Buffalo Bills"
+    ]
+  },
+  {
+    "code": "DEN",
+    "slug": "den",
+    "primary": "#FB4F14",
+    "secondary": "#002244",
+    "names": [
+      "Broncos",
+      "Denver Broncos"
+    ]
+  },
+  {
+    "code": "CLE",
+    "slug": "cle",
+    "primary": "#311D00",
+    "secondary": "#FF3C00",
+    "names": [
+      "Browns",
+      "Cleveland Browns"
+    ]
+  },
+  {
+    "code": "TB",
+    "slug": "tb",
+    "primary": "#D50A0A",
+    "secondary": "#34302B",
+    "names": [
+      "Buccaneers",
+      "Tampa Bay Buccaneers"
+    ]
+  },
+  {
+    "code": "AZ",
+    "slug": "ari",
+    "primary": "#97233F",
+    "secondary": "#000000",
+    "names": [
+      "Cardinals",
+      "Arizona Cardinals"
+    ]
+  },
+  {
+    "code": "LAC",
+    "slug": "lac",
+    "primary": "#0080C6",
+    "secondary": "#FFC20E",
+    "names": [
+      "Chargers",
+      "Los Angeles Chargers"
+    ]
+  },
+  {
+    "code": "KC",
+    "slug": "kc",
+    "primary": "#E31837",
+    "secondary": "#FFB81C",
+    "names": [
+      "Chiefs",
+      "Kansas City Chiefs"
+    ]
+  },
+  {
+    "code": "IND",
+    "slug": "ind",
+    "primary": "#002C5F",
+    "secondary": "#A2AAAD",
+    "names": [
+      "Colts",
+      "Indianapolis Colts"
+    ]
+  },
+  {
+    "code": "WAS",
+    "slug": "was",
+    "primary": "#5A1414",
+    "secondary": "#FFB612",
+    "names": [
+      "Commanders",
+      "Washington Commanders"
+    ]
+  },
+  {
+    "code": "DAL",
+    "slug": "dal",
+    "primary": "#003594",
+    "secondary": "#869397",
+    "names": [
+      "Cowboys",
+      "Dallas Cowboys"
+    ]
+  },
+  {
+    "code": "MIA",
+    "slug": "mia",
+    "primary": "#008E97",
+    "secondary": "#FC4C02",
+    "names": [
+      "Dolphins",
+      "Miami Dolphins"
+    ]
+  },
+  {
+    "code": "PHI",
+    "slug": "phi",
+    "primary": "#004C54",
+    "secondary": "#A5ACAF",
+    "names": [
+      "Eagles",
+      "Philadelphia Eagles"
+    ]
+  },
+  {
+    "code": "ATL",
+    "slug": "atl",
+    "primary": "#A71930",
+    "secondary": "#000000",
+    "names": [
+      "Falcons",
+      "Atlanta Falcons"
+    ]
+  },
+  {
+    "code": "NYG",
+    "slug": "nyg",
+    "primary": "#0B2265",
+    "secondary": "#A71930",
+    "names": [
+      "Giants",
+      "New York Giants"
+    ]
+  },
+  {
+    "code": "JAX",
+    "slug": "jax",
+    "primary": "#006778",
+    "secondary": "#D7A22A",
+    "names": [
+      "Jaguars",
+      "Jacksonville Jaguars"
+    ]
+  },
+  {
+    "code": "NYJ",
+    "slug": "nyj",
+    "primary": "#125740",
+    "secondary": "#000000",
+    "names": [
+      "Jets",
+      "New York Jets"
+    ]
+  },
+  {
+    "code": "DET",
+    "slug": "det",
+    "primary": "#0076B6",
+    "secondary": "#B0B7BC",
+    "names": [
+      "Lions",
+      "Detroit Lions"
+    ]
+  },
+  {
+    "code": "GB",
+    "slug": "gb",
+    "primary": "#203731",
+    "secondary": "#FFB612",
+    "names": [
+      "Packers",
+      "Green Bay Packers"
+    ]
+  },
+  {
+    "code": "CAR",
+    "slug": "car",
+    "primary": "#0085CA",
+    "secondary": "#101820",
+    "names": [
+      "Panthers",
+      "Carolina Panthers"
+    ]
+  },
+  {
+    "code": "NE",
+    "slug": "ne",
+    "primary": "#002244",
+    "secondary": "#C60C30",
+    "names": [
+      "Patriots",
+      "New England Patriots"
+    ]
+  },
+  {
+    "code": "LV",
+    "slug": "lv",
+    "primary": "#111111",
+    "secondary": "#A5ACAF",
+    "names": [
+      "Raiders",
+      "Las Vegas Raiders"
+    ]
+  },
+  {
+    "code": "LAR",
+    "slug": "lar",
+    "primary": "#003594",
+    "secondary": "#FFA300",
+    "names": [
+      "Rams",
+      "Los Angeles Rams"
+    ]
+  },
+  {
+    "code": "BAL",
+    "slug": "bal",
+    "primary": "#241773",
+    "secondary": "#9E7C0C",
+    "names": [
+      "Ravens",
+      "Baltimore Ravens"
+    ]
+  },
+  {
+    "code": "NO",
+    "slug": "no",
+    "primary": "#D3BC8D",
+    "secondary": "#101820",
+    "names": [
+      "Saints",
+      "New Orleans Saints"
+    ]
+  },
+  {
+    "code": "SEA",
+    "slug": "sea",
+    "primary": "#002244",
+    "secondary": "#69BE28",
+    "names": [
+      "Seahawks",
+      "Seattle Seahawks"
+    ]
+  },
+  {
+    "code": "PIT",
+    "slug": "pit",
+    "primary": "#FFB612",
+    "secondary": "#101820",
+    "names": [
+      "Steelers",
+      "Pittsburgh Steelers"
+    ]
+  },
+  {
+    "code": "HOU",
+    "slug": "hou",
+    "primary": "#03202F",
+    "secondary": "#A71930",
+    "names": [
+      "Texans",
+      "Houston Texans"
+    ]
+  },
+  {
+    "code": "TEN",
+    "slug": "ten",
+    "primary": "#0C2340",
+    "secondary": "#4B92DB",
+    "names": [
+      "Titans",
+      "Tennessee Titans"
+    ]
+  },
+  {
+    "code": "MIN",
+    "slug": "min",
+    "primary": "#4F2683",
+    "secondary": "#FFC62F",
+    "names": [
+      "Vikings",
+      "Minnesota Vikings"
+    ]
+  }
+]

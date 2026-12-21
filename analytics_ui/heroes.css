@@ -1,0 +1,24 @@
+.weekly-heroes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+.weekly-side {display:grid;grid-template-columns:1fr 1fr;gap:20px;border-top:3px solid currentColor;padding-top:16px;overflow-wrap:anywhere}
+.weekly-side h3 {margin:0;font-size:clamp(15px,1.3vw,21px);line-height:1.15}
+.weekly-stars h3 {color:var(--blue)}
+.weekly-stars .performance+h3 {border-top:1px solid var(--rule);padding-top:16px}
+.weekly-side .who {gap:9px}
+.weekly-side .who small {display:block;margin-top:3px;font-size:13px}
+.weekly-others {border-left:1px solid var(--rule);padding-left:16px}
+.weekly-others h3 {color:var(--muted);font-size:14px}
+.weekly-others .performance {padding:12px 0}
+.weekly-others .who b {font-size:16px}
+.weekly-others .who .face,.weekly-others .who>.logo {width:40px}
+.weekly-others .boxline {font-size:14px;line-height:1.4;margin-top:5px}
+@media(max-width:1130px){.weekly-heroes{grid-template-columns:1fr}}
+@media(max-width:560px){
+  .weekly-side{grid-template-columns:1fr;gap:6px}
+  .weekly-others{border:0;padding:12px 0 0;border-top:1px solid var(--rule)}
+  .weekly-others .performance{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:8px}
+  .weekly-others .boxline{margin:0;text-align:right;font-size:13px}
+}
+.weekly-stars .who .face {width:clamp(74px,6.6vw,102px);border-radius:0;overflow:hidden;background:linear-gradient(120deg,var(--club) 74%,var(--ink) 74%)}
+.weekly-stars .who .face img:first-child {height:100%;object-fit:cover;border-radius:0}
+.weekly-stars .who .face img.logo {bottom:0;right:0;width:42%;height:42%;object-fit:contain}
+.weekly-stars .who b {font:700 clamp(21px,1.7vw,28px)/1.1 Oswald,sans-serif}

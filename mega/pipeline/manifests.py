@@ -124,6 +124,8 @@ def _task_regenerates_path(relative: str, task_ids: list[str], display_season: i
     for task_id in task_ids:
         if path in task_output_paths(task_id, display_season):
             return True
+        if task_id == "weekly" and path.startswith("docs/weekly/"):
+            return True
         if task_id == "roster_rankings" and path.startswith("output/team_rosters/"):
             return True
     return False
@@ -198,6 +200,8 @@ def write_build_manifest(
             if not source.is_file() or sha256_file(source) != sha256_file(path):
                 raise ValueError(f"Staged build changed maintained source without an artifact owner: {relative}")
 
+    if include_index and (workspace / "catalog.html").is_file():
+        artifacts["catalog.html"] = sha256_file(workspace / "catalog.html")
     index_path = workspace / "index.html"
     if include_index and index_path.is_file():
         artifacts["index.html"] = sha256_file(index_path)

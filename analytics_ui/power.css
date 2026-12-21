@@ -1,0 +1,10 @@
+#power {container-type:inline-size}
+.conferences {display:grid;gap:32px;grid-template-columns:minmax(0,1fr)}
+.conferences h3 {border-top:3px solid;padding-top:10px}
+@container (min-width:880px) {
+  .conferences {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+#power .plot {width:100%;display:block}
+#power [data-team] {cursor:pointer}
+#power [data-team]:is(:focus-visible,:hover) circle {stroke:var(--ink);stroke-width:3}
+#power .method {display:block;font:400 14px/1.5 Golos,sans-serif;margin:12px 0 20px;max-width:85ch}

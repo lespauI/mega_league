@@ -58,7 +58,8 @@
             close();
             active = {trigger, tip};
             tip.classList.add('floating-report-tooltip');
-            document.body.append(tip);
+            const host = trigger.closest('.race-standings, .race-analysis') || document.body;
+            host.append(tip);
             if (tip.showPopover) {
                 tip.setAttribute('popover', 'manual');
                 tip.showPopover();

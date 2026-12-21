@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Рейтинги составов</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="../../../docs/shared/data.js"></script><script src="datasets.js"></script><script src="../../../analytics_ui/report-data.js"></script>
+  <script src="../../../docs/shared/metrics.js"></script>
+  <script src="../../../docs/shared/charts.js"></script>
+  <link rel="stylesheet" href="../../../docs/shared/league.css">
+  <link rel="stylesheet" href="../../../docs/shared/charts.css">
+  <script>
+    const { drawScatter, loadCsv, clear, period } = MegaCharts;
+    const { number } = MegaMetrics;
+
+    const charts = [
+      { xKey: 'overall_score', yKey: 'offense_score' },
+      { xKey: 'overall_score', yKey: 'defense_score' },
+      { xKey: 'offense_score', yKey: 'defense_score' },
+      { xKey: 'off_pass_score', yKey: 'off_run_score' },
+      { xKey: 'off_pass_score', yKey: 'def_cover_score' },
+      { xKey: 'def_pass_rush_score', yKey: 'off_pass_score' },
+      { xKey: 'off_run_score', yKey: 'def_run_score' },
+      { xKey: 'def_cover_score', yKey: 'def_pass_rush_score' },
+      { xKey: 'def_cover_score', yKey: 'def_run_score' },
+      { xKey: 'def_pass_rush_score', yKey: 'def_run_score' },
+    ];
+
+    async function loadData() {
+      const [rows, teams] = await Promise.all([loadCsv('roster_rankings'), loadCsv('teams')]);
+      const byAbbr = new Map(teams.map(team => [team.abbrName || team.abbrev, team]));
+      for (const row of rows) {
+        const team = byAbbr.get(row.team_abbrev);
+        row.team = row.team_name || team?.displayName || row.team_abbrev;
+        row.logoUrl = team?.logoUrl;
+        const offense = [row.off_pass_score, row.off_run_score].map(number);
+        const defense = [row.def_cover_score, row.def_pass_rush_score, row.def_run_score].map(number);
+        row.offense_score = offense.includes(null) ? null : d3.mean(offense);
+        row.defense_score = defense.includes(null) ? null : d3.mean(defense);
+      }
+      return rows;
+    }
+
+    async function render() {
+      const root = d3.select('#root');
+      try {
+        const allRows = await loadData();
+        const { cycle } = await MegaData.getManifest();
+        document.querySelector('#chart-period').textContent = `${cycle.edition} · Сезон ${cycle.displaySeason} · Текущие составы`;
+        function redraw() {
+          clear(root);
+          const rows = allRows;
+          charts.forEach(chart => drawScatter(root, rows, chart));
+        }
+        redraw();
+      } catch (error) {
+        document.querySelector('#error').textContent = `Не удалось загрузить данные графиков: ${error.message}`;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', render);
+  </script>
+<script defer src="../../../analytics_ui/report-nav.js"></script><link rel="stylesheet" href="../../../analytics_ui/reports.css"></head>
+<body class="chart-page">
+
+  <main class="container">
+    <h1>Рейтинги составов</h1>
+    <p id="chart-period" class="subtitle"></p>
+    <p class="subtitle">Сравните оценки состава по направлениям игры. Оценки нападения и защиты входят в общий рейтинг.</p>
+    <p id="error" role="alert"></p>
+    <div id="root"></div>
+  </main>
+</body>
+</html>

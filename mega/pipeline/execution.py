@@ -61,6 +61,7 @@ TASKS: dict[str, Task] = {
     "draft_race": Task("draft_race", "Draft pick race analysis", "scripts/top_pick_race_analysis.py", optional=True, dependencies=("scenarios",)),
     "roster_rankings": Task("roster_rankings", "Roster power rankings", "scripts/power_rankings_roster.py", dependencies=("inputs",)),
     "publish_browser_data": Task("publish_browser_data", "Browser data publication", dependencies=("verify_sos_elo", "sos_rankings", "scenarios"), action="publish"),
+    "weekly": Task("weekly", "MEGA Weekly", "scripts/review_analytics.py"),
     "index": Task("index", "Navigation page generation", "scripts/generate_index.py"),
 }
 
@@ -104,6 +105,8 @@ def task_regenerates_path(relative: str, task_ids: list[str], display_season: in
     path = Path(relative).as_posix()
     for task_id in task_ids:
         if path in task_output_paths(task_id, display_season):
+            return True
+        if task_id == "weekly" and path.startswith("docs/weekly/"):
             return True
         if task_id == "roster_rankings" and path.startswith("output/team_rosters/"):
             return True
@@ -164,6 +167,7 @@ def run_pipeline(
     executor: Callable[..., ScriptResult] = run_command,
     staged: bool = True,
     publish: bool = True,
+    fetch_portraits: bool = False,
     publish_browser_data_func=publish_browser_data,
     run_command_func=run_command,
 ) -> list[ScriptResult]:
@@ -199,6 +203,8 @@ def run_pipeline(
 
     if context.has_regular_season_results:
         task_ids = _resolve(GROUPS[group])
+        if staged:
+            task_ids.insert(task_ids.index("index"), "weekly")
     elif group == "full":
         task_ids = [*_resolve(("verify_sos_elo", "roster_rankings")), "publish_browser_data", "index"]
     else:
@@ -264,6 +270,9 @@ def run_pipeline(
             if stopped:
                 results.append(ScriptResult(ScriptStatus.SKIPPED, task.description, error="pipeline stopped after an earlier failure"))
                 continue
+            if task_id == "weekly":
+                # Analytics consume the verified hashes of the core build.
+                continue
             if staged and task_id == "index":
                 index_deferred = True
                 continue
@@ -301,7 +310,20 @@ def run_pipeline(
         write_build_manifest(workspace, repository_root, group, context, task_ids, include_index=False)
         results.append(ScriptResult(ScriptStatus.SUCCEEDED, "Snapshot manifest", 0))
         if index_deferred:
-            index_result = task_executor("scripts/generate_index.py", "Navigation page generation", False, None)
+            weekly = "weekly" in task_ids
+            if weekly:
+                task = TASKS["weekly"]
+                options = ["--all", "--site"]
+                if fetch_portraits:
+                    options.append("--fetch-portraits")
+                result = task_executor(task.script, task.description, False, options)
+                results.append(result)
+                if result.status == ScriptStatus.FAILED:
+                    return results
+            index_result = task_executor("scripts/generate_index.py", "Navigation page generation", False,
+                                         ["--weekly"] if weekly else None)
+            if weekly:
+                index_result = validate_task_result(index_result, workspace, "weekly", context.display_season)
             index_result = validate_task_result(index_result, workspace, "index", context.display_season)
             results.append(index_result)
             if index_result.status == ScriptStatus.FAILED:

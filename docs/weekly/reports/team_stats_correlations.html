@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Связи между показателями команд</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="../../../docs/shared/data.js"></script><script src="datasets.js"></script><script src="../../../analytics_ui/report-data.js"></script>
+  <script src="../../../docs/shared/metrics.js"></script>
+  <script src="../../../docs/shared/charts.js"></script>
+  <link rel="stylesheet" href="../../../docs/shared/league.css">
+  <link rel="stylesheet" href="../../../docs/shared/charts.css">
+  <script>
+    const { drawScatter, loadCsv, clear, period } = MegaCharts;
+
+    const charts = [
+      { xKey: 'sacks_allowed_per_game', yKey: 'pass_ints_per_game' },
+      { xKey: 'def_ints', yKey: 'pass_ints' },
+      { xKey: 'pass_att_per_game', yKey: 'punts_per_game' },
+      { xKey: 'rush_yac_pct', yKey: 'rush_broken_tackle_rate' },
+      { xKey: 'pass_comp_pct', yKey: 'rec_yds_per_catch' },
+      { xKey: 'rush_att_per_game', yKey: 'pass_yds_per_att' },
+      { xKey: 'def_sacks_per_game', yKey: 'def_ints_per_game' },
+      { xKey: 'explosive_plays_per_game', yKey: 'punts_per_game' },
+      { xKey: 'punts_per_game', yKey: 'pass_ints_per_game' },
+      { xKey: 'punt_net_avg', yKey: 'def_ints_per_game' },
+      { xKey: 'punts_in_20_pct', yKey: 'def_sacks_per_game' },
+      { xKey: 'total_off_tds', yKey: 'xp_pct' },
+      { xKey: 'sack_rate', yKey: 'qb_rating' },
+      { xKey: 'pass_yds_per_att', yKey: 'rush_explosive_rate' },
+      { xKey: 'pass_yds_per_att', yKey: 'rush_yds_per_att' },
+      { xKey: 'def_sacks_per_game', yKey: 'pass_comp_pct' },
+      { xKey: 'rush_att_per_game', yKey: 'pass_ints_per_game' },
+      { xKey: 'rec_catches', yKey: 'rec_yds_per_catch' },
+      { xKey: 'sack_rate', yKey: 'pass_comp_pct' },
+      { xKey: 'def_forced_fum', yKey: 'def_fum_rec' },
+      { xKey: 'rec_catches', yKey: 'drop_rate' },
+      { xKey: 'def_deflections', yKey: 'def_ints' },
+      { xKey: 'rush_broken_tackles', yKey: 'rush_tds' },
+      { xKey: 'pass_att_per_game', yKey: 'sacks_allowed_per_game' },
+      { xKey: 'def_tackles', yKey: 'def_sacks' },
+      { xKey: 'yds_per_play', yKey: 'explosive_plays_per_game' },
+      { xKey: 'total_turnovers', yKey: 'total_takeaways' },
+      { xKey: 'rec_yac_pct', yKey: 'rec_yds_per_catch' },
+    ];
+
+    async function loadData() {
+      return loadCsv('team_stats');
+    }
+
+    async function render() {
+      const root = d3.select('#root');
+      try {
+        const allRows = await loadData();
+        document.querySelector('#chart-period').textContent = await period();
+        const select = document.querySelector('#conf');
+        function redraw() {
+          clear(root);
+          const rows = allRows.filter(row => select.value === 'ALL' || row.conference?.toUpperCase() === select.value);
+          charts.forEach(chart => {
+              drawScatter(root, rows, chart);
+              root.node().lastElementChild.dataset.pair = chart.xKey + '-' + chart.yKey;
+            });
+        }
+        select.addEventListener('change', redraw);
+        redraw();
+      } catch (error) {
+        document.querySelector('#error').textContent = `Не удалось загрузить данные графиков: ${error.message}`;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', render);
+  </script>
+<script defer src="../../../analytics_ui/report-nav.js"></script><link rel="stylesheet" href="../../../analytics_ui/reports.css"></head>
+<body class="chart-page">
+
+  <p data-performance-summary role="status" class="chart-policy">Загружаем правила учёта статистики…</p>
+  <main class="container">
+    <h1>Связи между показателями команд</h1>
+    <p id="chart-period" class="subtitle"></p>
+    <p class="subtitle">Сравните показатели команд с начала сезона. R² показывает, какую долю разброса по оси Y описывает прямая для команд на графике.</p>
+    <p><a href="../report.html?view=team_stats_explorer.html" target="_top">Сравнения с процентом побед →</a></p>
+    <div class="controls">
+      <label for="conf">Конференция</label>
+      <select id="conf">
+        <option value="ALL">Все конференции</option>
+        <option value="AFC">Только AFC</option>
+        <option value="NFC">Только NFC</option>
+      </select>
+    </div>
+    <p id="error" role="alert"></p>
+    <div id="root"></div>
+  </main>
+</body>
+</html>

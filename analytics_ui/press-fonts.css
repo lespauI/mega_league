@@ -1,0 +1,7 @@
+@font-face{font-family:Golos;src:url(fonts/golos-text-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;}
+@font-face{font-family:Golos;src:url(fonts/golos-text-cyrillic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0400-052F,U+2116;}
+@font-face{font-family:Golos;src:url(fonts/golos-text-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap;}
+@font-face{font-family:Golos;src:url(fonts/golos-text-cyrillic-700-normal.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0400-052F,U+2116;}
+@font-face{font-family:Oswald;src:url(fonts/oswald-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap;}
+@font-face{font-family:Oswald;src:url(fonts/oswald-cyrillic-700-normal.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0400-052F,U+2116;}
+@font-face{font-family:Anton;src:url(fonts/anton-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;}

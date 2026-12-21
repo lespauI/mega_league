@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>MEGA · All-Play</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #faf6ec;
+      --ink: #171610;
+      --red: #c91b23;
+      --line: #cfc8ba;
+      --soft-line: #e2dccf;
+      --muted: #615e55;
+      --blue: #c9e3f6;
+      --blue-ink: #145e9e;
+      --pink: #f5cbc6;
+      --red-ink: #b51c25;
+      --neutral: #e9e3d8;
+      font-family: Arial, sans-serif;
+      color: var(--ink);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--paper); scroll-behavior: smooth; }
+    body {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 0 3vw;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.42 Arial, sans-serif;
+    }
+    h1, h2, h3, strong, .mega, .metric-value, .pair-score, .matrix-record {
+      font-family: "Arial Black", Arial, sans-serif;
+      font-weight: 900;
+      letter-spacing: -.055em;
+    }
+    button, input, select { font: inherit; color: inherit; }
+    button, select { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+      outline: 3px solid #145e9e;
+      outline-offset: 3px;
+    }
+    ::selection { background: var(--red); color: #fff; }
+    .masthead, .masthead-left, .strip, .section-head, .legend, .team-label, .pair-side {
+      display: flex;
+      align-items: center;
+    }
+    .masthead { min-height: 82px; gap: clamp(14px, 3vw, 42px); border-bottom: 5px solid var(--red); }
+    .masthead-left { gap: 24px; min-width: 0; }
+    .mega { font-size: clamp(38px, 4vw, 60px); line-height: .9; letter-spacing: -.09em; }
+    .ribbon {
+      display: inline-block;
+      padding: 7px 17px 8px;
+      transform: skew(-6deg);
+      background: var(--red);
+      color: #fff;
+      font-size: clamp(16px, 1.7vw, 23px);
+      font-style: italic;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .masthead-meta { display: flex; align-items: center; gap: 20px; margin-left: auto; font-weight: 800; }
+    .masthead-meta label { display: flex; align-items: center; gap: 8px; }
+    .masthead-meta select, .controls select, .controls input[type="number"] {
+      min-height: 42px;
+      border: 2px solid var(--ink);
+      border-radius: 0;
+      background: transparent;
+      padding: 7px 10px;
+      font-weight: 800;
+    }
+    .strip { justify-content: space-between; gap: 12px; min-height: 42px; border-bottom: 1px solid var(--ink); font-size: 13px; font-weight: 800; }
+    .strip .state { color: var(--red); text-align: right; }
+    main { padding: 20px 0 42px; }
+    .hero { display: grid; grid-template-columns: minmax(0, .94fr) minmax(480px, 1.06fr); gap: 24px; border-bottom: 1px solid var(--ink); padding-bottom: 18px; }
+    .hero-copy { display: flex; flex-direction: column; min-width: 0; justify-content: space-between; }
+    .kicker { margin: 0 0 10px; color: var(--red); font-size: 12px; font-weight: 900; letter-spacing: .13em; text-transform: uppercase; }
+    h1 { max-width: 680px; margin: 0 0 10px; font-size: clamp(40px, 5.2vw, 82px); line-height: .96; letter-spacing: -.08em; }
+    .hero-copy > p:not(.kicker) { max-width: 650px; margin: 0; font-size: clamp(16px, 1.55vw, 23px); line-height: 1.3; }
+    .hero-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 21px; border-top: 4px solid var(--red); padding-top: 10px; }
+    .hero-metric { min-width: 0; padding-right: 10px; }
+    .hero-metric + .hero-metric { border-left: 1px solid var(--line); padding-left: 12px; }
+    .metric-value { display: block; min-height: 39px; font-size: clamp(21px, 2.2vw, 34px); line-height: 1.05; font-variant-numeric: tabular-nums; }
+    .hero-metric span:last-child { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+    .trend { min-width: 0; border-left: 1px solid var(--line); padding-left: 20px; }
+    .trend-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .trend h2 { margin: 0; font-size: 21px; line-height: 1.1; }
+    .trend-head span { color: var(--muted); font-size: 11px; font-weight: 700; }
+    #trendChart { display: block; width: 100%; height: auto; margin-top: 5px; overflow: visible; }
+    #trendChart text { fill: #46433b; font: 12px Arial, sans-serif; }
+    #trendChart .grid { stroke: #d7d1c5; stroke-width: 1; }
+    #trendChart .identity { stroke: #403d35; stroke-width: 2; stroke-dasharray: 8 6; }
+    #trendChart .point-leader { stroke: #4a4740; stroke-width: 1; stroke-opacity: .55; }
+    #trendChart .point-square { stroke: #fffdf9; stroke-width: 1.5; }
+    #trendChart .point-square.good { fill: var(--blue); }
+    #trendChart .point-square.bad { fill: var(--pink); }
+    #trendChart .point-square.neutral { fill: var(--neutral); }
+    #trendChart .team-point { cursor: pointer; }
+    #trendChart .team-point:hover .point-square, #trendChart .team-point:focus .point-square { stroke: var(--red); stroke-width: 3; }
+    #trendChart .team-point.dim { opacity: .25; }
+    .legend { flex-wrap: wrap; gap: 8px 18px; margin: 2px 0 0; color: #454239; font-size: 11px; }
+    .legend span { display: inline-flex; align-items: center; gap: 7px; }
+    .swatch { display: inline-block; width: 12px; height: 12px; border: 1px solid #b8b1a3; }
+    .swatch.good { background: var(--blue); }
+    .swatch.bad { background: var(--pink); }
+    .swatch.neutral { background: var(--neutral); }
+    .controls { display: flex; align-items: end; flex-wrap: wrap; gap: 12px 17px; padding: 13px 0; border-bottom: 1px solid var(--ink); }
+    .control { display: grid; gap: 5px; min-width: 140px; }
+    .control label, .control > span { color: #48453e; font-size: 10px; font-weight: 900; letter-spacing: .07em; text-transform: uppercase; }
+    .controls select, .controls input[type="number"] { width: 100%; min-height: 38px; border-width: 1px; border-color: #777166; font-size: 13px; }
+    .control.margin { width: 142px; }
+    .toggle { display: flex; align-items: center; gap: 7px; min-height: 38px; font-size: 12px; font-weight: 800; }
+    .toggle input { width: 17px; height: 17px; accent-color: var(--red); }
+    .control.upload { min-width: 210px; }
+    .control.upload input { max-width: 255px; font-size: 11px; }
+    .calendar-state { min-height: 0; color: #5e594f; font-size: 11px; }
+    .calendar-state:not(:empty) { padding: 7px 0; border-bottom: 1px solid var(--line); }
+    .section-head { justify-content: space-between; gap: 14px; margin: 24px 0 5px; }
+    .section-head h2 { margin: 0; font-size: clamp(24px, 2.6vw, 37px); line-height: 1; }
+    .section-head .sample { color: var(--muted); font-size: 12px; font-weight: 800; }
+    .matrix-note { margin: 0 0 9px; color: #555147; font-size: 12px; }
+    .matrix-wrap { max-width: 100%; overflow: auto; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); scrollbar-color: #8d877c var(--neutral); }
+    table { border-collapse: separate; border-spacing: 0; }
+    .matrix { width: max-content; min-width: 100%; table-layout: fixed; }
+    .matrix th { position: sticky; top: 0; z-index: 3; height: 34px; min-width: 27px; padding: 3px; border-bottom: 1px solid var(--line); background: var(--paper); }
+    .matrix th.axis-corner { left: 0; z-index: 5; width: 200px; min-width: 200px; text-align: left; padding-left: 9px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+    .matrix th.logo-head { width: 28px; min-width: 28px; }
+    .logo-head img { display: block; width: 22px; height: 22px; object-fit: contain; }
+    .matrix tbody th.row-head { position: sticky; left: 0; z-index: 2; width: 200px; min-width: 200px; height: 29px; padding: 2px 8px; border-bottom: 1px solid var(--soft-line); background: var(--paper); text-align: left; }
+    .team-label { gap: 7px; white-space: nowrap; }
+    .team-label img { width: 22px; height: 22px; object-fit: contain; }
+    .team-label strong { overflow: hidden; max-width: 91px; font-size: 11px; text-overflow: ellipsis; }
+    .matrix-record { margin-left: auto; color: #565248; font-size: 10px; letter-spacing: -.02em; }
+    .matrix td { width: 28px; min-width: 28px; height: 29px; padding: 1px; border-bottom: 1px solid var(--paper); border-right: 1px solid var(--paper); }
+    .matrix-cell { display: grid; width: 25px; height: 25px; place-items: center; border: 1px solid transparent; border-radius: 1px; color: var(--ink); font-size: 13px; font-weight: 900; line-height: 1; }
+    .matrix-cell.win { background: var(--blue); color: var(--blue-ink); }
+    .matrix-cell.loss { background: var(--pink); color: var(--red-ink); }
+    .matrix-cell.tie { background: var(--neutral); color: #5a564d; }
+    .matrix-cell.missing { background: #f1ede5; color: #aaa397; }
+    .matrix-cell.diagonal { background: transparent; color: #c7c0b4; cursor: default; }
+    .matrix-cell.selected { border: 2px solid var(--red); }
+    .detail { margin-top: 20px; border-top: 5px solid var(--red); border-bottom: 1px solid var(--ink); padding: 10px 0 13px; }
+    .detail-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .detail-top h2 { margin: 0; font-size: 19px; text-transform: uppercase; letter-spacing: .02em; }
+    .detail-top p { margin: 0; color: var(--muted); font-size: 11px; }
+    .pair { display: grid; grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr); align-items: center; gap: 14px; margin-top: 9px; }
+    .pair-side { min-width: 0; gap: 12px; }
+    .pair-side.right { justify-content: flex-end; text-align: right; }
+    .pair-side img { width: 58px; height: 58px; object-fit: contain; }
+    .pair-name { display: block; font-size: clamp(17px, 2.1vw, 28px); line-height: 1.04; }
+    .pair-score { display: block; margin-top: 2px; font-size: clamp(26px, 3vw, 43px); line-height: 1; font-variant-numeric: tabular-nums; }
+    .vs { color: #898276; font-size: 15px; font-weight: 900; text-align: center; }
+    .pair-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 9px; border-top: 1px solid var(--line); padding-top: 8px; }
+    .pair-fact { min-width: 0; }
+    .pair-fact + .pair-fact { border-left: 1px solid var(--line); padding-left: 12px; }
+    .pair-fact span { display: block; color: var(--muted); font-size: 9px; font-weight: 900; letter-spacing: .07em; text-transform: uppercase; }
+    .pair-fact strong { display: block; margin-top: 2px; font-size: 16px; }
+    .pair-fact small { display: block; margin-top: 2px; color: #5c584f; font-size: 10px; }
+    .results { margin-top: 20px; }
+    .result-wrap { max-width: 100%; overflow: auto; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
+    .results table { width: 100%; min-width: 760px; font-size: 12px; }
+    .results th { padding: 8px 8px; border-bottom: 1px solid var(--line); text-align: left; font-size: 9px; letter-spacing: .07em; text-transform: uppercase; }
+    .results td { padding: 7px 8px; border-bottom: 1px solid var(--soft-line); font-variant-numeric: tabular-nums; }
+    .results tr:last-child td { border-bottom: 0; }
+    .result-team { display: flex; align-items: center; gap: 7px; font-weight: 900; }
+    .result-team img { width: 25px; height: 25px; object-fit: contain; }
+    .result-sub { display: block; color: #686459; font-size: 10px; }
+    .good { color: var(--blue-ink); font-weight: 900; }
+    .bad { color: var(--red-ink); font-weight: 900; }
+    .neutral-text { color: #5c584f; }
+    .method { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 23px; border-top: 1px solid var(--ink); padding-top: 13px; }
+    .method h2 { margin: 0 0 6px; font-size: 23px; }
+    .method p, .method li { color: #4f4b42; font-size: 12px; }
+    .method p { margin: 0 0 8px; }
+    .method ul { margin: 5px 0 0; padding-left: 18px; }
+    .method li { margin: 3px 0; }
+    .sources code { overflow-wrap: anywhere; font-size: 10px; }
+    footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; border-top: 2px solid var(--ink); padding: 10px 0; color: #4b473e; font-size: 11px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 900px) {
+      body { padding: 0 20px; }
+      .hero { grid-template-columns: 1fr; gap: 19px; }
+      .trend { border-left: 0; border-top: 1px solid var(--line); padding: 13px 0 0; }
+      .hero-metrics { max-width: 740px; }
+      .controls { gap: 10px 13px; }
+    }
+    @media (max-width: 620px) {
+      body { padding: 0 4vw; font-size: 14px; }
+      .masthead { min-height: 0; flex-wrap: wrap; gap: 10px; padding: 10px 0 9px; }
+      .masthead-left { width: 100%; justify-content: space-between; gap: 10px; }
+      .mega { font-size: 38px; }
+      .ribbon { padding: 5px 12px 6px; font-size: 16px; }
+      .masthead-meta { width: 100%; justify-content: space-between; margin: 0; font-size: 12px; }
+      .masthead-meta select { min-height: 34px; padding: 4px 7px; font-size: 13px; }
+      .strip { min-height: 35px; font-size: 10px; }
+      main { padding-top: 14px; }
+      .hero { gap: 14px; padding-bottom: 13px; }
+      h1 { font-size: clamp(36px, 10.2vw, 55px); }
+      .hero-copy > p:not(.kicker) { font-size: 15px; }
+      .hero-metrics { gap: 5px; margin-top: 13px; padding-top: 8px; }
+      .hero-metric { padding-right: 4px; }
+      .hero-metric + .hero-metric { padding-left: 6px; }
+      .metric-value { min-height: 29px; font-size: clamp(16px, 5vw, 22px); }
+      .hero-metric span:last-child { font-size: 8px; letter-spacing: 0; }
+      .trend h2 { font-size: 17px; }
+      .trend-head span { font-size: 9px; }
+      #trendChart text { font-size: 14px; }
+      .legend { gap: 6px 11px; font-size: 9px; }
+      .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; padding: 10px 0; }
+      .control { min-width: 0; }
+      .control.margin { width: auto; }
+      .control.upload { min-width: 0; grid-column: 1 / -1; }
+      .control.upload input { max-width: 100%; }
+      .toggle { align-items: flex-start; min-height: 35px; font-size: 10px; }
+      .section-head { align-items: flex-start; flex-direction: column; gap: 4px; margin-top: 17px; }
+      .section-head h2 { font-size: 26px; }
+      .section-head .sample, .matrix-note { font-size: 10px; }
+      .matrix th.axis-corner, .matrix tbody th.row-head { width: 166px; min-width: 166px; }
+      .matrix th.logo-head, .matrix td { width: 25px; min-width: 25px; }
+      .matrix-cell { width: 23px; height: 23px; }
+      .team-label strong { max-width: 65px; font-size: 10px; }
+      .matrix-record { font-size: 9px; }
+      .pair { grid-template-columns: minmax(0,1fr) 28px minmax(0,1fr); gap: 5px; }
+      .pair-side { gap: 6px; }
+      .pair-side img { width: 38px; height: 38px; }
+      .pair-name { font-size: 15px; }
+      .pair-score { font-size: 29px; }
+      .vs { font-size: 10px; }
+      .pair-facts { grid-template-columns: 1fr; gap: 6px; }
+      .pair-fact + .pair-fact { border-left: 0; border-top: 1px solid var(--line); padding: 6px 0 0; }
+      .pair-fact { display: grid; grid-template-columns: 42% 1fr; gap: 0 8px; }
+      .pair-fact strong, .pair-fact small { grid-column: 2; }
+      .pair-fact span { grid-row: 1 / span 2; align-self: center; }
+      .method { grid-template-columns: 1fr; gap: 12px; }
+      .method h2 { font-size: 20px; }
+      .method p, .method li { font-size: 11px; }
+      footer { flex-wrap: wrap; font-size: 9px; }
+    }
+  </style>
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-left"><strong class="mega">MEGA</strong><span class="ribbon">All-Play</span></div>
+  <div class="masthead-meta"><span>Сезон <b id="season"></b></span><label for="week">Неделя <select id="week" aria-label="Неделя"></select></label></div>
+</header>
+<div class="strip"><span id="weekState"></span><span class="state" id="weekLabel"></span></div>
+<main>
+  <section class="hero" aria-labelledby="headline">
+    <div class="hero-copy">
+      <div><p class="kicker">Очки против всей лиги</p><h1 id="headline">All-Play</h1><p id="subhead"></p></div>
+      <div class="hero-metrics">
+        <div class="hero-metric"><strong class="metric-value" id="leaderScore">-</strong><span>Больше очков</span></div>
+        <div class="hero-metric"><strong class="metric-value" id="leaderRecord">-</strong><span>Лучший All-Play</span></div>
+        <div class="hero-metric"><strong class="metric-value" id="largestGap">-</strong><span>Разрыв с фактом</span></div>
+      </div>
+    </div>
+    <div class="trend">
+      <div class="trend-head"><h2>Счёт против результата</h2><span>пунктир - линия равенства</span></div>
+      <svg id="trendChart" viewBox="0 0 640 360" role="img" aria-label="All-Play win percentage compared with the real result"></svg>
+      <div class="legend" aria-label="Легенда графика"><span><i class="swatch good"></i>All-Play выше факта</span><span><i class="swatch bad"></i>All-Play ниже факта</span><span><i class="swatch neutral"></i>Равные доли</span></div>
+    </div>
+  </section>
+  <section class="controls" aria-label="Фильтры и сценарии">
+    <label class="control" for="team"><span>Команда</span><select id="team"><option value="">Все команды</option></select></label>
+    <label class="control margin" for="margin"><span>Порог близкой игры</span><input id="margin" type="number" min="0" max="99" value="7"></label>
+    <label class="toggle"><input id="reverse" type="checkbox">Развернуть близкие матчи</label>
+    <label class="toggle"><input id="exclude" type="checkbox" checked>Исключить Force Win</label>
+    <label class="control upload" for="calendar"><span>Альтернативный календарь CSV</span><input id="calendar" type="file" accept=".csv,text/csv"></label>
+    <label class="toggle"><input id="useCalendar" type="checkbox" disabled>Сравнить календари</label>
+  </section>
+  <div class="calendar-state" id="calendarState" role="status" aria-live="polite"></div>
+  <section aria-labelledby="matrixTitle">
+    <div class="section-head"><h2 id="matrixTitle">All-Play: матрица очков</h2><span class="sample" id="matrixSample"></span></div>
+    <p class="matrix-note">Строка - команда слева; столбец - соперник сверху. Каждая клетка сопоставляет очки этой недели. Реальный соперник входит в матрицу.</p>
+    <div class="legend"><span><i class="swatch good"></i>Команда строки набрала больше</span><span><i class="swatch bad"></i>Набрала меньше</span><span><i class="swatch neutral"></i>Одинаково</span><span>Кликните пару для разбора</span></div>
+    <div class="matrix-wrap" tabindex="0" aria-label="Таблица All-Play; для просмотра всех команд прокручивайте горизонтально">
+      <table class="matrix" id="matrix"><thead><tr id="matrixHead"></tr></thead><tbody id="matrixBody"></tbody></table>
+    </div>
+  </section>
+  <section class="detail" aria-labelledby="detailTitle">
+    <div class="detail-top"><h2 id="detailTitle">Разбор пары</h2><p id="detailContext">Выберите клетку матрицы</p></div>
+    <div id="pairDetail"></div>
+  </section>
+  <section class="results" aria-labelledby="resultsTitle">
+    <div class="section-head"><h2 id="resultsTitle">Таблица недели</h2><span class="sample">W-L-T · доля с половиной за ничью</span></div>
+    <div class="result-wrap"><table><thead id="resultsHead"></thead><tbody id="resultsBody"></tbody></table></div>
+  </section>
+  <section class="method" aria-labelledby="methodTitle">
+    <div><h2 id="methodTitle">Как читать расчёт</h2><p><strong>All-Play W-L-T</strong> - сколько команд набрали меньше, больше или ровно столько же очков. Доля = (победы + 0.5 × ничьи) / число сравнений. Отклонение = доля All-Play минус доля реального результата, в процентных пунктах.</p><ul><li>В графике x - реальная доля, y - доля All-Play. Цвет показывает сторону линии y = x, а не высоту точки.</li><li>Разворот матчей с разницей до выбранного порога меняет только реальный W-L. Очки для All-Play остаются исходными.</li><li>Force Win исключён по умолчанию для обеих команд. Снимите отметку, чтобы включить их в сравнение.</li></ul></div>
+    <div class="sources"><h2>Источники и границы</h2><p id="sourceInfo"></p><p>Bye и матчи без финального счёта не участвуют и не получают поражений. На частичной неделе выборка предварительная. All-Play не учитывает влияние защиты соперника, сложность расписания, площадку и тай-брейки. Альтернативный календарь использует очки соответствующей фактической недели.</p><p><code id="sourceHashes"></code></p></div>
+  </section>
+</main>
+<footer><span>MEGA · экспериментальный отчёт · локальный снимок</span><span>Сохранены официальные результаты и действующие формулы</span></footer>
+<script id="teams-data" type="application/json">__TEAMS_JSON__</script>
+<script id="report-data" type="application/json">__REPORT_JSON__</script>
+<script>
+(() => {
+  const data = JSON.parse(document.getElementById('report-data').textContent);
+  const teamData = JSON.parse(document.getElementById('teams-data').textContent);
+  const $ = id => document.getElementById(id);
+  const infoByName = new Map();
+  for (const info of teamData) for (const name of info.names) infoByName.set(name.toLocaleLowerCase('ru-RU'), info);
+  const teams = teamData.map(info => info.names[0]).filter(name => data.rows.some(row => row.team === name));
+  const weekInfo = new Map(data.weeks.map(week => [week.weekIndex, week]));
+  const rowByWeekTeam = new Map(data.rows.map(row => [`${row.weekIndex}|${row.team}`, row]));
+  const esc = value => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const logo = name => { const info=infoByName.get(String(name||'').toLocaleLowerCase('ru-RU')); return info?`assets/teams/${info.code.toLowerCase()}.png`:''; };
+  const fmtPct = value => value == null ? '-' : `${(value*100).toFixed(1)}%`;
+  const fmtDelta = value => { if(value==null)return '-';const n=Math.abs(value)<.0005?0:value;return `${n>0?'+':''}${(n*100).toFixed(1)} п. п.`; };
+  const fmtRecord = (w,l,t) => `${w}-${l}-${t}`;
+  const recordPct = (w,l,t) => (w+l+t)?(w+.5*t)/(w+l+t):null;
+  const teamRecord = (row, kind) => row ? `${row[kind+'W']}-${row[kind+'L']}-${row[kind+'T']}` : '-';
+  let uploadedCalendar = data.alternateCalendar;
+  let calendarError = '';
+  let selectedPair = null;
+
+  $('season').textContent = String(data.seasonIndex + 1);
+  for (const week of [...data.weeks].sort((a,b)=>a.weekIndex-b.weekIndex)) {
+    const option=document.createElement('option');option.value=week.weekIndex;
+    const state=week.status==='partial'?' · частичная':week.status==='pending'?' · ещё не началась':'';
+    option.textContent=`Неделя ${week.weekIndex+1}${state}`;$('week').append(option);
+  }
+  const query=new URLSearchParams(location.search);
+  const requestedWeek=query.get('week');
+  $('week').value=data.weeks.some(w=>String(w.weekIndex)===requestedWeek)?requestedWeek:String(data.weekIndex);
+  const plural=new Intl.PluralRules('ru');
+  const points=n=>n+' '+({one:'очко',few:'очка',many:'очков'})[plural.select(n)];
+  for (const name of teams) { const option=document.createElement('option');option.value=name;option.textContent=name;$('team').append(option); }
+  if(teams.includes(query.get('team')))$('team').value=query.get('team');
+  $('margin').value=String(data.closeMargin);
+  if(uploadedCalendar){$('useCalendar').disabled=false;$('useCalendar').checked=true;}
+  $('sourceInfo').textContent=`Снимок ${data.snapshotId} · ${data.game}, сезон ${data.seasonIndex+1}, год ${data.calendarYear}. Игры: активный сезон, regular season, нулевые недели 0-17; заменённые строки исключены.`;
+  $('sourceHashes').textContent=data.sources.map(source=>`${source.path}: ${source.sha256}`).join(' | ');
+
+  function scoreMap(week, excludeForceWin) {
+    const scores=new Map();
+    for(const team of teams){const row=rowByWeekTeam.get(`${week}|${team}`);if(row&&row.teamScore!=null&&!(excludeForceWin&&row.forceWin)&&!row.nullReasons.teamScore)scores.set(team,row.teamScore);}
+    return scores;
+  }
+  function allplay(scores) {
+    const result=new Map([...scores.keys()].map(team=>[team,{w:0,l:0,t:0,n:0}]));
+    const names=[...scores.keys()];
+    for(let i=0;i<names.length;i++)for(let j=i+1;j<names.length;j++){
+      const a=names[i],b=names[j],x=scores.get(a),y=scores.get(b),ra=result.get(a),rb=result.get(b);ra.n++;rb.n++;
+      if(x>y){ra.w++;rb.l++;}else if(x<y){ra.l++;rb.w++;}else{ra.t++;rb.t++;}
+    }
+    return result;
+  }
+  function actual(row, reverse, margin, excludeForceWin) {
+    if(!row||row.teamScore==null||row.realW==null||(excludeForceWin&&row.forceWin))return null;
+    let w=row.realW,l=row.realL,t=row.realT;
+    if(reverse&&row.closeMargin>0&&row.closeMargin<=margin)[w,l]=[l,w];
+    return {w,l,t,pct:recordPct(w,l,t)};
+  }
+  function parseCalendarCsv(text) {
+    const records=[];let row=[],value='',quoted=false;
+    for(let i=0;i<text.length;i++){const ch=text[i];
+      if(quoted&&ch==='"'&&text[i+1]==='"'){value+='"';i++;}
+      else if(ch==='"')quoted=!quoted;
+      else if(ch===','&&!quoted){row.push(value);value='';}
+      else if((ch==='\n'||ch==='\r')&&!quoted){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(value);value='';if(row.some(cell=>cell.trim()))records.push(row);row=[];}
+      else value+=ch;
+    }
+    if(value||row.length){row.push(value);records.push(row);}
+    if(quoted)throw new Error('В CSV не закрыта кавычка.');
+    const headers=(records.shift()||[]).map(h=>h.trim());
+    if(!['weekIndex','homeTeam','awayTeam'].every(name=>headers.includes(name)))throw new Error('Нужны заголовки weekIndex, homeTeam, awayTeam.');
+    return records.map(cells=>Object.fromEntries(headers.map((h,i)=>[h,(cells[i]||'').trim()])))
+      .map(line=>{const season=line.seasonIndex?Number(line.seasonIndex):data.seasonIndex,week=Number(line.weekIndex),home=line.homeTeam,away=line.awayTeam;
+        if(!Number.isInteger(season))throw new Error('Неверный seasonIndex.');if(season!==data.seasonIndex)return null;
+        if(!Number.isInteger(week)||week<0||week>=18||!home||!away||home===away)throw new Error('Проверьте weekIndex и команды в CSV.');return {weekIndex:week,homeTeam:home,awayTeam:away};})
+      .filter(Boolean);
+  }
+  function alternateForWeek(week,scores) {
+    if(!uploadedCalendar)return null;
+    const games=uploadedCalendar.games.filter(game=>game.weekIndex===week),appearances=new Map();
+    for(const game of games)for(const team of [game.homeTeam,game.awayTeam])appearances.set(team,(appearances.get(team)||0)+1);
+    const duplicate=[...appearances].filter(([,n])=>n>1).map(([name])=>name),records=new Map(teams.map(team=>[team,{w:0,l:0,t:0,n:0}]));
+    let completePairs=0,missingScorePairs=0,unknownTeamPairs=0,duplicatePairs=0;const unknownTeams=new Set();
+    for(const game of games){
+      if(!records.has(game.homeTeam)||!records.has(game.awayTeam)){unknownTeamPairs++;if(!records.has(game.homeTeam))unknownTeams.add(game.homeTeam);if(!records.has(game.awayTeam))unknownTeams.add(game.awayTeam);continue;}
+      if(duplicate.includes(game.homeTeam)||duplicate.includes(game.awayTeam)){duplicatePairs++;continue;}
+      if(!scores.has(game.homeTeam)||!scores.has(game.awayTeam)){missingScorePairs++;continue;}
+      completePairs++;const h=records.get(game.homeTeam),a=records.get(game.awayTeam);h.n++;a.n++;
+      if(scores.get(game.homeTeam)>scores.get(game.awayTeam)){h.w++;a.l++;}else if(scores.get(game.homeTeam)<scores.get(game.awayTeam)){h.l++;a.w++;}else{h.t++;a.t++;}
+    }
+    return {records,gameCount:games.length,completePairs,missingScorePairs,unknownTeamPairs,duplicatePairs,duplicateTeams:duplicate,unknownTeams:[...unknownTeams],teamsCovered:[...records.values()].filter(r=>r.n).length,coverage:games.length?completePairs/games.length:0};
+  }
+  function ensurePair(scores, filterTeam) {
+    if(selectedPair&&scores.has(selectedPair[0])&&scores.has(selectedPair[1])&&(!filterTeam||filterTeam===selectedPair[0]))return;
+    const names=[...scores.keys()].sort((a,b)=>scores.get(b)-scores.get(a)||a.localeCompare(b,'ru'));
+    if(names.length<2){selectedPair=null;return;}
+    if(filterTeam&&!scores.has(filterTeam)){selectedPair=null;return;}
+    const first=filterTeam||names[0];
+    const other=names.filter(name=>name!==first).sort((a,b)=>Math.abs(scores.get(b)-scores.get(first))-Math.abs(scores.get(a)-scores.get(first)))[0];
+    selectedPair=other?[first,other]:null;
+  }
+  function renderTrend(week,counts,reverse,margin,exclude,focusTeam) {
+    const svg=$('trendChart'),W=640,H=360,left=52,right=17,top=18,bottom=43,pw=W-left-right,ph=H-top-bottom;
+    const x=v=>left+v*pw,y=v=>top+(1-v)*ph;
+    const bits=['<title>Реальная доля побед и доля All-Play по очкам</title><desc>Синяя эмблема означает долю All-Play выше реального результата; красная - ниже.</desc>'];
+    for(const v of [0,.25,.5,.75,1]){bits.push(`<line class="grid" x1="${left}" y1="${y(v)}" x2="${left+pw}" y2="${y(v)}"/><line class="grid" x1="${x(v)}" y1="${top}" x2="${x(v)}" y2="${top+ph}"/><text x="${left-8}" y="${y(v)+4}" text-anchor="end">${Math.round(v*100)}%</text><text x="${x(v)}" y="${top+ph+18}" text-anchor="middle">${Math.round(v*100)}%</text>`);}
+    bits.push(`<line class="identity" x1="${x(0)}" y1="${y(0)}" x2="${x(1)}" y2="${y(1)}"/><text x="${left+pw/2}" y="${H-4}" text-anchor="middle">Фактическая доля побед</text><text transform="translate(13 ${top+ph/2}) rotate(-90)" text-anchor="middle">All-Play по очкам</text>`);
+    for(const team of teams){const row=rowByWeekTeam.get(`${week}|${team}`),score=counts.get(team),fact=actual(row,reverse,margin,exclude);if(!score||!score.n||!fact)continue;
+      const ap=(score.w+.5*score.t)/score.n,diff=ap-fact.pct,kind=Math.abs(diff)<1e-8?'neutral':diff>0?'good':'bad',cx=x(fact.pct),cy=y(ap),size=27,info=infoByName.get(team.toLocaleLowerCase('ru-RU'));
+      const opacity=focusTeam&&focusTeam!==team?' dim':'';
+      bits.push(`<g class="team-point${opacity}" data-team="${esc(team)}" tabindex="0" role="button" aria-label="${esc(team)}: факт ${fmtPct(fact.pct)}, All-Play ${fmtPct(ap)}, разница ${esc(fmtDelta(diff))}"><title>${esc(team)} · факт ${fmtPct(fact.pct)} · All-Play ${fmtPct(ap)} · ${fmtDelta(diff)}</title><rect class="point-square ${kind}" x="${cx-size/2}" y="${cy-size/2}" width="${size}" height="${size}" rx="3"/><image href="${logo(team)}" x="${cx-size/2+3}" y="${cy-size/2+3}" width="${size-6}" height="${size-6}" preserveAspectRatio="xMidYMid meet"/></g>`);
+    }
+    svg.innerHTML=bits.join('');
+  }
+  function renderMatrix(week,scores,counts,filterTeam) {
+    const header=['<th class="axis-corner" scope="col">Клуб · All-Play W-L-T</th>'];
+    for(const name of teams)header.push(`<th class="logo-head" scope="col"><img src="${logo(name)}" alt="" title="${esc(name)}"><span class="sr-only">${esc(name)}</span></th>`);
+    $('matrixHead').innerHTML=header.join('');
+    const visible=filterTeam?[filterTeam]:teams;
+    $('matrixBody').innerHTML=visible.map(team=>{
+      const tally=counts.get(team),teamColor=infoByName.get(team.toLocaleLowerCase('ru-RU'))?.primary||'#777';
+      const rowHead=`<th class="row-head" scope="row"><div class="team-label" style="border-left:3px solid ${teamColor};padding-left:5px"><img src="${logo(team)}" alt=""><strong>${esc(team)}</strong><span class="matrix-record">${tally&&tally.n?fmtRecord(tally.w,tally.l,tally.t):'-'}</span></div></th>`;
+      const cells=teams.map(opponent=>{
+        if(team===opponent)return '<td><span class="matrix-cell diagonal" aria-hidden="true">·</span></td>';
+        const a=scores.get(team),b=scores.get(opponent);
+        if(a==null||b==null)return `<td><button class="matrix-cell missing" type="button" disabled aria-label="${esc(team)} и ${esc(opponent)}: нет двух завершённых счетов">·</button></td>`;
+        const relation=a>b?'win':a<b?'loss':'tie',mark=a>b?'+':a<b?'-':'=',selected=selectedPair&&selectedPair[0]===team&&selectedPair[1]===opponent;
+        return `<td><button class="matrix-cell ${relation}${selected?' selected':''}" type="button" data-row-team="${esc(team)}" data-col-team="${esc(opponent)}" aria-label="${esc(team)} ${a}, ${esc(opponent)} ${b}: ${relation==='win'?'больше':relation==='loss'?'меньше':'равно'}">${mark}</button></td>`;
+      }).join('');
+      return `<tr>${rowHead}${cells}</tr>`;
+    }).join('');
+    $('matrixSample').textContent=`${scores.size} клубов с завершённым счётом · ${[...counts.values()].reduce((sum,r)=>sum+r.n,0)} парных сравнений`;
+  }
+  function renderPair(week,scores,counts,alt,reverse,margin,exclude) {
+    const panel=$('pairDetail');
+    if(!selectedPair||!scores.has(selectedPair[0])||!scores.has(selectedPair[1])){panel.innerHTML='<p class="matrix-note">Для разбора нужны два завершённых счёта в выбранной неделе.</p>';return;}
+    const [a,b]=selectedPair,scoreA=scores.get(a),scoreB=scores.get(b),rowA=rowByWeekTeam.get(`${week}|${a}`),rowB=rowByWeekTeam.get(`${week}|${b}`),ca=counts.get(a),cb=counts.get(b),ra=actual(rowA,reverse,margin,exclude),rb=actual(rowB,reverse,margin,exclude);
+    const game=rowA?.opponent===b?rowA:rowB?.opponent===a?rowB:null;
+    const altA=alt?.records.get(a),altB=alt?.records.get(b);
+    let realLine='В фактическом календаре в эту неделю не играли друг с другом.';
+    if(game){const adjusted=actual(game,reverse,margin,exclude);realLine=`Реальный счёт: ${game.teamScore}-${game.opponentScore} для ${game.team}. ${adjusted?`Сценарный W-L-T: ${fmtRecord(adjusted.w,adjusted.l,adjusted.t)}`:''}${game.forceWin&&exclude?' · Force Win исключён':''}${reverse&&game.closeMargin>0&&game.closeMargin<=margin?' · близкий матч развёрнут':''}`;}
+    const gap=scoreA>scoreB?`${a} набрал на ${points(scoreA-scoreB)} больше.`:scoreB>scoreA?`${b} набрал на ${points(scoreB-scoreA)} больше.`:'Команды набрали одинаково.';
+    const summary=c=>c?.n?`${fmtRecord(c.w,c.l,c.t)} · ${fmtPct(recordPct(c.w,c.l,c.t))} · ${c.n} сравн.`:'-';
+    const altRecordA=altA?.n?fmtRecord(altA.w,altA.l,altA.t):'-';
+    const altRecordB=altB?.n?` / ${fmtRecord(altB.w,altB.l,altB.t)}`:'';
+    const altCoverage=alt?`${alt.completePairs}/${alt.gameCount} пар покрыто`:'CSV не загружен';
+    panel.innerHTML=`<div class="pair"><div class="pair-side"><img src="${logo(a)}" alt=""><div><strong class="pair-name">${esc(a)}</strong><strong class="pair-score">${scoreA}</strong></div></div><div class="vs">VS</div><div class="pair-side right"><div><strong class="pair-name">${esc(b)}</strong><strong class="pair-score">${scoreB}</strong></div><img src="${logo(b)}" alt=""></div></div><div class="pair-facts"><div class="pair-fact"><span>All-Play</span><strong>${summary(ca)}</strong><small>${summary(cb)}</small></div><div class="pair-fact"><span>Реальный календарь</span><strong>${esc(realLine)}</strong><small>${esc(gap)}</small></div><div class="pair-fact"><span>Другой календарь</span><strong>${altRecordA}${altRecordB}</strong><small>${altCoverage}</small></div></div>`;
+    $('detailContext').textContent=`Неделя ${week+1} · ${rowA?.forceWin||rowB?.forceWin?'Force Win затрагивает пару':''}`;
+  }
+  function renderResults(week,scores,counts,alt,reverse,margin,exclude,filterTeam) {
+    $('resultsHead').innerHTML=`<tr><th>Команда</th><th>Очки / соперник</th><th>All-Play W-L-T</th><th>Доля / выборка</th><th>Факт W-L-T</th><th>Отклонение</th>${alt&&$('useCalendar').checked?'<th>Другой календарь</th>':''}<th>Пояснение</th></tr>`;
+    const visible=(filterTeam?[filterTeam]:teams).map(name=>rowByWeekTeam.get(`${week}|${name}`)).filter(Boolean);
+    $('resultsBody').innerHTML=visible.map(row=>{
+      const tally=counts.get(row.team),ap=tally&&tally.n?(tally.w+.5*tally.t)/tally.n:null,real=actual(row,reverse,margin,exclude),difference=ap!=null&&real?ap-real.pct:null,altRow=alt?.records.get(row.team);
+      let note=row.nullReasons.teamScore||'';if(exclude&&row.forceWin)note='Force Win исключён из обеих оценок';else if(reverse&&row.closeMargin>0&&row.closeMargin<=margin)note=`Близкий матч развёрнут · ${row.closeMargin} очка`;else if(row.closeMargin===0)note='Ничья не разворачивается';
+      return `<tr><td><span class="result-team"><img src="${logo(row.team)}" alt="">${esc(row.team)}</span></td><td>${row.teamScore==null?'-':`${row.teamScore}<span class="result-sub">${esc(row.opponent)} · ${row.opponentScore}</span>`}</td><td>${tally&&tally.n?fmtRecord(tally.w,tally.l,tally.t):'-'}</td><td>${fmtPct(ap)}<span class="result-sub">${tally?.n||0} сравн.</span></td><td>${real?fmtRecord(real.w,real.l,real.t):'-'}</td><td class="${difference==null?'neutral-text':difference>0?'good':difference<0?'bad':'neutral-text'}">${fmtDelta(difference)}</td>${alt&&$('useCalendar').checked?`<td>${altRow?.n?fmtRecord(altRow.w,altRow.l,altRow.t):'-'}</td>`:''}<td>${esc(note||'')}</td></tr>`;
+    }).join('');
+  }
+  function render() {
+    const week=Number($('week').value),filterTeam=$('team').value,margin=Math.max(0,Math.min(99,Number($('margin').value)||0)),reverse=$('reverse').checked,exclude=$('exclude').checked,useAlt=$('useCalendar').checked&&!!uploadedCalendar,weekData=weekInfo.get(week);
+    const scores=scoreMap(week,exclude),counts=allplay(scores),alt=useAlt?alternateForWeek(week,scores):null;
+    const scored=[...scores].map(([team,score])=>({team,score})).sort((a,b)=>b.score-a.score||a.team.localeCompare(b.team,'ru'));
+    const ranked=[...counts].filter(([,r])=>r.n).map(([team,r])=>({team,...r,pct:(r.w+.5*r.t)/r.n})).sort((a,b)=>b.pct-a.pct||b.w-a.w||a.team.localeCompare(b.team,'ru'));
+    const gapRows=teams.map(team=>{const row=rowByWeekTeam.get(`${week}|${team}`),count=counts.get(team),real=actual(row,reverse,margin,exclude);return count?.n&&real?{team,gap:(count.w+.5*count.t)/count.n-real.pct}:null;}).filter(Boolean).sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap));
+    const leader=scored[0],best=ranked[0],gap=gapRows[0];
+    $('weekLabel').textContent=weekData.status==='partial'?'Предварительные итоги':weekData.status==='pending'?'Матчи ещё не завершены':'Итоги недели';
+    $('weekState').textContent=`Сезон ${data.seasonIndex+1} · Неделя ${week+1} · Сыграно ${weekData.completedGames} из ${weekData.scheduledGames}`;
+    $('headline').textContent=leader?`${leader.team} - верхняя точка недели`:'Матчи ещё не начались';
+    $('subhead').textContent=leader?`${points(leader.score)} и ${best?`${fmtRecord(best.w,best.l,best.t)} по All-Play`:'пока без сравнения'}. Сравниваем только завершённые матчи этой недели.`:'В матрице появятся пары после завершения матчей. Bye и пропуски не дают поражений.';
+    $('leaderScore').textContent=leader?`${leader.score} · ${leader.team}`:'-';
+    $('leaderRecord').textContent=best?`${best.w}-${best.l}-${best.t}`:'-';
+    $('largestGap').textContent=gap?`${gap.team} ${fmtDelta(gap.gap)}`:'-';
+    $('calendarState').textContent=calendarError||(alt?(alt.gameCount?`Альтернативный календарь: покрытие ${alt.completePairs}/${alt.gameCount} пар, ${alt.teamsCovered} команд; пропуски счёта ${alt.missingScorePairs}, неизвестные команды ${alt.unknownTeamPairs}, дубли ${alt.duplicatePairs}.`:`В загруженном календаре нет матчей на неделе ${week+1}; покрытие не вычисляется.`):'');
+    ensurePair(scores,filterTeam);
+    renderTrend(week,counts,reverse,margin,exclude,filterTeam);
+    renderMatrix(week,scores,counts,filterTeam);
+    renderPair(week,scores,counts,alt,reverse,margin,exclude);
+    renderResults(week,scores,counts,alt,reverse,margin,exclude,filterTeam);
+  }
+  $('matrixBody').addEventListener('click',event=>{const button=event.target.closest('button[data-row-team]');if(!button)return;selectedPair=[button.dataset.rowTeam,button.dataset.colTeam];render();});
+  $('matrixBody').addEventListener('keydown',event=>{if((event.key==='Enter'||event.key===' ')&&event.target.matches('button[data-row-team]')){event.preventDefault();selectedPair=[event.target.dataset.rowTeam,event.target.dataset.colTeam];render();}});
+  $('trendChart').addEventListener('click',event=>{const mark=event.target.closest('.team-point');if(!mark)return;const team=mark.dataset.team;$('team').value=team;selectedPair=null;render();});
+  $('trendChart').addEventListener('keydown',event=>{if((event.key==='Enter'||event.key===' ')&&event.target.matches('.team-point')){event.preventDefault();$('team').value=event.target.dataset.team;selectedPair=null;render();}});
+  function updateSelection(event){
+    selectedPair=null;
+    render();
+    if(parent!==window)parent.postMessage({type:'weekly:allplay',team:$('team').value,
+      week:$('week').value,remember:event.target.id==='team'},window.origin==='null'?'*':window.origin);
+  }
+  $('week').addEventListener('change',updateSelection);
+  $('team').addEventListener('change',updateSelection);
+  for(const id of ['margin','reverse','exclude','useCalendar'])$(id).addEventListener(id==='margin'?'input':'change',render);
+  $('calendar').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{uploadedCalendar={fileName:file.name,sha256:'локальный файл',games:parseCalendarCsv(await file.text())};calendarError='';$('useCalendar').disabled=false;$('useCalendar').checked=true;selectedPair=null;render();}catch(error){uploadedCalendar=null;calendarError=`Не удалось прочитать календарь: ${error.message}`;$('useCalendar').checked=false;$('useCalendar').disabled=true;render();}});
+  render();
+})();
+</script>
+</body>
+</html>

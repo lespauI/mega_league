@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Рейтинг ELO и показатели команд</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="../../../docs/shared/data.js"></script><script src="datasets.js"></script><script src="../../../analytics_ui/report-data.js"></script>
+  <script src="../../../docs/shared/metrics.js"></script>
+  <script src="../../../docs/shared/charts.js"></script>
+  <link rel="stylesheet" href="../../../docs/shared/league.css">
+  <link rel="stylesheet" href="../../../docs/shared/charts.css">
+  <script>
+    const { drawScatter, loadCsv, clear, period } = MegaCharts;
+    const { number } = MegaMetrics;
+
+    const charts = [
+      { xKey: 'win_pct', yKey: 'elo' },
+      { xKey: 'yds_per_play', yKey: 'elo' },
+      { xKey: 'turnover_diff', yKey: 'elo' },
+      { xKey: 'qb_rating', yKey: 'elo' },
+      { xKey: 'def_sacks_per_game', yKey: 'elo' },
+      { xKey: 'pass_yds_per_att', yKey: 'elo' },
+      { xKey: 'rush_yds_per_att', yKey: 'elo' },
+      { xKey: 'td_per_play', yKey: 'elo' },
+      { xKey: 'off_yds_per_game', yKey: 'elo' },
+      { xKey: 'def_ints_per_game', yKey: 'elo' },
+      { xKey: 'pass_comp_pct', yKey: 'elo' },
+      { xKey: 'explosive_plays_per_game', yKey: 'elo' },
+      { xKey: 'punts_per_game', yKey: 'elo' },
+      { xKey: 'pass_rush_ratio', yKey: 'elo' },
+      { xKey: 'sacks_allowed_per_game', yKey: 'elo' },
+      { xKey: 'def_tackles', yKey: 'elo' },
+      { xKey: 'win_rank', yKey: 'elo_rank', alternate: true },
+      { xKey: 'off_yds_rank', yKey: 'elo_rank', alternate: true },
+      { xKey: 'yds_per_play_rank', yKey: 'elo_rank', alternate: true },
+      { xKey: 'qb_rating_rank', yKey: 'elo_rank', alternate: true },
+      { xKey: 'turnover_diff_rank', yKey: 'elo_rank', alternate: true },
+    ];
+
+    async function loadData() {
+      const { loadCurrentElo } = await import('data:text/javascript;base64,LyoqIExvYWQgdGhlIG9uZS13ZWVrIGJyb3dzZXIgRUxPIHZpZXcgYW5kIHZhbGlkYXRlIGl0IGFnYWluc3QgdGhlIGRhdGEgbWFuaWZlc3QuICovCmV4cG9ydCBhc3luYyBmdW5jdGlvbiBsb2FkQ3VycmVudEVsbyhwYXJzZUNzdikgewogIGlmICh0eXBlb2YgcGFyc2VDc3YgIT09ICdmdW5jdGlvbicpIHRocm93IG5ldyBFcnJvcignQW4gRUxPIENTViBwYXJzZXIgaXMgcmVxdWlyZWQuJyk7CiAgY29uc3QgZGF0YSA9IGdsb2JhbFRoaXMuTWVnYURhdGE7CiAgaWYgKCFkYXRhKSB0aHJvdyBuZXcgRXJyb3IoJ1RoZSBzaGFyZWQgYnJvd3NlciBkYXRhIGxvYWRlciBkaWQgbm90IGxvYWQuJyk7CgogIGNvbnN0IG1hbmlmZXN0ID0gYXdhaXQgZGF0YS5nZXRNYW5pZmVzdCgpOwogIGNvbnN0IHNvdXJjZVdlZWsgPSBtYW5pZmVzdC5jeWNsZS5lbG9Tb3VyY2VXZWVrOwogIGNvbnN0IHJvd3MgPSBhd2FpdCBkYXRhLmxvYWRDc3YoJ2VsbycsIHBhcnNlQ3N2KTsKICBpZiAoIUFycmF5LmlzQXJyYXkocm93cykgfHwgcm93cy5sZW5ndGggPT09IDApIHRocm93IG5ldyBFcnJvcignQ3VycmVudCBFTE8gZGF0YSBoYXMgbm8gdGVhbSByYXRpbmdzLicpOwogIGNvbnN0IGJ5VGVhbSA9IG5ldyBNYXAoKTsKICBmb3IgKGNvbnN0IHJvdyBvZiByb3dzKSB7CiAgICBjb25zdCB0ZWFtID0gU3RyaW5nKHJvdy5UZWFtIHx8ICcnKS50cmltKCk7CiAgICBjb25zdCBlbG8gPSBOdW1iZXIocm93LkVMTyk7CiAgICBjb25zdCByb3dXZWVrID0gTnVtYmVyKHJvdy5zb3VyY2VXZWVrKTsKICAgIGlmICghdGVhbSB8fCAhTnVtYmVyLmlzRmluaXRlKGVsbykpIHRocm93IG5ldyBFcnJvcignQ3VycmVudCBFTE8gZGF0YSBjb250YWlucyBhbiBpbnZhbGlkIHRlYW0gcmF0aW5nLicpOwogICAgaWYgKHJvd1dlZWsgIT09IHNvdXJjZVdlZWspIHsKICAgICAgdGhyb3cgbmV3IEVycm9yKGBDdXJyZW50IEVMTyBzb3VyY2Ugd2VlayAke3Jvd1dlZWt9IGRvZXMgbm90IG1hdGNoIG1hbmlmZXN0IFdlZWsgJHtzb3VyY2VXZWVrfS5gKTsKICAgIH0KICAgIGlmIChieVRlYW0uaGFzKHRlYW0pKSB0aHJvdyBuZXcgRXJyb3IoYEN1cnJlbnQgRUxPIGRhdGEgY29udGFpbnMgZHVwbGljYXRlIHRlYW0gJHt0ZWFtfS5gKTsKICAgIGJ5VGVhbS5zZXQodGVhbSwgZWxvKTsKICB9CiAgcmV0dXJuIHsgc291cmNlV2Vlaywgcm93cywgYnlUZWFtIH07Cn0K');
+      const [rows, {byTeam, sourceWeek}] = await Promise.all([loadCsv('team_stats'), loadCurrentElo(d3.csvParse)]);
+      for (const row of rows) row.elo = byTeam.get(row.team) ?? null;
+      document.querySelector('#source-week').textContent = `ELO на неделю ${sourceWeek}.`;
+      const rankKeys = {
+        elo: 'elo_rank',
+        win_pct: 'win_rank',
+        off_yds_per_game: 'off_yds_rank',
+        yds_per_play: 'yds_per_play_rank',
+        qb_rating: 'qb_rating_rank',
+        turnover_diff: 'turnover_diff_rank',
+      };
+      for (const [key, rank] of Object.entries(rankKeys)) {
+        const sorted = rows.filter(row => MegaMetrics.value(row, key) !== null)
+          .sort((a, b) => number(b[key]) - number(a[key]));
+        sorted.forEach((row, index) => { row[rank] = index + 1; });
+      }
+      return rows;
+    }
+
+    async function render() {
+      const root = d3.select('#root');
+      try {
+        const allRows = await loadData();
+        document.querySelector('#chart-period').textContent = await period();
+        const alternates = document.querySelector('#alternates');
+        alternates.addEventListener('change', redraw);
+        function redraw() {
+          clear(root);
+          const rows = allRows;
+          charts.filter(chart => !chart.alternate || alternates.checked)
+            .forEach(chart => drawScatter(root, rows, chart));
+        }
+        redraw();
+      } catch (error) {
+        document.querySelector('#error').textContent = `Не удалось загрузить данные графиков: ${error.message}`;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', render);
+  </script>
+<script defer src="../../../analytics_ui/report-nav.js"></script><link rel="stylesheet" href="../../../analytics_ui/reports.css"></head>
+<body class="chart-page">
+
+  <p data-performance-summary role="status" class="chart-policy">Загружаем правила учёта статистики…</p>
+  <main class="container">
+    <h1>Рейтинг ELO и показатели команд</h1>
+    <p id="chart-period" class="subtitle"></p>
+    <p class="subtitle">Сравните показатели регулярного сезона со снимком рейтинга ELO. Показатели и рейтинг могут относиться к разным периодам.</p>
+    <p id="source-week" class="subtitle"></p>
+    <label class="controls"><input id="alternates" type="checkbox"> Добавить сравнения по местам в рейтинге</label>
+    <p id="error" role="alert"></p>
+    <div id="root"></div>
+  </main>
+</body>
+</html>

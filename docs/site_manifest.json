@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "pages": [
+    {"path": "weekly/home.html", "kind": "generated", "landing": true, "requiresRegularSeasonResults": true, "requires": ["docs/weekly/data.js", "docs/weekly/reports/race.js", "catalog.html"], "requiresData": ["schedules", "playoffs", "performance_games", "roster_rankings"], "section": "Газета", "order": 0, "title": "MEGA Weekly", "description": "Свежий выпуск и статистика лиги."},
     {"path": "matchup_gameplan.html", "requiresRegularSeasonResults": true, "kind": "source", "requiresData": ["rankings_stats", "team_stats", "player_usage", "performance_games", "performance_provenance"], "section": "Game day", "order": 1, "title": "Мой соперник", "description": "Сравните очки, эффективность и стиль игры."},
     {"path": "playoff_dashboard.html", "kind": "source", "feature": "community_predictions", "requires": ["docs/data/playoff_dashboard.json"], "section": "Плей-офф", "order": 4, "title": "Сетка плей-офф", "description": "Следите за парами на каждом этапе."},
     {"path": "draft_class_2027.html", "kind": "snapshot", "section": "Составы и драфт", "order": 3, "title": "Драфт Madden 27 · сезон 1", "description": "Все пики драфта 2027 года."},

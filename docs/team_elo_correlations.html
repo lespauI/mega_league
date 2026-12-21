@@ -31,11 +31,11 @@
       { xKey: 'pass_rush_ratio', yKey: 'elo' },
       { xKey: 'sacks_allowed_per_game', yKey: 'elo' },
       { xKey: 'def_tackles', yKey: 'elo' },
-      { xKey: 'win_rank', yKey: 'elo_rank' },
-      { xKey: 'off_yds_rank', yKey: 'elo_rank' },
-      { xKey: 'yds_per_play_rank', yKey: 'elo_rank' },
-      { xKey: 'qb_rating_rank', yKey: 'elo_rank' },
-      { xKey: 'turnover_diff_rank', yKey: 'elo_rank' },
+      { xKey: 'win_rank', yKey: 'elo_rank', alternate: true },
+      { xKey: 'off_yds_rank', yKey: 'elo_rank', alternate: true },
+      { xKey: 'yds_per_play_rank', yKey: 'elo_rank', alternate: true },
+      { xKey: 'qb_rating_rank', yKey: 'elo_rank', alternate: true },
+      { xKey: 'turnover_diff_rank', yKey: 'elo_rank', alternate: true },
     ];
 
     async function loadData() {
@@ -64,10 +64,13 @@
       try {
         const allRows = await loadData();
         document.querySelector('#chart-period').textContent = await period();
+        const alternates = document.querySelector('#alternates');
+        alternates.addEventListener('change', redraw);
         function redraw() {
           clear(root);
           const rows = allRows;
-          charts.forEach(chart => drawScatter(root, rows, chart));
+          charts.filter(chart => !chart.alternate || alternates.checked)
+            .forEach(chart => drawScatter(root, rows, chart));
         }
         redraw();
       } catch (error) {
@@ -86,6 +89,7 @@
     <p id="chart-period" class="subtitle"></p>
     <p class="subtitle">Сравните показатели регулярного сезона со снимком рейтинга ELO. Показатели и рейтинг могут относиться к разным периодам.</p>
     <p id="source-week" class="subtitle"></p>
+    <label class="controls"><input id="alternates" type="checkbox"> Добавить сравнения по местам в рейтинге</label>
     <p id="error" role="alert"></p>
     <div id="root"></div>
   </main>

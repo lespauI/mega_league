@@ -80,6 +80,7 @@ def run_pipeline(
     executor: Callable[..., ScriptResult] = run_command,
     staged: bool = True,
     publish: bool = True,
+    fetch_portraits: bool = False,
 ) -> list[ScriptResult]:
     """Keep established monkeypatch points while delegating to the package."""
     return _run_pipeline(
@@ -88,6 +89,7 @@ def run_pipeline(
         executor=executor,
         staged=staged,
         publish=publish,
+        fetch_portraits=fetch_portraits,
         publish_browser_data_func=publish_browser_data,
         run_command_func=run_command,
     )

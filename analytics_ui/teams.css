@@ -1,0 +1,80 @@
+#profile,.identity,.summary,.legend,.unit,.bars,.scores,.games,.game,.peers,.style-row,.style-row>div {display:flex;align-items:center}
+#profile {border-bottom:2px solid;justify-content:space-between;padding:12px 0;gap:2vw}
+.identity {gap:1vw}
+.identity img {width:clamp(70px,7vw,100px);height:auto}
+.identity h1 {font-size:clamp(28px,3.3vw,54px)}
+.identity b {font-size:.9em}
+.summary {flex:1;justify-content:space-evenly}
+.summary a {border-left:1px solid var(--rule);padding:0 1vw;font-size:.86em;white-space:nowrap}
+.summary strong {display:block;margin-top:6px;font-size:clamp(20px,1.9vw,29px)}
+.plot {display:block;width:100%;overflow:visible}
+.plot g[role=button] {cursor:pointer}
+.plot g[role=button]:hover image {filter:drop-shadow(0 0 3px #8f7757)}
+.plot g[role=button]:focus-visible {outline:none}
+.plot g[role=button]:is(:focus-visible,:hover) :is(circle,rect) {stroke:var(--ink);stroke-width:3}
+.legend,.unit,.peers {gap:2vw;flex-wrap:wrap}
+.legend b:first-child,.unit>b {margin-right:auto}
+.unit {padding:12px 0;border-top:1px solid var(--rule)}
+.bars {display:grid;grid-template-rows:repeat(16,auto);grid-auto-flow:column;column-gap:4vw}
+.bar {display:grid;grid-template-columns:37% 1fr 16%;align-items:center;padding:2px 6px;border-bottom:1px solid var(--rule)}
+.bar i {height:13px;position:relative;background:var(--track)}
+.bar i:before {content:'';position:absolute;left:50%;inset-block:-4px;width:1px;background:var(--muted)}
+.bar i span {position:absolute;height:100%;background:currentColor}
+.bar b {text-align:right;font-size:1.15em}
+button[aria-pressed=true] {background:#e8dfce}
+.scores {display:grid;grid-template-columns:repeat(auto-fit,minmax(28px,1fr));gap:4px;padding-top:16px}
+.score {display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:285px;padding-bottom:5px}
+.score b {font-size:1.05em}
+.score span {font-size:.78em;color:var(--ink)}
+.score i {width:61%;height:calc(var(--share)*185px);flex:none;background:currentColor;margin:7px 0}
+.score .logo {width:min(2em,100%)}
+.games {margin-top:20px;gap:16px}
+.game {flex:1;display:grid;grid-template-columns:1fr auto;border-top:3px solid;padding:7px 0}
+.game span:first-child {grid-column:span 2;font-size:.88em;color:var(--muted)}
+.game strong {font-size:1.7em}
+.peers {border-block:2px solid;padding:12px 0;gap:1vw}
+.peers>b {margin-right:auto;font-size:1.3em}
+.peers button {padding:5px 9px}
+.peers button[aria-pressed=true] {box-shadow:inset 0 -3px var(--red)}
+.style-row {border-bottom:1px solid var(--rule);padding:11px 0;gap:2px;display:grid;grid-template-columns:32% auto}
+.style-row>span {grid-row:span 2;padding-right:2vw;font-weight:bold}
+.style-row small {white-space:nowrap;color:var(--muted)}
+.track {flex:1;background:var(--track)}
+.track i {display:block;height:14px}
+.style-row b {min-width:80px;text-align:right}
+@media (max-width:1080px) {
+  #profile {flex-wrap:wrap;gap:10px}
+  .summary {flex:1 0 100%;justify-content:space-between}
+  .summary a:first-child {border-left:none;padding:0}
+  .bars {column-gap:2vw}
+  .bar {font-size:14px;grid-template-columns:45% 1fr 18%}
+  .scores {grid-template-columns:repeat(16,1fr)}
+  .score {height:230px;font-size:15px}
+  .score i {height:calc(var(--share)*135px)}
+  .game strong {font-size:1.3em}
+  .peers>span {display:none}
+}
+@media (max-width:740px) {
+  .bars {display:grid;grid-auto-flow:row;grid-template-columns:1fr}
+  .legend {font-size:14px}
+  .legend b:first-child {flex:1 0 100%}
+  .identity {gap:3vw}
+  .identity img {width:68px}
+  .identity h1 {font-size:32px}
+  .summary {display:grid;grid-template-columns:repeat(3,1fr);row-gap:12px}
+  .summary a {padding-left:2vw;font-size:14px}
+  .summary strong {font-size:clamp(16px,4.6vw,22px);margin-top:4px}
+  .summary a:nth-child(4) {padding:0;border:none}
+  .scores {grid-template-columns:repeat(8,1fr)}
+  .score {height:170px}
+  .score i {height:calc(var(--share)*84px)}
+  .unit>b {flex:1 0 100%}
+  .unit span {flex:1 0 47%;font-size:14px}
+  .games {display:block}
+  .game {width:100%;border-width:1px}
+  .peers {display:grid;grid-template-columns:1fr 1fr}
+  .peers button {font-size:14px;padding:4px 0}
+  .style-row {display:block}
+  .style-row span {font-size:.95em}
+  .style-row b {font-size:15px}
+}

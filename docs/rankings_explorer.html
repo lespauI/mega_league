@@ -21,17 +21,17 @@
       { xKey: 'tODiffPerGame', yKey: 'pythOverUnder' },
       { xKey: 'ptsPer100Yds', yKey: 'winPct' },
       { xKey: 'passShare', yKey: 'winPct' },
-      { xKey: 'teamStrengthIndex', yKey: 'winPct' },
+      { xKey: 'teamStrengthIndex', yKey: 'winPct', alternate: true },
       { xKey: 'offTotalYdsPg', yKey: 'ptsForPg' },
       { xKey: 'defTotalYdsPg', yKey: 'ptsAgainstPg', inverted: 'y' },
       { xKey: 'offTotalYdsRank', yKey: 'defTotalYdsRank', inverted: 'both' },
       { xKey: 'offPassYdsRank', yKey: 'offRushYdsRank', inverted: 'both' },
-      { xKey: 'offTotalYdsRank', yKey: 'ptsForRank', inverted: 'both' },
+      { xKey: 'offTotalYdsRank', yKey: 'ptsForRank', alternate: true, inverted: 'both' },
       { xKey: 'defPassYdsRank', yKey: 'defRushYdsRank', inverted: 'both' },
       { xKey: 'tODiff', yKey: 'winPct' },
-      { xKey: 'offTotalYds', yKey: 'ptsFor' },
+      { xKey: 'offTotalYds', yKey: 'ptsFor', alternate: true },
       { xKey: 'offYdsPerPt', yKey: 'defYdsPerPt' },
-      { xKey: 'passRushRatio', yKey: 'winPct' },
+      { xKey: 'passRushRatio', yKey: 'winPct', alternate: true },
       { xKey: 'combinedRank', yKey: 'winPct', inverted: 'x' },
       { xKey: 'rankVolatility', yKey: 'winPct' },
       { xKey: 'homeWinPct', yKey: 'awayWinPct' },
@@ -57,10 +57,13 @@
       try {
         const allRows = await loadData();
         document.querySelector('#chart-period').textContent = await period();
+        const alternates = document.querySelector('#alternates');
+        alternates.addEventListener('change', redraw);
         function redraw() {
           clear(root);
           const rows = allRows;
-          charts.forEach(chart => drawScatter(root, rows, chart));
+          charts.filter(chart => !chart.alternate || alternates.checked)
+            .forEach(chart => drawScatter(root, rows, chart));
         }
         redraw();
       } catch (error) {
@@ -78,6 +81,7 @@
     <h1>Рейтинги команд</h1>
     <p id="chart-period" class="subtitle"></p>
     <p class="subtitle">Сравните ярды, очки, места в рейтинге и результаты команд. Средние значения рассчитаны по учтённым играм, а суммы — с начала сезона.</p>
+    <label class="controls"><input id="alternates" type="checkbox"> Добавить суммы за сезон, места по ярдам и очкам, соотношение паса и выноса и индекс результативности</label>
     <p id="error" role="alert"></p>
     <div id="root"></div>
   </main>

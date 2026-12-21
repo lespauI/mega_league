@@ -1,0 +1,13 @@
+/* Conference identity is independent of performance and probability scales. */
+:root {--afc:#bb1d28;--nfc:#145e9e}
+[data-conf="AFC"] {--conference:var(--afc)}
+[data-conf="NFC"] {--conference:var(--nfc)}
+body [data-conf] {color:var(--conference)}
+body .prob-100{background:#0d304b;color:white}
+body .prob-90-99{background:#134a74;color:white}
+body .prob-75-89{background:#185d91;color:white}
+body .prob-50-74{background:#316e99;color:white}
+body .prob-25-49{background:#a5c5d9;color:#102334}
+body .prob-10-24{background:#cfdee5;color:var(--ink)}
+body .prob-1-9{background:#e7eae6;color:var(--ink)}
+body .prob-0{background:var(--track,#efeadd);color:var(--muted)}
