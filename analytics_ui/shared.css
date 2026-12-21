@@ -166,7 +166,7 @@ body:has(.rail) #chapters,body:has(.rail) .jump {display:none}
 .mast .pages .rail a[aria-current] {box-shadow:none;background:none;color:var(--red)}
 .rail a[aria-current]::before {content:"●";font-size:.7em;margin-right:7px;vertical-align:2px}
 @media(width > 1180px){
-  body:has(.rail)>:not(.mast,script,style) {margin-left:var(--gutter);width:auto}
+  body:has(.rail)>:not(.mast,script,style,dialog) {margin-left:var(--gutter);width:auto}
   .mast .pages .rail {position:absolute;left:0;top:calc(100% + 5px);width:calc(var(--gutter) - 25px);padding:16px 18px 24px 0;border-right:1px solid var(--rule);height:calc(100dvh - var(--mast));overflow:auto}
   .fold {position:absolute;top:18px;right:9px;font-size:23px;width:28px;text-align:center}
   body.folded:has(.rail) {--gutter:54px}
@@ -237,3 +237,53 @@ body:has(.rail) #chapters,body:has(.rail) .jump {display:none}
   .quad-result b {font-size:1em}
   .quad-key span:before {width:14px;height:14px}
 }
+
+.mast .open-finder {display:grid;place-items:center;min-width:36px;height:42px}
+.mast .pages .rail b:not(:first-of-type) {margin-top:12px}
+.mast .pages .rail b {padding-bottom:8px;color:var(--blue)}
+body .finder {margin:8vh auto auto;width:min(620px,94vw);max-height:82dvh;padding:0 20px 14px;background:var(--paper);color:var(--ink);border:0;border-top:5px solid var(--red);font:16px/1.35 Arial,sans-serif}
+.finder::backdrop {background:#081728aa}
+.finder form,.finder .hits a {display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--rule);padding:12px 0}
+.finder form {position:sticky;top:0;background:var(--paper);border-color:var(--ink)}
+.finder form button {font-size:28px;width:32px;text-align:center}
+.finder input {min-width:0;flex:1;background:none;color:inherit;font:700 18px Arial;border:0;padding:8px}
+.finder .hits b {display:block;margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--red)}
+.finder small {margin-left:auto;text-align:right;color:var(--muted)}
+.finder .lookup {color:var(--blue)}
+body:has(.finder[open]) {overflow:hidden}
+@media(max-width:540px){
+  body .mast:has(.picker) a.brand {width:min(37vw,160px)}
+  body .mast:has(.picker) {gap:4px}
+  body .mast .picker select {max-width:28vw}
+  body .mast .open-finder {min-width:30px}
+}
+.report-content .roster-strip {display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;border-bottom:1px solid var(--ink);font-weight:bold}
+.report-content .roster-strip a {display:inline-flex;align-items:center;gap:8px}
+@media(max-width:640px){
+  .report-content .roster-strip {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));font-size:12px}
+}
+body .club-chooser {width:min(810px,96vw);margin:4dvh auto;max-height:92dvh}
+.club-chooser form {justify-content:space-between}
+.club-chooser h2 {font-size:28px}
+.club-chooser p {font-size:14px;color:var(--muted);margin:12px 0}
+.club-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.club-grid button {display:flex;align-items:center;gap:8px;padding:7px 4px;border-top:1px solid var(--rule);font-size:15px}
+.club-grid button:hover {background:var(--track)}
+@media(max-width:700px){
+  body .club-chooser {padding:0 10px 12px;max-width:98vw}
+  .club-grid button {flex-direction:column;justify-content:center;gap:3px;font-size:clamp(10px,2.95vw,14px);padding:6px 0}
+  .club-grid .logo {width:34px;height:34px}
+}
+.race-content .my-standing {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 18px;font-size:16px;padding:12px 0;border-block:1px solid var(--rule);margin:14px 0}
+.race-content .my-standing a {color:var(--blue)}
+.race-content #club-standing td {background:#dcebf6;font-weight:700}
+.race-content #club-standing {scroll-margin-top:20vh}
+@media(max-width:640px){
+  .race-content .my-standing {font-size:14px}
+  .race-content .my-standing a:last-child {order:-1}
+  .race-content .my-standing a:first-child {order:-2}
+}
+.hit-group {display:block;margin:18px 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--red)}
+.finder .hits .line {justify-content:flex-start}
+.finder .hits small {white-space:nowrap}
+.quad-next {display:inline-block;color:var(--blue);font-size:16px;padding:12px 0}

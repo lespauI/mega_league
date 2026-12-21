@@ -108,6 +108,14 @@ def add_sections(bundle, root: Path, output: Path, reports, metadata, fetch=Fals
         bundle[key] = portal_report(key, report)
     if "snapshotId" in metadata:
         bundle["catalog"] = active_pages(root, metadata)
+        if "gm" in reports:
+            roster = verified_bytes(root, metadata["snapshotId"], "output/power_rankings_roster.csv")
+            bundle["rosterRanks"] = {
+                row["team_name"]: {key: int(row[key]) for key in (
+                    "overall_rank", "off_pass_rank", "off_run_rank", "def_cover_rank",
+                    "def_pass_rush_rank", "def_run_rank")}
+                for row in csv.DictReader(roster.decode("utf-8-sig").splitlines())
+            }
         prepare_reports(root, output, bundle["catalog"], bundle["teams"], fetch)
     if "rooting" in reports:
         bundle["watch"] = game_to_watch(reports["rooting"])

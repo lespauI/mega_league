@@ -26,7 +26,8 @@
         const bounds = visibleBounds();
         const anchor = trigger.getBoundingClientRect();
         tip.style.maxWidth = `${Math.max(0, Math.min(360, bounds.right - bounds.left))}px`;
-        tip.style.maxHeight = `${Math.max(0, bounds.bottom - bounds.top)}px`;
+        const space = Math.max(anchor.top - bounds.top, bounds.bottom - anchor.bottom);
+        tip.style.maxHeight = `${Math.max(0, space - 8)}px`;
         const box = tip.getBoundingClientRect();
         const above = anchor.top - box.height - 8;
         const below = anchor.bottom + 8;

@@ -188,7 +188,7 @@ window.MegaCharts = (() => {
         <span>${elo?'Elo':'Состав'} <b>${num(r[axis])}</b></span><span>Победы <b>${pct(r.record.winPct)}</b></span>
         <span>По тренду <b>${num(r[trend].expectedWinPct)}%</b></span>
         <span>Разница <b class="${tone(r[trend].differencePp)}">${delta(r[trend].differencePp)} п. п.</b></span>`:
-        esc(team)+' · Недостаточно данных'}</div>
+        team?esc(team)+' · Недостаточно данных':'Выберите логотип команды'}</div>
       <small>Выберите логотип для сравнения. Линии от сдвинутых логотипов ведут к точным позициям команд.</small>
     </div>`;
   }
@@ -209,7 +209,8 @@ window.MegaCharts = (() => {
         && history.at(-2)?.weekIndex===index-1 && history.at(-2).rows.find(p=>p.team===r.team);
       return {...r, rankMovement:previous ? previous.rank-r.rank : null};
     });
-    const charts = '<div class="conferences">' + ['AFC','NFC'].map(conf =>
+    const order=current.find(r=>r.team===team)?.conference==='NFC'?['NFC','AFC']:['AFC','NFC'];
+    const charts = '<div class="conferences">' + order.map(conf =>
         `<div><h3 data-conf="${conf}">${conf}</h3>${ranks(width >= 880 ? (width-32)/2 : width,history,current.filter(r=>r.conference===conf),team)}</div>`
       ).join('') + '</div>'
     return {current, charts};

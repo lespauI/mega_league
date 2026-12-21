@@ -2,40 +2,11 @@
   const {main,run}=Magazine;
   const {esc,route,logo}=MegaUI;
   const topics=[
-    ['Команды','index',[['power','Power Rankings'],['gm','Результат и состав'],['luck','Удача'],['allplay','All-Play'],['form','Форма'],['dna','Стиль игры']]],
+    ['Команды','index',[['power','Power Rankings'],['gm','Победы и состав'],['luck','Удача'],['allplay','All-Play'],['form','Форма'],['dna','Стиль игры']]],
     ['Соперники','scout',[['matchup','Сравнение команд'],['series','Личные встречи'],['leaders','Лидеры команд']]],
-    ['Игроки и драфт','players',[['race-table','Гонка за MVP'],['club','Игроки клуба'],['draft','Прогресс новичков']]]
+    ['Игроки и драфт','players',[['race-table','Гонка за MVP'],['club','Поиск игроков'],['draft','Рост OVR']]]
   ];
-  const charts=[
-    {id:'play',title:'Пас или вынос?',x:'pass_att_per_game',y:'rush_att_per_game',labels:['Пасы','Выносы'],
-      note:'Попытки за матч. Доли считаем по сумме попыток паса и выноса, без сэков.',
-      zones:['Ground & Pound','Высокий темп','Низкий темп','Air Raid']},
-    {id:'offense',title:'Эффективность нападения',x:'pass_yds_per_att',y:'rush_yds_per_att',labels:['Ярды за пас','Ярды за вынос'],
-      note:'Сколько ярдов приносит одна попытка паса или выноса.',
-      zones:['На земле','Двойная угроза','Тяжёлые ярды','По воздуху']},
-    {id:'defense',title:'Эффективность защиты',x:'allowedPass',y:'allowedRush',labels:['Ярды за пас','Ярды за вынос'],
-      note:'Сколько ярдов набирает соперник за попытку. Лучшая защита внизу слева.',
-      zones:['Бьют выносом','Проходной двор','Глухая стена','Бьют пасом']},
-    {id:'points',title:'Кто тащит команду?',x:'ptsForPg',y:'ptsAgainstPg',labels:['Набрано','Пропущено'],direction:-1,
-      note:'Очки за матч. Чем правее и ниже, тем лучше.',
-      zones:['Ждём драфт','Перестрелка','Защита тащит','Претенденты']},
-    {id:'yards',title:'Пустые ярды',x:'offTotalYdsPg',y:'ptsForPg',labels:['Ярды','Очки'],direction:1,
-      note:'Ярды нападения и все очки команды за матч, включая защиту и спецкоманды.',
-      zones:['Короткое поле?','Не остановить','Ищут ритм','Пустые ярды']},
-    {id:'pressure',title:'Давление на QB',x:'def_sacks_per_game',y:'def_ints_per_game',labels:['Сэки','Перехваты'],
-      note:'Сэки и перехваты защиты в среднем за матч.',
-      zones:['Читают QB','Кошмар QB','QB спокоен','Охота на QB']},
-    {id:'turnovers',title:'Turnover battle',x:'lost',y:'taken',labels:['Потери','Отборы'],
-      note:'Отборы за матч — INT и подобранные защитой фамблы. Потери — отборы соперников.',
-      zones:['Забрали мяч','Обмен дарами','Берегут мяч','Дарят мяч']},
-    {id:'margin',title:'Мастерство или везение?',x:'netPtsPg',y:'winsPct',labels:['Разница очков','Победы, %'],direction:1,
-      note:'Средняя разница очков за матч и процент побед. Отклонение от тренда само по себе не доказывает везение.',
-      zones:['Выгрызают','Доминируют','Не идёт игра','Не дожимают']},
-    {id:'schedule',title:'Календарь решает?',x:'schedule',y:'winsPct',labels:['Сила соперников','Победы, %'],direction:1,
-      note:'Средняя сила уже сыгранных соперников по рейтингам лиги, по шкале до 100. Правее — сложнее.',
-      zones:['Берут своё','Сквозь огонь','Шанс упущен','Тяжёлый путь']},
-    {id:'roster',title:'Кто тащит состав, а кого тащит состав?',labels:['Сила состава','Процент побед GM']}
-  ];
+  const {charts,themes,themeKeys}=MegaUI;
   // Match each defensive line to the opposing offense, including traded players.
   function totals(rows){
     const teams=new Map(rows.map(r=>[r.team,{games:new Set(),passAtt:0,passYds:0,rushAtt:0,rushYds:0,taken:0,lost:0}]));
@@ -92,10 +63,10 @@
     return `<div class="quad"><h2>${c.title}</h2><p>${c.note}</p>
       <div class="quad-key">${predict?'<span>Лучше тренда</span><span>Хуже тренда</span><span>Тренд лиги</span>':''}
         <span class="quad-mean">Средние по лиге</span></div>
-      ${plot}<div class="quad-result"><b>${logo(team)} ${esc(team)}</b>
+      ${plot}<div class="quad-result"><b>${team?logo(team)+' '+esc(team):'Выберите логотип команды'}</b>
         ${r?`<span>${xLabel} <b>${number(r.x)}</b></span><span>${yLabel} <b>${number(r.y)}</b></span>
           ${c.id==='play'&&share!==null?`<strong>${share}% пас / ${100-share}% вынос</strong>`:''}
-          ${predict?`<span>По тренду <b>${number(predict(r.x))}${wins?'%':''}</b></span>`:''}`:'Недостаточно данных'}
+          ${predict?`<span>По тренду <b>${number(predict(r.x))}${wins?'%':''}</b></span>`:''}`:team?'Недостаточно данных':''}
       </div></div>`;
   }
   const quad=document.createElement('section');
@@ -107,9 +78,25 @@
     ${charts.map((c,i)=>`<article id="quad-${c.id}"><a href="#quadrants">${i+1} / ${charts.length}　Квадранты ↑</a><div class="quad-body"></div></article>`).join('')}`;
   function drawQuadrant(team){
     const width=main.clientWidth;
-    quad.querySelectorAll('.quad-body').forEach((body,i)=>body.innerHTML=card(charts[i],width,team));
+    const related={
+      schedule:['sos_graphs.html','Сравнить прошедший и оставшийся календарь'],
+      roster:['power_rankings_roster.html','Сравнить силу составов по позициям'],
+      margin:['playoff_race.html','Таблица и шансы на плей-офф'],
+      play:['index#dna','Стиль игры и похожие команды'],
+      points:['rankings_explorer.html','Рейтинги нападения и защиты'],
+      pressure:['team_stats_correlations.html','Сравнить показатели защиты'],
+      turnovers:['team_stats_explorer.html','Все показатели команд'],
+      offense:['#quad-yards','Как ярды превращаются в очки'],
+      defense:['#quad-pressure','Сэки и перехваты'],
+      yards:['#quad-points','Набранные и пропущенные очки']
+    };
+    quad.querySelectorAll('.quad-body').forEach((body,i)=>{
+      const c=charts[i], [id,label]=related[c.id];
+      const href=id.startsWith('#')?id:id.endsWith('.html')?MegaUI.reportURL(id,team):route('index',team)+'#dna';
+      body.innerHTML=card(c,width,team)+`<a class="quad-next" href="${href}">${label} →</a>`;
+    });
     quad.dataset.width=width;
-    quad.dataset.selected=team;
+    quad.dataset.selected=team||'';
   }
   new ResizeObserver(()=>requestAnimationFrame(()=>{
     if(quad.isConnected && quad.dataset.width!==String(main.clientWidth))drawQuadrant(quad.dataset.selected);
@@ -120,7 +107,25 @@
       e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));
     }
   });
+  let entries;
   function draw(team) {
+    const pairs=main.querySelector('#pairs');
+    if(quad.isConnected){
+      const focused=document.activeElement.closest('#quadrants article');
+      drawQuadrant(team);
+      if(focused)focused.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+      if(pairs)Correlations.selectTeam(pairs,team);
+      entries=MegaUI.searchIndex();
+      for(const a of main.querySelectorAll('#topics .board a')){
+        if(a.getAttribute('href').startsWith('#'))continue;
+        const href=new URL(a.href);
+        href.searchParams.set('team',MegaUI.club(team).code);
+        a.href=href;
+      }
+      if(main.querySelector('#topics.searching'))document.getElementById('find-chart').oninput();
+      main.querySelector('#topics .note').innerHTML=`${logo(team)} Выбранный клуб · ${team}<a href="${route('index',team)}">Профиль команды →</a>`;
+      return;
+    }
     const groups = new Map();
     for(const item of MEGA.catalog) {
       if(item.path==='playoff_race_table.html')continue;
@@ -129,56 +134,60 @@
       groups.get(title).push(item);
     }
     function original(item) {
-
-      if(item.path.startsWith('draft_class_'))return `<a class="report" href="${MegaUI.route('rookies',team)}"><b>Новички на поле →</b><small>Игровая статистика и средние по позиции</small></a><a class="report" href="${MegaUI.reportURL(item.path,team)}"><b>${esc(item.title)} →</b><small>${esc(item.description)}</small></a>`;
-      if(item.path==='playoff_race.html')return `<a class="report" href="${MegaUI.reportURL(item.path,team)}"><b>Playoff Race →</b><small>Таблица и шансы на плей-офф</small></a>`;
-      return `<a class="report"  ${item.path==='power_rankings_roster.html'?'id="rosters"':''} href="${MegaUI.reportURL(item.path,team)}"><b>${esc(item.title)} →</b><small>${esc(item.description)}</small></a>`;
+      const draft=item.path.startsWith('draft_class_');
+      const labels={'sos_graphs.html':'Сила расписания','trade_dashboard.html':'Трейды',
+        'playoff_race.html':'Таблица и плей-офф','matchup_gameplan.html':'Следующий соперник'};
+      const label=draft?'Анализ драфта':labels[item.path]||item.title;
+      const description=item.path==='playoff_race.html'?'Playoff Race · шансы команд и места в дивизионах':item.description;
+      const rookies=draft?`<a class="report" href="${route('rookies',team)}" data-keys="rookies"><b>Новички на поле →</b><small>Игровая статистика и средние по позиции</small></a>`:'';
+      return rookies+`<a class="report" data-keys="${themeKeys(item.path)} ${esc(item.title+' '+(MegaUI.aliases[item.path]||''))}" ${item.path==='power_rankings_roster.html'?'id="rosters"':''} href="${MegaUI.reportURL(item.path,team)}"><b>${esc(label)} →</b><small>${esc(description)}</small></a>`;
     }
-    const metrics=window.MegaMetrics?.definitions||{};
-    const seen=new Set();
-    const library=MEGA.catalog.flatMap(item=>(item.pairs||[]).flatMap(([x,y])=>{
-      const key=[x,y].sort().join('|');
-      if(seen.has(key)||!metrics[x]||!metrics[y])return [];
-      seen.add(key);
-      const label=metrics[x].label+' × '+metrics[y].label;
-      return [`<a class="line" data-keys="${x} ${y}" href="${MegaUI.reportURL(item.path,team)}&pair=${x}-${y}">${esc(label)} ↗</a>`];
-    }));
-    const pairs=main.querySelector('#pairs');
-    if(quad.isConnected){
-      const focused=document.activeElement.closest('#quadrants article');
-      drawQuadrant(team);
-      if(focused)focused.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
-      if(pairs)Correlations.selectTeam(pairs,team);
-      for(const a of main.querySelectorAll('#topics a,#catalog a')){
-        if(a.getAttribute('href').startsWith('#'))continue;
-        const href=new URL(a.href);
-        if(href.searchParams.has('team'))href.searchParams.set('team',MegaUI.club(team).code);
-        a.href=href;
-      }
-      main.querySelector('#topics .note').innerHTML=`${logo(team)} Выбранный клуб · ${team}<a href="${route('index',team)}">Профиль команды →</a>`;
-      return;
-    }
-    main.innerHTML=`<section id="feed"></section><section id="topics"><div class="intro"><h2>Библиотека графиков</h2><a href="#feed">К подборке ↑</a></div>
-      <div class="actions"><input id="find-chart" type="search" aria-label="Найти график" placeholder="Сэки, вынос, All-Play…" autocomplete="off"><select aria-label="Тип материала" id="kind"><option value="">Все материалы</option><option value="plot">Графики</option><option value="section">Разделы</option><option value="report">Отчёты</option></select><span id="found" aria-live="polite"></span></div>
+    const library=MegaUI.pairs(team).map(e=>`<a class="line" data-keys="${esc(e.keys)}" href="${esc(e.href)}">${esc(e.label)} ↗</a>`);
+    main.innerHTML=`<section id="feed"></section><section id="topics"><div class="intro"><h2>Аналитика</h2><a href="#feed">К корреляциям ↓</a></div>
+      <div class="actions"><input id="find-chart" type="search" aria-label="Найти график" placeholder="Найти график или отчёт…" autocomplete="off"><select aria-label="Тип материала" id="kind"><option value="">Все материалы</option><option value="plot">Графики</option><option value="section">Разделы</option><option value="report">Отчёты</option></select><span id="found" aria-live="polite"></span></div>
       <div class="board" data-kind="section">${topics.filter(([,id])=>id==='index'||(id==='scout'?MEGA.scout&&MEGA.rivals:MEGA.players&&MEGA.draft)).map(([title,id,items])=>
-        `<div class="sheet"><h3>${title}</h3>${items.map(([anchor,label])=>`<a class="line" href="${route(id,team)}#${anchor}">${label}<span>→</span></a>`).join('')}</div>`).join('')}</div>
-      <div class="note">${logo(team)} Выбранный клуб · ${team}<a href="${route('index',team)}">Профиль команды →</a></div>
+        `<div class="sheet"><h3>${title}</h3>${items.map(([anchor,label])=>`<a class="line" data-keys="${MegaUI.aliases[id+'#'+anchor]||''}" href="${route(id,team)}#${anchor}">${label}<span>→</span></a>`).join('')}</div>`).join('')}</div>
+      <div class="note">${team?`${logo(team)} Выбранный клуб · ${team}<a href="${route('index',team)}">Профиль команды →</a>`:'<button data-pick-club>Выбрать команду →</button>'}</div>
       <div class="board" id="catalog" data-kind="report">${[...groups].map(([title,items])=>`<div class="sheet"><h3>${esc(title)}</h3>${items.map(original).join('')}</div>`).join('')}</div>
-      <div class="board plot-index" data-kind="plot"><div class="sheet"><h3>Квадранты</h3>${charts.map(c=>`<a class="line" href="#quad-${c.id}" data-keys="${c.labels.join(' ')} ${c.note||''}">${c.title} ↑</a>`).join('')}</div>
+      <div class="board plot-index" data-kind="plot"><div class="sheet"><h3>Квадранты</h3>${charts.map(c=>`<a class="line" href="#quad-${c.id}" data-keys="${themeKeys(c.id,c.x,c.y)} ${c.labels.join(' ')} ${MegaUI.aliases['stats#quad-'+c.id]||''} квадранты">${c.title} ↑</a>`).join('')}</div>
         <div class="sheet"><h3>По показателям</h3>${library.join('')}</div></div></section>`;
     if(location.hash==='#catalog')location.replace('#topics');
     if (window.d3 && window.weeklyFiles) Correlations.show(document.getElementById('feed'),team,league);
     else document.getElementById('feed').textContent='Графики не загрузились. Ниже доступен каталог отчётов.';
     const feed=document.getElementById('feed');
     feed.querySelector('.feed-jumps')?.insertAdjacentHTML('afterbegin','<a href="#quadrants">Квадранты ↓</a>');
-    feed.before(quad);
+    const directory=document.getElementById('topics');
+    feed.before(quad,directory);
+    directory.insertAdjacentHTML('beforeend',`<div class="theme-index">${themes.map(([label,id,question],i)=>
+      `<div><a href="#quad-${id}"><b>0${i+1}</b><div><h3>${label} ↗</h3><span>${question}</span></div></a><button type="button" data-theme="${label}">Вся тема →</button></div>`).join('')}</div>
+      <div class="theme-links"><a href="#quadrants">Все 10 квадрантов →</a><a href="#topics">Все графики и отчёты →</a></div>`);
     drawQuadrant(team);
     const input=document.getElementById('find-chart');
     const kind=document.getElementById('kind');
-    const normalize=s=>s.toLowerCase().replaceAll('ё','е')
-      .replace(/с[эе]к[а-я]*|sacks?/g,'sack').replace(/перехват[а-я]*|\bints?\b/g,'int')
-      .replace(/вынос[а-я]*|rush(ing)?/g,'rush').replace(/пас[а-я]*|pass(ing)?/g,'pass')
-      .replace(/[^а-яa-z0-9]+/g,' ').trim();
+    const {normalize}=MegaUI;
+    const clear=document.createElement('button');
+    clear.textContent='Сбросить';
+    clear.className='clear-search';
+    directory.querySelector('.actions').append(clear);
+    function search(value){
+      kind.value='';
+      input.value=value;
+      input.oninput();
+      directory.scrollIntoView();
+      input.focus({preventScroll:true});
+    }
+    clear.onclick=()=>search('');
+    entries=MegaUI.searchIndex();
+    for(const button of directory.querySelectorAll('[data-theme]')){
+      button.setAttribute('aria-label','Все материалы по теме «'+button.dataset.theme+'»');
+      button.onclick=()=>search(button.dataset.theme);
+      const term=normalize(button.dataset.theme);
+      const total=MegaUI.matches(entries,term).length;
+      button.textContent='Все по теме · '+total+' →';
+    }
+    const results=document.createElement('div');
+    results.className='found-links';
+    directory.querySelector('.actions').after(results);
     const state=new URLSearchParams(location.search);
     input.value=state.get('q')||'';
     kind.value=state.get('kind')||'';
@@ -199,21 +208,16 @@
         a.href=u.href;
       }
       const query=normalize(input.value);
-      let count=0;
-      for(const group of main.querySelectorAll('#topics .board .sheet')){
-        let visible=0;
-        for(const a of group.querySelectorAll('a')){
-          const text=normalize(group.querySelector('h3').textContent+' '+a.textContent+' '+(a.dataset.keys||''));
-          const match=(!kind.value||group.closest('.board').dataset.kind===kind.value)&&query.split(' ').every(word=>text.includes(word));
-          a.style.display=match?'':'none';
-          if(match)visible++;
-        }
-        group.hidden=!visible;
-        count+=visible;
-      }
-      for(const board of main.querySelectorAll('#topics .board'))board.hidden=!board.querySelector('.sheet:not([hidden])');
-      document.getElementById('found').textContent=query||kind.value?(count?'Найдено · '+count:'Ничего не найдено'):'';
+      const searching=!!(query||kind.value);
+      directory.classList.toggle('searching',searching);
+      clear.hidden=!searching;
+      const matches=searching?MegaUI.matches(entries,query,kind.value):[];
+      results.innerHTML=MegaUI.resultLinks(matches,input.value.trim());
+      const count=matches.length;
+      document.getElementById('found').textContent=searching?(count?'Найдено · '+count:'Ничего не найдено'):'';
+
     };
+    directory.querySelector('.intro a').addEventListener('click',()=>{input.value=kind.value='';input.oninput()});
     input.oninput();
   }
   run(draw);

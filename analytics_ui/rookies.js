@@ -34,7 +34,7 @@
           <h3>${esc(p.name)} ↗</h3>${esc(perGame[label]||label)} за матч · <b>${num(metric.value)}</b>
           <small>Среднее по позиции · ${num(metric.positionAverage)}</small></div></a>`];
       }).slice(0,4);
-    const code=club(team).code;
+    const code=club(team)?.code;
     const classes=draft.teams.filter(c=>c.rank<=5||c.team===code);
     const roster=draft.rows.filter(p=>p.draftedTeam===code&&p.linkStatus==='linked');
     main.innerHTML=`<section><div class="intro"><h1>Новички на поле</h1><a href="${rookieURL(team)}">Все игроки и фильтры →</a></div>
@@ -45,8 +45,8 @@
       <article><h2>Классы драфта</h2><p>Топ-5 и выбранный клуб. Суммарный прирост OVR сверх ожиданий для позиции и номера пика.</p>
       ${classes.map(c=>`<button class="class-row" data-club="${esc(c.team)}" aria-pressed="${c.team===code}">${c.rank}. ${logo(names.get(c.team))} ${names.get(c.team)}<strong>${delta(c.aboveExpected)}</strong></button>`).join('')}
       <a class="next-link" href="${rookieURL(team)}&section=teams">Все классы и альтернативный первый раунд →</a></article></section>
-      <section><div class="intro"><h2>${logo(team)} Пики ${team}</h2><a href="${route('players',team)}#draft">Рост OVR →</a></div>
-      ${roster.map(p=>`<a class="line" href="${details(p)}">№ ${p.overallPick} · ${esc(p.name)} · ${p.draftedPosition}<small>${p.statRows?'Открыть профиль →':'Нет игровой статистики'}</small></a>`).join('')||'<p>Нет связанных пиков клуба.</p>'}</section>`;
+      <section><div class="intro"><h2>${team?logo(team)+' Пики '+team:'Пики команды'}</h2><a href="${route('players',team)}#draft">Рост OVR →</a></div>
+      ${roster.map(p=>`<a class="line" href="${details(p)}">№ ${p.overallPick} · ${esc(p.name)} · ${p.draftedPosition}<small>${p.statRows?'Открыть профиль →':'Нет игровой статистики'}</small></a>`).join('')||(team?'<p>Нет связанных пиков клуба.</p>':'<button data-pick-club>Выберите клуб →</button>')}</section>`;
   }
   run(draw);
 })();

@@ -7,7 +7,7 @@ window.Magazine = (() => {
   const codeName = code => teams.find(t => t.code===code)?.names[0];
   const options = teams.map(t=>[t.code,t.names[0]]);
   const url = new URL(location.href);
-  let name = (['home','edition'].includes(page)&&MegaUI.homeClub) || codeName(url.searchParams.get('team')) || MegaUI.favorite || power.rows[0].team;
+  let name = (['home','edition'].includes(page)&&MegaUI.homeClub) || codeName(url.searchParams.get('team')) || MegaUI.favorite || null;
   function awaitingIssue(){
     renderHead();
     get('period').textContent='Сезон '+power.period.seasonNumber;
@@ -73,7 +73,7 @@ window.Magazine = (() => {
 
   const entry = (title,lead,controls='') => `<div class="intro"><div><h1>${title}</h1>
     <p>${lead}</p></div>${controls}</div>`;
-  const link = (key,label) => `<a href="report.html?detail=${key}&team=${club(name).code}${MegaUI.context()}">${label} ↗</a>`;
+  const link = (key,label) => `<a href="report.html?detail=${key}${name?'&team='+club(name).code:''}${MegaUI.context()}">${label} ↗</a>`;
   const plain = value => esc(value).replaceAll('; ','. ').replaceAll(': ',' — ');
   const bar = (value,max=100,color='var(--blue)') =>
     `<i class="meter"><i style="width:${max>0 && Number.isFinite(value)?Math.min(100,Math.abs(value)*100/max):0}%;background:${color}"></i></i>`;
@@ -124,10 +124,15 @@ window.Magazine = (() => {
   const newspaper = page==='home'||page==='edition';
   function renderHead() {
     document.querySelector('header').innerHTML = `<a class="brand" href="${route('home',name)}">${MegaUI.wordmark}</a>
-      ${pages(page,name)}${newspaper||page==='player'?'':`<label class="picker">${logo(name)} ${select('team','Команда',options,club(name).code)}</label>`}`;
+      ${pages(page,page==='player'?codeName(url.searchParams.get('from'))||MegaUI.favorite:name)}${newspaper||page==='player'?'':`<label class="picker">${name?logo(name):''} ${select('team','Сменить сохранённую команду',name?options:[['','Команда'],...options],club(name)?.code||'')}</label>`}`;
   }
 
   function run(draw) {
+    if(!name && ['scout','roster','playoffs'].includes(page)){
+      renderHead();
+      get('team').onchange=e=>{MegaUI.selectClub(e.target.value);location.reload()};
+      return MegaUI.requireClub();
+    }
     const p = power.period;
     function paint() {
       const current = [...main.querySelectorAll('section')].reverse()
@@ -167,13 +172,27 @@ window.Magazine = (() => {
     }
     document.addEventListener('change',e=>{
       const {id,value}=e.target;
-      if (id==='team') choose(value);
+      if(newspaper && id==='issue'){
+        const url=new URL(location.href);
+        url.hash='';
+        url.searchParams.set('week',value);
+        history.pushState(null,'',url);
+        paint();
+        window.scrollTo(0,0);
+      }else if (id==='team') choose(value);
       else if (e.target.dataset.pageControl!==undefined) paint();
       get(id)?.focus({preventScroll:true});
     });
     document.addEventListener('click',e=>{
       const button=e.target.closest('[data-club]');
       if (button) choose(button.dataset.club);
+    });
+    if(newspaper)window.addEventListener('popstate',()=>{
+      const index=new URLSearchParams(location.search).get('week');
+      if(index!==null && get('issue')?.value!==index && MEGA.weeklyHistory.some(w=>String(w.weekIndex)===index)){
+        get('issue').value=index;
+        paint();
+      }
     });
     if(!newspaper)renderHead();
     paint();

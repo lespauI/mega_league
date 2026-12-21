@@ -118,7 +118,7 @@ window.Correlations = (() => {
     for(const [i,c] of picks.entries()){
       const card=list.children[i];
       const selected=c.points.find(p=>p.row.team===team);
-      card.querySelector('.team-readout').innerHTML=`${logo(team)} ${esc(team)}
+      card.querySelector('.team-readout').innerHTML=!team?'Выберите клуб в шапке для сравнения':`${logo(team)} ${esc(team)}
         ${selected?[[c.xKey,selected.x],[c.yKey,selected.y]].map(([key,v])=>`<div><span>${esc(definitions[key].label)}</span><strong>${esc(format(key,v))}</strong></div>`).join(''):'<p>Нет данных для сравнения</p>'}`;
       card.querySelector('.pair-copy a').href=reportURL(c.page+'.html',team);
     }

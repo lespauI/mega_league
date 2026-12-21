@@ -51,7 +51,7 @@
     const copyText = [`MEGA · Неделя ${issue.weekIndex+1}`,...scores,'',...highlights].join('\n');
     const period = issue.period;
     get('period').innerHTML = `<span>Сезон ${issue.seasonNumber} · Сыграно ${period.completedGames} из ${period.scheduledGames}</span>
-      <span>Итоги</span>` +
+      <span>Выпуск за неделю ${issue.weekIndex+1}</span>` +
       select('issue','Выпуск',editions.map(w=>[w.weekIndex,'Неделя '+(w.weekIndex+1)]),issue.weekIndex);
     get('issue').dataset.pageControl='';
     const labels = {passYds:'Ярды пасом',rushYds:'Ярды на выносе',recYds:'Ярды на приёме',defSacks:'Сэки',defInts:'Перехваты'};

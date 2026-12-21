@@ -2,7 +2,7 @@
   if (!window.MEGA) return;
   const {power, gm, luck, allplay, form, dna, teams} = MEGA;
   const {club, logo, num, delta, pct, tone, record, select, intro, facts, versus} = MegaUI;
-  const chapters = {power:'Сила', gm:'GM', luck:'Удача', allplay:'All-Play', form:'Форма', dna:'Стиль'};
+  const chapters = {power:'Сила', results:'Матчи', gm:'GM', luck:'Удача', allplay:'All-Play', form:'Форма', dna:'Стиль'};
   const el = id => document.getElementById(id);
   const title = document.querySelector('.mast');
   const current = power.period;
@@ -12,13 +12,21 @@
   const weeks = allplay.weeks.filter(w => w.completedGames > 0);
   const luckDelta = n => delta(n, n && Math.abs(n)<.005 ? 3 : 2);
   const width = () => el('power').clientWidth;
-  let team = byCode(new URLSearchParams(location.search).get('team')) || MegaUI.favorite || power.rows[0].team;
+  let team = byCode(new URLSearchParams(location.search).get('team')) || MegaUI.favorite;
+  if(!team){
+    title.querySelector('.brand').innerHTML=MegaUI.wordmark;
+    el('primary').innerHTML=MegaUI.pages('index',null);
+    el('team').closest('.picker').remove();
+    return MegaUI.requireClub();
+  }
+  el('power').insertAdjacentHTML('afterend','<section id="results"></section>');
   let axis = 'overallScore', week = weeks.find(w=>String(w.weekIndex)===new URLSearchParams(location.search).get('week'))?.weekIndex ?? weeks.at(-1)?.weekIndex;
   let opponent, peer;
   const note=(section,text,label)=>MegaUI.note(section,text,label,
     '&team='+club(team).code+(section==='allplay'?'&week='+week:''));
 
-  el('team').innerHTML = options.map(([key,name]) => `<option value="${key}">${name}</option>`).join('');
+  el('team').setAttribute('aria-label','Сменить сохранённую команду');
+  el('team').innerHTML = '<optgroup label="Сменить мою команду">' + options.map(([key,name]) => `<option value="${key}">${name}</option>`).join('') + '</optgroup>';
   const weekLabel = 'Неделя ' + (power.weekIndex+1);
   el('period').innerHTML = `<span>Сезон ${current.seasonNumber}　/　${weekLabel}</span>
     <span>Сыграно ${current.capturedGames} из ${current.scheduledGames}${current.partial ? ' · Итоги предварительные' : ''}</span>`;
@@ -38,29 +46,47 @@
     const games = allplay.rows.filter(a => a.team===team && Number.isFinite(a.allPlayWinPct));
     const count = games.reduce((n,a) => n+a.allPlaySampleSize,0);
     const wins = games.reduce((n,a) => n+a.allPlayW+a.allPlayT/2,0);
-    const metrics = [
-      ['power','Сила',r.rank ? '№ '+r.rank : '—'],
-      ['gm','К составу',delta(g.scoreTrend.differencePp)+' п. п.'],
-      ['luck','Удача',luckDelta(l.luckIndex)],
-      ['allplay','All-Play',pct(wins/count)],
-      ['form','Очки за игру',num(r.pointsFor/r.games)],
-      ['dna','Доля паса',pct(row(dna).values.passShare)]
+    const odds=MEGA.rooting.teams.find(x=>x.team===team);
+    const next=row(MEGA.scout)?.nextOpponent;
+    const rank=MEGA.rosterRanks?.[team]?.overall_rank;
+    const metrics=[
+      [MegaUI.reportURL('playoff_race.html',team),'Плей-офф',pct(odds?.playoffProbability),'Таблица и шансы'],
+      ['#power','Сила игры','№ '+r.rank,'Power Ranking · лига'],
+      [MegaUI.reportURL('power_rankings_roster.html',team),'Сила состава',rank?'№ '+rank:'—','Оценка '+num(g.overallScore)],
+      [MegaUI.route('scout',team),'Следующий матч',next?logo(next.opponent)+next.opponent:'Сравнить',next?'Неделя '+(next.weekIndex+1):'Выбрать соперника']
     ];
-    el('profile').innerHTML = `<div class="identity">${logo(team)}
-      <div><h1>${team}</h1><b>${row(dna).division}　/　${record(r)}</b></div></div>
-      <div class="summary">${metrics.map(([key,label,value]) =>
-        `<a href="#${key}">${label}<strong>${value}</strong></a>`).join('')}</div>`;
+    const details=[
+      ['form','Очки за игру',num(r.pointsFor/r.games)],
+      ['dna','Доля паса',pct(row(dna).values.passShare)],
+      ['gm','Победы сверх тренда состава',delta(g.scoreTrend.differencePp)+' п. п.'],
+      ['luck','Отклонение от ожидаемых побед',luckDelta(l.luckIndex)],
+      ['allplay','All-Play',pct(wins/count)]
+    ];
+    el('profile').innerHTML=`<div class="identity">${logo(team)}
+      <div><h1>${team}</h1><b>${row(dna).division}　/　${record(r)}</b><a class="score-link" href="#results">Матчи и результаты ↓</a></div></div>
+      <div class="summary">${metrics.map(([url,label,value,caption])=>
+        `<a href="${url}">${label} ↗<strong>${value}</strong><small>${caption}</small></a>`).join('')}</div>
+      <div class="club-details">${details.map(([key,label,value])=>`<a href="#${key}">${label} <b>${value}</b></a>`).join('')}</div>`;
   }
 
+  function resultsSection(){
+    const played=allplay.rows.filter(r=>r.team===team&&Number.isFinite(r.teamScore)&&Number.isFinite(r.opponentScore))
+      .sort((a,b)=>b.weekIndex-a.weekIndex);
+    el('results').innerHTML=`<div class="intro"><h2>Матчи и результаты</h2><a href="${MegaUI.route('playoffs',team)}#schedule">Календарь и ELO соперников →</a></div>
+      <p>Счёт ${team} указан первым. Матч откроется в NeonSportz.</p>
+      <div class="club-games">${played.map(r=>`<a href="https://neonsportz.com/leagues/MEGA/games/${encodeURIComponent(r.gameId)}" target="_blank" rel="noopener">
+        <small>Неделя ${r.weekIndex+1}</small><span>${logo(r.opponent)} ${r.opponent}</span>
+        <b class="${tone(r.teamScore-r.opponentScore)}">${r.teamScore}–${r.opponentScore} ${r.forceWin?'FW':''} ↗</b></a>`).join('')||'<p>Сыгранных матчей пока нет.</p>'}</div>`;
+  }
   function powerSection() {
     const {current, charts} = MegaCharts.conferences(power, power.weekIndex, width(), team);
     const a = row(power), selected = current.find(r=>r.team===team);
-    const headline = `${team} на ${selected.rank}‑м месте в ${a.conference}`;
-    el('power').innerHTML = intro(headline, `В общем рейтинге лиги ${team} занимают ${a.rank}‑е место. Справа — изменение за неделю внутри конференции.`)
+    const headline = `Сила игры · ${team} № ${a.rank} в лиге`;
+    el('power').innerHTML = intro(headline, `Power Ranking по результатам матчей · № ${selected.rank} в ${a.conference}. Справа — изменение места за неделю в конференции.`)
       + charts
       + facts([['Рейтинг '+team,num(a.score)],['По ELO','№ '+a.eloRank],
-        ['Победы соперников',pct(a.opponentWinPct)],['Очки за игру',delta(a.pointDiffPerGame)],
-        ['Ярды за игру',delta(a.yardageDiffPerGame)],['Форма · очки',delta(a.formPointDiffPerGame)]])
+        ['Победы соперников',pct(a.opponentWinPct)],['Разница очков за игру',delta(a.pointDiffPerGame)],
+        ['Разница ярдов за игру',delta(a.yardageDiffPerGame)],['Форма · очки',delta(a.formPointDiffPerGame)]])
       + note('power','75% — средняя разница очков с лимитом ±28 за матч, 25% — стартовый ELO. Для свободного клуба ELO нейтральный. Очки и ярды — средняя разница за матч. Форма — последние три игры.','Веса и все места');
   }
 
@@ -179,7 +205,7 @@
       + note('dna','Полосы показывают долю от максимума в лиге. Место по величине показателя. Чем меньше расстояние, тем ближе стиль.','Архетипы и методика');
   }
 
-  const render = {power:powerSection, gm:gmSection, luck:luckSection, allplay:allplaySection, form:formSection, dna:dnaSection};
+  const render = {power:powerSection, results:resultsSection, gm:gmSection, luck:luckSection, allplay:allplaySection, form:formSection, dna:dnaSection};
   const activeSection = () => Object.keys(chapters).reverse().find(id =>
     el(id).getBoundingClientRect().top <= title.offsetHeight + 20);
   function highlight() {

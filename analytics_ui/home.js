@@ -5,7 +5,7 @@
   if (!editions.length) return Magazine.awaitingIssue();
   // Preserve links shared before the league chart moved to the playoffs page.
   if(location.hash==='#leverage' && MEGA.rooting.games.length){
-    const team=MegaUI.homeClub || MEGA.power.rows[0].team;
+    const team=MegaUI.homeClub;
     location.replace(new URL(route('playoffs',team)+'#leverage',document.baseURI));
     return;
   }
@@ -165,15 +165,15 @@
   function personal(team,index){
     if(index!==MEGA.weekly.weekIndex)return '';
     const picker=`<label class="favorite">Моя команда ${select('favorite-club','Моя команда',[['','Выбрать клуб'],...Magazine.options],MegaUI.homeClub?club(team).code:'')}</label>`;
-    if(!MegaUI.homeClub)return `<div class="my-club">${picker}<small>Выберите клуб, чтобы видеть его рейтинг, шансы на плей-офф и следующего соперника.</small></div>`;
+    if(!MegaUI.homeClub)return `<div class="my-club"><button class="pick-now" data-pick-club>Выбрать команду →</button><small>Профиль, шансы на плей-офф и следующий соперник</small></div>`;
     const r=MEGA.power.rows.find(x=>x.team===team);
     const odds=MEGA.rooting.teams.find(x=>x.team===team);
     const next=MEGA.scout.rows.find(r=>r.team===team)?.nextOpponent;
     if(!r||!odds)return '';
-    return `<div class="my-club">${picker}<a href="${route('index',team)}">${logo(team)} Профиль</a>
-      <a href="${route('index',team)}#power">Power Ranking · #${r.rank} ${MegaCharts.fullWeek(MEGA.power.weekIndex)&&MegaCharts.fullWeek(MEGA.power.weekIndex-1)&&r.rankMovement?(r.rankMovement>0?'↑':'↓')+Math.abs(r.rankMovement):''}</a>
+    return `<div class="my-club">${picker}<a href="${route('index',team)}">${logo(team)} ${MegaUI.record(r)} · Профиль и состав →</a>
+      <a href="${route('index',team)}#power">Сила игры · № ${r.rank} ${MegaCharts.fullWeek(MEGA.power.weekIndex)&&MegaCharts.fullWeek(MEGA.power.weekIndex-1)&&r.rankMovement?(r.rankMovement>0?'↑':'↓')+Math.abs(r.rankMovement):''}</a>
       <a href="${MegaUI.reportURL('playoff_race.html',team)}">Плей-офф · ${pct(odds.playoffProbability)}</a>
-      ${next?`<a href="${route('scout',team)}">Дальше · ${logo(next.opponent)} ${next.opponent} →</a>`:''}</div>`;
+      ${next?`<a href="${route('scout',team)}">Далее ${logo(next.opponent)} ${next.opponent}</a>`:''}</div>`;
   }
   function draw(team) {
     issue=editions.find(w=>w.weekIndex===Number(get('issue')?.value))||issue;
@@ -184,9 +184,9 @@
     Magazine.renderHead();
     const awards=MEGA.awards.weeks.find(w=>w.weekIndex===index)?.rows||[];
     const edition=route('edition',team)+'&week='+index;
-    get('period').innerHTML=`<b>Сезон ${issue.seasonNumber}　 /　 Выпуск № ${String(index+1).padStart(2,'0')}</b>
+    get('period').innerHTML=`<b>Сезон ${issue.seasonNumber} · Выпуск за неделю ${index+1}</b>
       <span>Итоги · ${period.completedGames} из ${period.scheduledGames} матчей</span>`+
-      select('issue','Выпуск',editions.map(w=>[w.weekIndex,'Неделя '+(w.weekIndex+1)]),index);
+      `<label class="archives">Архив выпусков ${select('issue','Выпуск',editions.map(w=>[w.weekIndex,'Неделя '+(w.weekIndex+1)]),index)}</label>`;
     get('issue').dataset.pageControl='';
     const [title,lead]=s?headline(s):['Ждём первых результатов','Для сравнения нужны матчи с игровыми протоколами.'];
     const {lead:story,briefs}=weeklyArticle(index,team,s?artwork(s,awards,true):'');
@@ -202,8 +202,11 @@
         ${logo(s.team)} ${s.team} <strong>${s.points} – ${s.against}</strong> ${s.opponent} ${logo(s.opponent)} <span>↗</span></a>`:''}</article>
       ${s?artwork(s,awards):''}</section>
     `;
-    main.innerHTML=`${story?`<div class="front" id="story">${story}${numbers(awards,edition)}</div>`:fallback+numbers(awards,edition)}
-      ${index===MEGA.weekly.weekIndex?'<a class="more" href="#live">Сейчас в лиге · моя команда и шансы на плей-офф ↓</a>':''}
+    main.innerHTML=`${index===MEGA.weekly.weekIndex?
+      `<div class="club-now"><a href="#live">${MEGA.power.period.partial?'Сейчас идёт неделя':'Итоги недели'} ${MEGA.power.weekIndex+1} ↓</a>${personal(team,index)}</div>`:
+      `<a class="latest-issue" href="home.html?week=${MEGA.weekly.weekIndex}${MegaUI.context()}">К последнему выпуску →</a>`}
+      ${story?`<div class="front" id="story">${story}${numbers(awards,edition)}</div>`:fallback+numbers(awards,edition)}
+      ${index===MEGA.weekly.weekIndex?'<a class="more" href="#live">Сейчас в лиге · плей-офф и матч недели ↓</a>':''}
       ${briefs||''}
       <section id="cover"><div class="intro"><h2>Герои недели</h2><a href="${edition}">Рекорды и результаты →</a></div>
         ${weeklyHeroes(index)}</section>
@@ -213,7 +216,7 @@
       ${s?`<div id="distribution"><b class="rubric">График недели</b>${chart(s)}<p>${esc(lead)}</p><a class="more" href="${route('stats',team)}#topics">Библиотека графиков →</a></div>`:''}
       ${index===MEGA.weekly.weekIndex?`<div class="live-strip" id="live"><b>Сейчас в лиге · неделя ${MEGA.power.weekIndex+1}</b>
         <span>Сыграно ${MEGA.power.period.capturedGames} из ${MEGA.power.period.scheduledGames} матчей</span></div>
-        ${personal(team,index)}
+
         <div class="intro race-entry"><h2>Гонка за плей-офф</h2><a href="${MegaUI.reportURL('playoff_race.html',team)}">Playoff Race →</a></div>
         ${shifts(index)}${oddsMap(team)}${watch(team)}${rookiePicks(index,team)}`:''}
       ${index<17?`<a class="calendar-link" href="${edition}#next">${index===MEGA.weekly.weekIndex?'Предстоящие матчи':'Матчи'} · неделя ${index+2} →</a>`:''}
@@ -227,7 +230,7 @@
     // existing SVGs in place unless this issue's chart width actually changed.
     const width=container.clientWidth;
     if(container.dataset.chartWidth===String(width))return;
-    container.innerHTML=MegaCharts.conferences(MEGA.power,issue.weekIndex,width).charts;
+    container.innerHTML=MegaCharts.conferences(MEGA.power,issue.weekIndex,width,MegaUI.homeClub).charts;
     container.dataset.chartWidth=width;
   }
   function openTeam(event) {
