@@ -63,6 +63,30 @@ async function reviewTeamContext(browser,width){
     console.log(width+'px: club persistence, scenarios, idle clubs and All-Play passed');
   } finally {await context.close()}
 }
+async function reviewMobileScroll(browser) {
+  const page=await browser.newPage({viewport:{width:402,height:720},isMobile:true,hasTouch:true});
+  try {
+    await page.goto(url('analytics_ui/home.html')+'?team=CLE');
+    await page.evaluate(()=>document.fonts.ready);
+    const nfc=page.locator('#ranking svg').last();
+    await nfc.evaluate(el=>window.scrollBy(0,el.getBoundingClientRect().top-140));
+    const chart=await nfc.elementHandle();
+    const top=await chart.evaluate(el=>el.getBoundingClientRect().top);
+    const frame=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+    for(const height of [818,720,818]){
+      await page.setViewportSize({width:402,height});
+      await frame();
+      assert(await chart.evaluate(el=>el.isConnected),'Height-only resize replaced the NFC chart');
+      assert(Math.abs(await chart.evaluate(el=>el.getBoundingClientRect().top)-top)<2,'NFC chart moved');
+    }
+    const before=await chart.getAttribute('viewBox');
+    await page.setViewportSize({width:818,height:402});
+    await frame();
+    assert.notEqual(await nfc.getAttribute('viewBox'),before,'Rotation did not resize the chart');
+    console.log('Mobile scroll and rotation passed');
+  } finally {await page.close()}
+}
+
 async function reviewNavigation(browser) {
   const page=await browser.newPage({viewport:{width:1440,height:960}});
   page.setDefaultTimeout(5000);
@@ -363,6 +387,6 @@ async function review(browser, width) {
 }
 (async()=>{
   const browser=await chromium.launch(process.env.CHROME_CHANNEL?{channel:process.env.CHROME_CHANNEL}:{});
-  try {for(const width of [1440,390])await reviewTeamContext(browser,width);await reviewNavigation(browser);for(const width of [390,1440,360,768,320]) await review(browser,width)}
+  try {await reviewMobileScroll(browser);for(const width of [1440,390])await reviewTeamContext(browser,width);await reviewNavigation(browser);for(const width of [390,1440,360,768,320]) await review(browser,width)}
   finally {await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});
