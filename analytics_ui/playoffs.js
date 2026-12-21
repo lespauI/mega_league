@@ -3,6 +3,20 @@
   const {club,logo,num,pct,delta,select,facts,tone} = MegaUI;
   const {rooting:r,playoffProbabilities:standings}=MEGA;
   let previous;
+  function leagueOdds() {
+    const {teams,weekIndex,seasonNumber,simulation}=r;
+    return `<figure class="swing" id="leverage">
+      <figcaption><div><b class="rubric">MEGA · Сезон ${seasonNumber} · Неделя ${weekIndex+1}</b>
+        <h2>Шансы на плей-офф при поражении и победе</h2></div>${Magazine.swingKey}</figcaption>
+      ${['AFC','NFC'].map(conf=>`<div class="swing-group">
+        <h3 data-conf="${conf}">${conf}</h3>
+        <div class="swing-axis" aria-hidden="true">${[0,25,50,75,100].map(p=>`<span style="left:${p}%">${p}%</span>`).join('')}</div>
+        <div class="swing-field">${teams.filter(t=>t.conference===conf)
+          .sort((a,b)=>b.playoffProbability-a.playoffProbability).map(Magazine.swingRow).join('')}</div></div>`).join('')}
+      <small>Логотип показывает текущий шанс на плей-офф. Чем длиннее линия, тем сильнее влияет исход матча. Расчёт по ${textNum(simulation.sampleSize)} симуляциям.</small>
+    </figure>`;
+  }
+
   function draw(team) {
     const t=r.teams.find(x=>x.team===team), s=standings[team];
     const games=r.games.map(g=>{
@@ -32,7 +46,7 @@
     const schedule=MEGA.schedules[team].schedule;
     const maxElo=Math.max(...schedule.map(g=>g.oppElo));
     const scenarios=t.recordScenarios.filter(x=>x.reliable).sort((a,b)=>b.sampleSize-a.sampleSize).slice(0,6);
-    main.innerHTML=`<div class="jump"><a href="#odds">Цена матча</a><a href="#rooting">За кого болеть</a><a href="#conference">Сценарии</a><a href="#schedule">Календарь</a><a href="#picks">Первый пик</a></div><section id="odds">
+    main.innerHTML=`<div class="jump"><a href="#odds">Цена матча</a>${games.length?'<a href="#leverage">Шансы на плей-офф</a>':''}<a href="#rooting">За кого болеть</a><a href="#conference">Сценарии</a><a href="#schedule">Календарь</a><a href="#picks">Первый пик</a></div><section id="odds">
       ${entry(logo(team)+' '+team+' · '+num(s.playoff_probability)+'%', 'Шансы на плей-офф · '+s.division+' · '+s.W+'–'+s.L)}
       ${facts([['Победа в дивизионе',num(s.division_win_probability)+'%'],['Выход сразу в дивизионный раунд',num(s.bye_probability)+'%'],['Осталось игр',s.remaining_games],['Оставшийся SoS',num(s.remaining_sos,3)]])}
       <div class="intro sheet"><div><h2>Цена матча</h2><p>Неделя ${r.weekIndex+1} · как исход меняет шансы ${MegaUI.teamLink(team)}</p></div>
@@ -41,6 +55,7 @@
       ${chosen?`<div class="pair"><div>${logo(chosen.home)}<h3>${chosen.home}</h3></div><strong>VS</strong><div>${logo(chosen.away)}<h3>${chosen.away}</h3></div></div>
       ${impact(chosen)}`:games.length?'Выберите игру, чтобы увидеть её влияние на шансы '+team+'.':'Нет матчей для расчёта'}
       <div class="note">База модели · ${pct(t.playoffProbability)} по ${textNum(t.sampleSize)} симуляциям. Порог для исхода · ${r.simulation.minimumReliableSamples}. ${link('rooting','Все расчёты и погрешность')}</div></section>
+      ${games.length?leagueOdds():''}
       <section id="rooting"><h2>За кого болеть</h2><p>Игры других команд по разнице шансов ${team} при победах хозяев и гостей. Ничьи здесь не учтены.</p>
       ${games.filter(g=>!g.own&&g.swing!==null).slice(0,5).map(g=>{
         const [h,a]=g.outcomes, better=h.playoffProbability>a.playoffProbability?g.home:g.away;

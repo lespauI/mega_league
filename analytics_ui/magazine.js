@@ -1,6 +1,6 @@
 window.Magazine = (() => {
   const {teams,power,portraits,portraitSources} = MEGA;
-  const {esc,club,logo,src,select,route,pages,num} = MegaUI;
+  const {esc,club,logo,src,select,route,pages,num,pct} = MegaUI;
   const page = document.body.dataset.page;
   const main = document.querySelector('main');
   const get = id => document.getElementById(id);
@@ -34,6 +34,43 @@ window.Magazine = (() => {
     return photo ? `<span class="face" style="--club:${club(team).primary}">
       <img src="${esc(photo)}" alt="" data-portrait="${esc(id)}">${logo(team)}</span>` : logo(team);
   };
+  const swingKey=`<div class="swing-key"><span class="loss">При поражении</span><span>Сейчас</span><span class="win">При победе</span>
+      <div aria-hidden="true"><i class="wing left"></i><i class="wing right"></i><i class="badge"></i></div></div>`;
+  function chance(p) {
+    if(p>0 && p<.001)return '<0,1%';
+    if(p<1 && p>.999)return '>99,9%';
+    return pct(p).replace(',0%', '%');
+  }
+
+  function swingRow({team,playoffProbability:current}) {
+    const {games,weekIndex}=MEGA.rooting;
+    const game=games.find(g=>g.home===team || g.away===team);
+    const home=game?.home===team;
+    const win=game?.outcomes[home?'H':'A'].teams[team];
+    const loss=game?.outcomes[home?'A':'H'].teams[team];
+    const opponent=game && (home?game.away:game.home);
+    const detail=team+' · '+chance(current)+(opponent?' · против '+opponent:'');
+    let description,marks;
+    const status=MEGA.playoffProbabilities[team];
+    // A unanimous sample alone does not establish mathematical certainty.
+    const decided=status.clinched===true?'В плей-офф':status.eliminated===true?'Выбыли':null;
+    if(!decided && loss?.reliable && win?.reliable){
+      description='при поражении '+chance(loss.playoffProbability)+', при победе '+chance(win.playoffProbability);
+      // The estimates can coincide or reverse. Keep each label with its own outcome.
+      const ends=[['loss',loss.playoffProbability],['win',win.playoffProbability]].sort((a,b)=>a[1]-b[1]);
+      marks=ends.map(([kind,p],i)=>`<i class="wing ${i?'right':'left'} ${kind}" style="--end:${p*100}%">
+        <b>${esc(chance(p))}</b></i>`).join('');
+    }else{
+      const played=MEGA.allplay.rows.some(r=>r.weekIndex===weekIndex && r.team===team && (r.forceWin || r.teamScore!=null));
+      description=decided || (game?'Мало симуляций':played?'Матч сыгран':'Нет игры');
+      marks=`<span class="idle ${current>.5?'left':'right'}">${esc(chance(current))} · ${description}</span>`;
+    }
+    const url=route('playoffs',team)+(game?'&game='+game.id:'')+'#odds';
+    return `<a href="${url}" class="swing-row" aria-label="${esc(detail+' · '+description)}"
+      style="--now:${current*100}%;--club:${club(team).primary}">
+      ${marks}${logo(team)}<span class="swing-tip">${esc(detail)}</span></a>`;
+  }
+
   const entry = (title,lead,controls='') => `<div class="intro"><div><h1>${title}</h1>
     <p>${lead}</p></div>${controls}</div>`;
   const link = (key,label) => `<a href="report.html?detail=${key}&team=${club(name).code}${MegaUI.context()}">${label} ↗</a>`;
@@ -154,5 +191,5 @@ window.Magazine = (() => {
       <p>${esc(club(p.team).names[1])} · ${esc(p.position)}</p></div>
       <div><strong>${score}</strong><p>${caption}</p></div>${bottom}</article>`;
   }
-  return {awaitingIssue,profiles,logs,renderHead,boxLines,performance,face,entry,main,get,options,codeName,textNum,link,bar,row,tile,result,run,poster,plain};
+  return {swingKey,swingRow,awaitingIssue,profiles,logs,renderHead,boxLines,performance,face,entry,main,get,options,codeName,textNum,link,bar,row,tile,result,run,poster,plain};
 })();
