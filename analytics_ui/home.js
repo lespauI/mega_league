@@ -220,7 +220,12 @@
   }
   function renderRanks() {
     const container=get('ranking');
-    container.innerHTML=MegaCharts.conferences(MEGA.power,issue.weekIndex,container.clientWidth).charts;
+    // Mobile browser controls resize the viewport during a swipe. Keep the
+    // existing SVGs in place unless this issue's chart width actually changed.
+    const width=container.clientWidth;
+    if(container.dataset.chartWidth===String(width))return;
+    container.innerHTML=MegaCharts.conferences(MEGA.power,issue.weekIndex,width).charts;
+    container.dataset.chartWidth=width;
   }
   function openTeam(event) {
     const target=event.target.closest('#ranking [data-team]');
@@ -230,6 +235,7 @@
   }
   main.addEventListener('click',openTeam);
   main.addEventListener('keydown',openTeam);
-  window.addEventListener('resize',renderRanks);
   run(draw);
+  // WebKit can settle the page gutters after the first synchronous render.
+  new ResizeObserver(()=>requestAnimationFrame(renderRanks)).observe(main);
 })();
