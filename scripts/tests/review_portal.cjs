@@ -1,0 +1,368 @@
+// Local integration checks. Run after scripts/review_analytics.py --all.
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const fs = require('node:fs');
+const { fileURLToPath, pathToFileURL } = require('node:url');
+const root = path.resolve(__dirname, '../..');
+const site = process.argv.includes('--site');
+function url(file) {
+  if(site) file=file.replace('analytics_ui/home.html','index.html')
+    .replace('analytics_ui/','docs/weekly/').replace('.cache/portal/','docs/weekly/');
+  return pathToFileURL(path.join(root, file)).href;
+}
+async function reviewTeamContext(browser,width){
+  const context=await browser.newContext({viewport:{width,height:860}});
+  const page=await context.newPage();
+  page.setDefaultTimeout(5000);
+  const frame=page.frameLocator('iframe');
+  const go=(name,query='')=>page.goto(url('analytics_ui/'+name+'.html')+query);
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  try{
+    await go('report','?view=team_scenarios.html&team=JAX&my=JAX');
+    await frame.locator('#team-select').selectOption('Rams');
+    await page.waitForURL(u=>u.searchParams.get('team')==='LAR');
+    await page.reload();
+    assert.equal(await frame.locator('#team-select').inputValue(),'Rams');
+    if(width<900)await page.locator('.menu-toggle').click();
+    await page.locator('.rail a[href*="playoffs.html"]').first().click();
+    assert.equal(await page.inputValue('#team'),'LAR');
+    const own=await page.evaluate(()=>MEGA.rooting.games.find(g=>[g.home,g.away].includes('Rams')));
+    if(own)assert.equal(await page.inputValue('#game'),String(own.id));
+    await go('index','#allplay');
+    assert.equal(await page.inputValue('#team'),'LAR');
+    await page.selectOption('#week','0');
+    await page.locator('#allplay .note a').click();
+    assert.equal(await frame.locator('#week').inputValue(),'0');
+    assert.equal(await frame.locator('#team').inputValue(),'Rams');
+    await frame.locator('#team').selectOption('Jets');
+    await page.waitForURL(u=>u.searchParams.get('team')==='NYJ');
+    await page.reload();
+    assert.equal(await frame.locator('#team').inputValue(),'Jets');
+    await page.locator('.report-tools a[href*="#allplay"]').click();
+    assert.equal(await page.inputValue('#week'),'0');
+    assert.equal(await page.inputValue('#team'),'NYJ');
+    await go('scout');
+    assert.equal(await page.inputValue('#team'),'NYJ');
+    await page.selectOption('#opponent','CLE');
+    const tab=await page.context().newPage();
+    await tab.goto(url('analytics_ui/home.html'));
+    assert.equal(await tab.inputValue('#favorite-club'),'NYJ');
+    await tab.close();
+    await go('index');
+    const idle=await page.evaluate(()=>MEGA.teams.find(t=>!MEGA.rooting.games.some(g=>[g.home,g.away].includes(t.names[0]))));
+    if(idle){
+      await page.selectOption('#team',idle.code);
+      await page.locator('.read-next').getByText('Влияние других матчей').click();
+      assert.equal(await page.inputValue('#team'),idle.code);
+      assert.equal(await page.locator('#odds .pair').count(),0);
+      assert.match(await page.locator('#odds').innerText(),/нет оставшихся матчей/);
+    }
+    assert.deepEqual(errors,[]);
+    console.log(width+'px: club persistence, scenarios, idle clubs and All-Play passed');
+  } finally {await context.close()}
+}
+async function reviewNavigation(browser) {
+  const page=await browser.newPage({viewport:{width:1440,height:960}});
+  page.setDefaultTimeout(5000);
+  try {
+    const home=url('analytics_ui/home.html');
+    await page.goto(home);
+    await page.selectOption('#favorite-club','CLE');
+    await page.waitForURL(u=>u.searchParams.get('team')==='CLE');
+    await page.goto(home);
+    assert.equal(await page.inputValue('#favorite-club'),'CLE');
+    await page.goto(url('analytics_ui/report.html')+'?view=playoff_race.html&team=CLE&my=CLE');
+    const report=page.frameLocator('iframe');
+    await page.locator('.race-standings .team-cell').getByText('Rams',{exact:true}).click();
+    assert.equal(await report.locator('#team-select').inputValue(),'Rams');
+    await report.getByText('← К гонке за плей-офф').click();
+    await page.locator('.race-standings .team-cell').first().waitFor();
+    assert.equal(new URL(page.url()).searchParams.get('view'),'playoff_race.html');
+    await page.locator('.pages>a').getByText('Газета').click();
+    assert.equal(await page.inputValue('#favorite-club'),'CLE');
+    const previous=await page.evaluate(()=>MEGA.weeklyHistory.at(-2)?.weekIndex);
+    if(previous!==undefined)await page.selectOption('#issue',String(previous));
+    await page.locator('.pages>a').getByText('Статистика').click();
+    await page.fill('#find-chart','сэки');
+    const hits=await page.locator('[data-keys]:visible').count();
+    assert(hits>0);
+    await page.locator('[data-keys]:visible').first().click();
+    await page.waitForURL(u=>u.searchParams.has('pair'));
+    const pair=new URL(page.url()).searchParams.get('pair');
+    const plot=report.locator('[data-pair="'+pair+'"]');
+    await plot.waitFor();
+    await plot.evaluate(el=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    assert(Math.abs(await plot.evaluate(el=>el.getBoundingClientRect().top))<3);
+    await page.locator('.rail').getByText('Библиотека графиков',{exact:true}).click();
+    assert.equal(await page.inputValue('#find-chart'),'сэки');
+    assert.equal(await page.locator('[data-keys]:visible').count(),hits);
+    await page.locator('.pages>a').getByText('Газета').click();
+    if(previous!==undefined)assert.equal(await page.inputValue('#issue'),String(previous));
+    if(previous!==undefined){
+      await page.locator('#period .archive-note').waitFor();
+      await page.locator('.pages>a').getByText('Игроки').click();
+      assert.equal(new URL(await page.locator('#period .archive-note').getAttribute('href'),page.url()).searchParams.get('week'),String(previous));
+    }
+    await page.setViewportSize({width:1150,height:850});
+    await page.goto(url('analytics_ui/players.html')+'?team=JAX#club');
+    assert.equal(await page.locator('.pages>a:visible').count(),5);
+    await page.fill('#query','Mason Graham');
+    assert.equal(await page.locator('#scope').innerText(),'Поиск по лиге');
+    assert.match(await page.locator('#matches').innerText(),/Индекс MVP/);
+    await page.locator('#matches a[href*="player.html"]').first().click();
+    assert.equal(await page.locator('.bio h1').innerText(),'Mason Graham');
+    const count=await page.evaluate(()=>Magazine.logs.get(new URLSearchParams(location.search).get('id')).length);
+    assert.equal(await page.locator('#games article').count(),count);
+    assert.equal(await page.locator('.gamebar').count(),count);
+    await page.locator('.gamebar').last().click();
+    assert.equal(await page.locator('#games article:target').count(),1);
+    await page.locator('.bio .return').click();
+    assert.equal(await page.inputValue('#team'),'JAX');
+    assert.equal(await page.inputValue('#query'),'Mason Graham');
+    console.log('Favorite club, scenarios, archive, player profiles and chart search passed');
+  } finally {await page.close()}
+}
+async function review(browser, width) {
+  const page = await browser.newPage({viewport:{width,height:width>900?960:844}});
+  page.setDefaultTimeout(4500);
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('requestfailed', r => errors.push(r.url()));
+  const check = async () => {
+    const status = await page.evaluate(() => ({
+      invalid:/\b(NaN|Infinity|undefined|null)\b/.test(document.body.innerText),
+      overflow:document.documentElement.scrollWidth-innerWidth,
+      images:[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src)
+    }));
+    assert(!status.invalid && status.overflow<=1 && !status.images.length,
+      page.url()+' '+width+' '+JSON.stringify(status));
+    assert.deepEqual(errors,[]);
+  };
+  const choose = (id,value)=>page.locator('#'+id).selectOption(String(value));
+  for (const name of ['home','stats','edition','scout','players','rookies','playoffs','index']) {
+    await page.goto(url('analytics_ui/'+name+'.html')+'?team=SF');
+    await check();
+    const codes=await page.evaluate(()=>MEGA.teams.map(t=>t.code));
+    assert.equal(await page.locator('.brand svg').count(),1);
+    assert.equal(await page.locator('.brand-name').innerText(),'MEGA WEEKLY');
+    assert.equal(await page.locator('.brand-caption').textContent(),'ЕЖЕНЕДЕЛЬНИК ФУТБОЛЬНОЙ СТАТИСТИКИ');
+    assert.match(await page.locator('.brand svg image').getAttribute('href'),/mega-league\.png$/);
+    assert.equal(await page.locator('.rail').count(),Number(!['home','edition'].includes(name)));
+    if (['edition','home'].includes(name)) {
+      assert.equal(await page.locator('#team').count(),0);
+    } else {
+    assert.equal(await page.locator('#team').inputValue(),'SF');
+    for (const code of (name==='index'?['AZ']:codes)) {
+      await choose('team',code);
+      assert(await page.evaluate(code=>[...document.querySelectorAll('.pages > a')].length===5 &&
+        [...document.querySelectorAll('.pages a')].every(a=>new URL(a.href).searchParams.get('team')===code),code));
+      await check();
+    }
+    await choose('team','SF');
+    }
+    assert.deepEqual(await page.locator('.pages > a').allTextContents(),['Газета','Команды','Игроки','Сезон','Статистика']);
+    if(name==='stats'){
+      const charts=page.locator('.pair-story');
+      const count=await charts.count();
+      assert(count>=10 && count<=15);
+      assert(await page.locator('.pair-story .outlier').count()>0);
+      await page.waitForFunction(n=>document.querySelectorAll('.pair-plot svg').length===n,count);
+      assert.equal(await page.locator('.chart-point.chosen[data-team="49ers"]').count(),count);
+      await charts.nth(5).scrollIntoViewIfNeeded();
+      const position=await page.evaluate(()=>scrollY);
+      await choose('team','NYG');
+      assert.equal(await page.locator('.chart-point.chosen[data-team="Giants"]').count(),count);
+      assert(Math.abs(await page.evaluate(()=>scrollY)-position)<5);
+      await page.locator('.full-list').click();
+      assert.equal(new URL(page.url()).hash,'#topics');
+      assert.equal(await page.locator('#catalog .report').count(),await page.evaluate(()=>MEGA.catalog.length));
+      await page.fill('#find-chart','All-Play');
+      assert.equal(await page.locator('#topics .line:visible').count(),1);
+      await page.fill('#find-chart','сэки');
+      assert(await page.locator('[data-keys*="sack"]:visible').count()>0);
+      await page.fill('#find-chart','');
+      for(const pathName of await page.evaluate(()=>MEGA.catalog.map(x=>x.path))) {
+        assert(fs.existsSync(path.join(root,'docs',pathName)));
+      }
+    }
+    if(name==='home'){
+      for(const i of await page.evaluate(()=>MEGA.weeklyHistory.map(w=>w.weekIndex))){
+        await choose('issue',i);
+        assert.equal(await page.locator('#issue').inputValue(),String(i));
+        const statsLink=await page.locator('.pages > a').getByText('Статистика').getAttribute('href');
+        assert.equal(new URL(statsLink,page.url()).searchParams.get('issue'),String(i));
+        assert.equal(new URL(page.url()).searchParams.get('week'),String(i));
+        assert.equal(await page.locator('#ranking g[data-team]').count(),32);
+        const latest=await page.evaluate(()=>MEGA.weekly.weekIndex);
+        assert.equal(await page.locator('.discovery article').count(),i===latest?4:2);
+        assert.equal(await page.locator('.live-strip').count(),Number(i===latest));
+        if(i===latest){
+          assert.equal(await page.locator('.week-column h1').count(),1,'Missing authored lead');
+          assert.equal(await page.locator('.week-column .column-chart').count(),1);
+          assert.equal(await page.locator('.briefs article').count(),await page.locator('.briefs .brief-chart').count());
+        }
+        if(i===3 && await page.evaluate(()=>MEGA.weekly.seasonNumber===2)){
+          const bars=await page.locator('.brief-chart').evaluateAll(charts=>charts.map(chart=>
+            [...chart.querySelectorAll('b')].map(b=>Number(b.innerText.replace(',','.')))));
+          assert.deepEqual(bars,[[117,40,4,1],[3.5,1.5,1.5,1.5,1],[57,117,16]]);
+          await page.locator('.read-on summary').click();
+          await check();
+        }
+        if(i!==latest)assert.equal(await page.locator('.watch,.odds-map,.rookie-picks,.my-club').count(),0);
+        const weeks=await page.evaluate(i=>MEGA.power.history.filter(w=>w.weekIndex<=i).slice(-4).length,i);
+        assert.equal(await page.locator('#ranking circle').count(),32*weeks);
+        const link=await page.locator('.key a').getAttribute('href');
+        assert.equal(new URL(link,page.url()).searchParams.get('week'),String(i));
+        await check();
+        assert.equal(await page.locator('.distribution a').count(),
+          await page.evaluate(()=>MEGA.stories[document.querySelector('#issue').value]?.scores.length||0));
+        assert.equal(await page.locator('.watch').count(),await page.evaluate(()=>
+          Number(!!MEGA.watch && +document.querySelector('#issue').value===MEGA.weekly.weekIndex)));
+        const content=await page.locator('#cover').innerText();
+        assert(!/антигеро/i.test(content));
+        assert.match(content,/MVP/i);
+        assert.match(content,/нович/i);
+      }
+      const bad=await page.evaluate(async()=> {
+        const failed=[];
+        for (const url of Object.values(MEGA.portraits)) {
+          const img=new Image();img.src=url;
+          try {await img.decode()} catch {failed.push(url)}
+        }
+        return failed;
+      });
+      assert.deepEqual(bad,[]);
+    }
+    if(name==='edition'){
+      assert.doesNotMatch(await page.locator('#honors').innerText(),/GM недели|неожиданность|доля лидера|Лучший матч/);
+      for(const i of await page.evaluate(()=>MEGA.weeklyHistory.map(w=>w.weekIndex))){
+        await choose('issue',i);
+        assert.equal(await page.locator('#issue').inputValue(),String(i));
+        const statsLink=await page.locator('.pages > a').getByText('Статистика').getAttribute('href');
+        assert.equal(new URL(statsLink,page.url()).searchParams.get('issue'),String(i));
+        await check();
+      }
+    }
+    if(name==='scout'){
+      const scheduled=await page.evaluate(()=>MEGA.scout.rows.find(r=>r.team==='49ers').nextOpponent?.opponent);
+      if(scheduled) assert.equal(await page.locator('#opponent option:checked').innerText(),scheduled);
+      for(const code of codes.filter(c=>c!=='SF')) {await choose('opponent',code);await check()}
+    }
+    if(name==='players'){
+      for(const race of ['mvp','dpoy','opoy','oroy','droy']) {await choose('race',race);await check()}
+      for(let i=1;i<=7;i++){await choose('round',i);await check()}
+      await page.fill('#query','Bijan Robinson');
+      assert.match(await page.locator('#matches').innerText(),/Bijan Robinson/);
+    }
+    if(name==='playoffs'){
+      assert.equal(await page.locator('#picks button').count(),await page.evaluate(()=>MEGA.pickRace.length));
+      for (const id of await page.evaluate(()=>MEGA.rooting.games.map(g=>g.id))) {
+        await choose('game',id);await check();
+      }
+      assert.equal(await page.locator('#schedule a[href*="scout.html"]').count(),
+        await page.evaluate(()=>MEGA.schedules['49ers'].schedule.length));
+      await page.locator('[data-game]').first().click();
+      await check();
+    }
+    for (const href of await page.locator('a').evaluateAll(links=>links.map(a=>a.href))) {
+      if(href.startsWith('file:')) assert(fs.existsSync(fileURLToPath(href)),href);
+    }
+  }
+  await page.goto(url('analytics_ui/home.html'));
+  const openMenu=async()=>{
+    if(await page.locator('.menu-toggle').isVisible())await page.locator('.menu-toggle').click();
+  };
+  await openMenu();
+  await page.locator('.pages > a').getByText('Сезон').click();
+  assert.equal(await page.locator('.rail a[href*="playoff_race_table"]').count(),0);
+  const report=page.frameLocator('iframe').first();
+  const table=page.locator('.race-standings');
+  await table.locator('.team-cell').first().waitFor();
+  assert.equal(await table.locator('.team-cell').count(),32);
+  const colors=['rgb(187, 29, 40)','rgb(20, 94, 158)'];
+  assert.deepEqual(await table.locator('.conference-header').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).backgroundColor)),colors);
+  assert.deepEqual(await page.locator('.conference h2[data-conf]').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).color)),colors);
+  assert.equal(await page.locator('iframe').count(),0);
+  const box=await table.boundingBox();
+  assert(box.width>width*.65);
+  assert.deepEqual(await page.locator('.race-content *').evaluateAll(nodes=>nodes.filter(el=>
+    /auto|scroll/.test(getComputedStyle(el).overflowY)&&el.scrollHeight>el.clientHeight
+  ).map(el=>el.className)),[]);
+  const tip=table.locator('.sos-badge').first();
+  await tip.hover();
+  await table.locator('.floating-report-tooltip').waitFor();
+  await page.mouse.wheel(0,480);
+  await page.waitForFunction(()=>scrollY>250);
+  await table.locator('.floating-report-tooltip').waitFor({state:'hidden'});
+  if(width<650)assert(await table.locator('.prob-cell').first().evaluate(cell=>cell.getBoundingClientRect().right<=innerWidth));
+  await page.evaluate(()=>scrollTo(0,0));
+  assert.equal(await page.locator('.race-content').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(248, 244, 233)');
+  assert.equal(await page.locator('.brand svg').count(),1);
+  for(const [label,selector] of [['Сила составов','h1'],['Анализ драфта','#positions']]){
+    await openMenu();
+    await page.locator('.pages > a').getByText(label==='Сила составов'?'Команды':'Игроки').click();
+    await page.locator('.rail').getByText(label,{exact:true}).waitFor({state:'attached'});
+    await openMenu();
+    await page.locator('.rail').getByText(label,{exact:true}).click();
+    await report.locator(selector).first().waitFor({state:'attached'});
+    if (label==='Анализ драфта' && width===1440) {
+      await report.locator('.r1-card').first().evaluate(card=>card.scrollIntoView());
+      for(const size of [1720,1181,1180,1440]){
+        await page.setViewportSize({width:size,height:960});
+        const rail=page.locator('.rail');
+        if(size<=1180){assert(!await rail.isVisible());continue}
+        for(const folded of [false,true]){
+          const menu=await rail.boundingBox();
+          const content=await page.locator('iframe').boundingBox();
+          assert(content.x>=menu.x+menu.width, 'Menu overlaps draft at '+size);
+          assert(content.x+content.width<=size && content.width>size*.65);
+          assert.equal(await page.locator('body').evaluate(el=>el.classList.contains('folded')),folded);
+          await page.locator('.fold').click();
+        }
+      }
+    }
+    if (label==='Сила составов') {
+      const shown=report.locator('#teams-table tbody tr:visible');
+      assert.equal(await shown.count(),32);
+      await report.locator('#team-search').fill('Jets');
+      assert.equal(await shown.count(),1);
+      await report.locator('#team-search').fill('');
+      const first=await shown.first().getAttribute('data-team-name');
+      const sort=report.locator('#teams-table th').first();
+      await sort.click();
+      const before=await shown.first().getAttribute('data-team-name');
+      await sort.click();
+      assert.notEqual(await shown.first().getAttribute('data-team-name'),before);
+      assert(first);
+    }
+    await check();
+  }
+  await page.goto(url('analytics_ui/home.html')+'?team=CLE');
+  const rookie=page.locator('.rookie-grid a').first();
+  if(await rookie.count()){
+    await rookie.click();
+    await report.locator('#players-body details[open]').waitFor();
+    assert.equal(await report.locator('#players-body tr').count(),1);
+    await report.locator('#clear-filters').click();
+    assert.equal(await report.locator('#players-body tr').count(),await page.evaluate(()=>MEGA.draft.rows.length));
+    await openMenu();
+    await page.locator('.rail').getByText('Новички на поле').click();
+    await page.waitForURL(u=>!u.searchParams.has('player'));
+    await page.locator('.prospect').first().waitFor();
+    await page.locator('main').getByText('Все игроки и фильтры →').click();
+    await report.locator('#players-body tr').first().waitFor();
+    assert.equal(await report.locator('#players-body tr').count(),await page.evaluate(()=>MEGA.draft.summary.playersWithStats));
+  }
+  await page.goto(url('.cache/portal/history.html'));
+  await check();
+  assert.equal(await page.locator('tbody tr').count(),32);
+  console.log(width+'px: all pages passed');
+  await page.close();
+}
+(async()=>{
+  const browser=await chromium.launch(process.env.CHROME_CHANNEL?{channel:process.env.CHROME_CHANNEL}:{});
+  try {for(const width of [1440,390])await reviewTeamContext(browser,width);await reviewNavigation(browser);for(const width of [390,1440,360,768,320]) await review(browser,width)}
+  finally {await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1});

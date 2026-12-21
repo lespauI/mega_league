@@ -25,7 +25,7 @@ def normalize_owned_text_artifacts(root: Path) -> None:
     formula/model files, so this only changes generated publication artifacts.
     """
     root = Path(root)
-    candidates = [root / "index.html"]
+    candidates = [root / "index.html", root / "catalog.html"]
     for directory in (root / "output", root / "docs"):
         if directory.is_dir():
             candidates.extend(directory.rglob("*"))
@@ -79,6 +79,23 @@ def create_staging_workspace(repository_root: Path) -> tuple[Path, Path, dict[st
         staged_archive_page = workspace / REGULAR_SEASON_ARCHIVE_PAGE
         staged_archive_page.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(archive_page, staged_archive_page)
+    # Head-to-head records use the verified previous-season results and GM map.
+    for name in ("manifest.json", "import_metadata.json", "games.csv", "MEGA_users.csv"):
+        source = archive_page.with_name(name)
+        if source.is_file():
+            target = workspace / source.relative_to(repository_root)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, target)
+
+    # Only the historical observations and cached portraits survive a rebuild.
+    weekly = workspace / "docs/weekly"
+    if weekly.exists():
+        for name, destination in (("snapshots", "history"), ("portraits", "portal/portraits")):
+            if (weekly / name).is_dir():
+                target = workspace / ".cache" / destination
+                target.parent.mkdir(parents=True, exist_ok=True)
+                (weekly / name).rename(target)
+        shutil.rmtree(weekly)
     staged_output = workspace / "output"
     staged_output.mkdir(parents=True, exist_ok=True)
     for relative in protected:

@@ -1,0 +1,154 @@
+@import url("league-colors.css");
+/* Shared editorial theme for the original league reports inside MEGA Weekly. */
+@import url("press-fonts.css");
+html:root {
+  --paper:#f8f4e9; --ink:#1b1916; --muted:#655f55; --rule:#c9c4b8;
+  --red:#c52324; --blue:#145e9e; --wash:#efeadd;
+  --accent:var(--red); --sub:var(--muted); --line:var(--rule);
+  --card:var(--paper); --grid:var(--rule); --field:var(--ink); --lime:#f7d8ce;
+  background:var(--paper); color:var(--ink); font:16px/1.45 Golos,Arial,sans-serif;
+}
+html body {background:var(--paper);color:var(--ink);font:inherit;margin:0;padding:0;font-variant-numeric:tabular-nums}
+body :is(.container,.wrap){margin:0 auto;width:100%;max-width:1450px;padding:0;box-sizing:border-box}
+body :is(.container,.panel,.card,.kpi,.team-card,.methodology-col,.player,.r1-card,.chart-container,.table-wrap,.conference,.legend,.report,.stat-card,.analysis,.draft-analysis,.selector-container,.table-embed,.table-scroll,.conference-section,.playoff-team,.chart-bar,.team-header,.team-detail,.controls) {
+  background:var(--paper);box-shadow:none;border-radius:0;border-color:var(--rule)
+}
+body .container, body .table-wrap {border:0}
+body :is(header,.header),body.chart-page h1,body.league h1 {
+  background:var(--paper);color:var(--ink);padding:18px 0 14px;text-align:left;border-bottom:3px solid var(--ink);margin:0
+}
+body :is(h1,h2,.section-title,.conference-header,.chart-title,.stat-value,.legend-title) {
+  color:var(--ink);font:700 clamp(24px,2vw,34px)/1.16 Oswald,Arial,sans-serif;
+  letter-spacing:-.025em;text-transform:none;text-shadow:none
+}
+html body h1 {font:700 clamp(30px,3.8vw,56px)/1.12 Oswald,Arial,sans-serif;letter-spacing:-.035em;margin:0 0 8px;overflow-wrap:anywhere}
+body :is(.subtitle,.section-intro,.updated,.muted,.chart-note,.chart-help,.selector-label,.stat-label,.methodology-col h3) {color:var(--muted);font:400 14px/1.48 Golos,Arial,sans-serif}
+body .section-title {border:0;padding:0;margin:0 0 10px}
+body :is(.panel,.chart-container,.analysis,.draft-analysis){border:0;border-top:2px solid var(--ink);padding:20px 0;margin:0}
+body :is(header,.header)+.panel{border-top:0}
+body a:not(.team-cell,.report,.back-button){color:var(--blue)}
+body a:hover,body .team-cell:hover {color:var(--red)}
+body :is(input[type=search],input[type=text],select,.team-select,button,.tab,.back-button) {
+  font:600 14px/1.3 Golos,Arial,sans-serif;background:var(--paper);color:var(--ink);border:1px solid var(--ink);border-radius:0;box-shadow:none;max-width:100%
+}
+body :is(.tab.active,button.active,.back-button:hover,button:hover){background:var(--ink);border-color:var(--ink);color:var(--paper)}
+body .topbar:empty {display:none}
+body .subnav {display:flex;flex-wrap:wrap;gap:6px 18px;background:var(--paper);padding:10px 0;border-bottom:1px solid var(--rule)}
+body .subnav a {color:var(--ink);font-size:14px;font-weight:700;background:none;border:0;border-radius:0;padding:4px 0}
+body .subnav a:is(:hover,.active){color:var(--red);background:none;box-shadow:inset 0 -2px}
+body :is(.kpi,.stat-card,.methodology-col,.card,.player,.team-card,.r1-card,.report,.league .report){border:0;border-top:2px solid var(--ink);padding:12px 8px}
+body :is(.kpi b,.stat-label,.methodology-col h3,.legend-title){font:700 13px/1.3 Golos,Arial,sans-serif;color:var(--muted)}
+body .kpi>span,body .stat-value {font:700 clamp(24px,2.4vw,36px)/1.3 Oswald,Arial,sans-serif;color:var(--ink)}
+body :is(.kpi .gbar,.metric-bar,.stackbar){border-radius:0;background:var(--wash)}
+body :is(.kpi .gbar .fill,.metric-bar-fill,.chart-bar-fill){background:var(--blue)}
+body .chart-bar-fill{opacity:.2}
+body :is(.pill,.pick-badge,.ovr-badge,.team-tag,.pos-chip,.chip,.seed-badge,.sos-badge,.grade,.badge,.radar-labels span){border-radius:2px;box-shadow:none}
+body :is(.pill,.pos-chip,.chip,.badge,.sos-badge,.grade,.pick-badge,.ovr-badge){background:var(--wash);color:var(--ink);border:0;font-weight:700}
+body :is(.chip-xf,.sos-hard,.pos-QB,.grade-off){color:#982426;background:#f4d8d1}
+body :is(.grade-on,.sos-easy,.chip-ss,.ovr-badge,.pos-WR,.pos-HB,.pos-TE){color:#15476e;background:#dce7ed}
+body .pill {font:700 13px Golos,Arial,sans-serif;color:var(--red);vertical-align:middle}
+body :is(.radar-bg polygon,.chart-bar){fill:var(--wash);stroke:var(--rule)}
+body .radar-poly{fill:#145e9e35;stroke:var(--blue)}
+body .radar-point{fill:var(--blue)}
+body :is(.team-card.dev-elite,.team-card:hover,.card:hover,.r1-card:hover,.player:hover,.kpi:hover){box-shadow:none;border-color:var(--red);transform:none}
+body table {font-family:Golos,Arial,sans-serif;font-variant-numeric:tabular-nums}
+body thead,body thead th {background:var(--wash);color:var(--ink);border-color:var(--rule)}
+body tbody td {border-color:var(--rule)}
+body tbody tr:nth-child(even){background:#f2eee3}
+body tbody tr:hover{background:#e8e1d1}
+body :is(.div-cell,.division-group,.legend){background:var(--wash);color:var(--muted)}
+body :is(.record-cell,.team-cell,.team-name,.team-card-title,.metric-value,.rank-cell,.team-tag,.methodology-col,.card h3){color:var(--ink)}
+body .team-cell {font-weight:700}
+body .conference-header[data-conf] {padding:10px 14px;background:var(--conference);color:white;font:400 25px/1.2 Anton,Arial,sans-serif;letter-spacing:.02em}
+body .conference-section:nth-child(2){border-color:var(--rule)}
+body .conference h2[data-conf] {border-color:var(--conference);color:var(--conference)}
+body .team-details [data-conf] {font-weight:700}
+body .table-scroll {overflow-y:hidden}
+body .table-scroll tr[aria-current] {outline:2px solid var(--ink)}
+body .team-details,body .team-record {color:var(--muted)}
+body .playoff-team {overflow-wrap:anywhere;min-width:0}
+body .team-header {flex-wrap:wrap;gap:6px}
+body .seed-out {opacity:1}
+body .analysis-item {background:var(--wash);border-radius:0}
+body .analysis-item h3 {color:var(--ink)}
+body .conference-header::after{line-height:30px}
+body :is(.prob-cell,.legend-color){border-color:var(--paper);border-radius:0}
+body .conference {padding:12px 0}
+body .playoff-team {border-top:1px solid var(--rule);border-left:4px solid var(--blue);margin-bottom:0}
+body .seed-wc {border-left-color:var(--ink)}
+body :is(.seed-bubble,.seed-out){border-left-color:var(--red)}
+body .badge-div{background:var(--blue);color:white}
+body .badge-wc{background:var(--ink);color:white}
+body :is(.badge-bubble,.badge-out){background:var(--red);color:white}
+body .legend-box{border-radius:0}
+body .legend-item:nth-child(1) .legend-box{background:var(--blue)!important}
+body .legend-item:nth-child(2) .legend-box{background:var(--ink)!important}
+body .legend-item:nth-child(3) .legend-box{background:var(--red)!important}
+body.chart-page .panel>summary {background:var(--wash);border-radius:0;color:var(--ink);font:700 17px Golos,Arial,sans-serif}
+body.chart-page .panel[open]>summary {border-left:4px solid var(--red)}
+body .chart-wrap {background:var(--paper);border-radius:0;box-shadow:none}
+body :focus-visible {outline:3px solid var(--blue);outline-offset:2px}
+@media(max-width:750px){
+  body :is(.grid,.team-grid,.methodology-grid,.conferences,.stats-grid){grid-template-columns:minmax(0,1fr)}
+  body .kpis {grid-template-columns:repeat(2,minmax(0,1fr))}
+  body .kpi-large {grid-column:1/-1}
+  body :is(.kpi,.card,.player,.team-card,.panel,.chart-container){min-width:0;overflow-wrap:anywhere}
+  body :is(.panel,.chart-container){padding:12px 0}
+  body :is(.subtitle,.section-intro,.updated){font-size:13px}
+  body .header {padding:12px 0}
+  body .header h1 {font-size:26px}
+  body .table-scroll td:has(.team-cell){background:var(--paper);box-shadow:1px 0 var(--rule)}
+}
+html body:is(.chart-page,.league) {font:inherit;background:var(--paper);color:var(--ink)}
+html body.chart-page .container,html body.league .wrap {padding:0;width:100%;margin:auto;max-width:1450px}
+html body :is(header,.header) h1,html body:is(.chart-page,.league) h1 {font:700 clamp(28px,3.3vw,50px)/1.12 Oswald,Arial,sans-serif}
+html body .header {border-radius:0}
+body.chart-page .chart-policy,body.league [data-performance-summary] {background:var(--wash);padding:10px 12px;border:0;border-left:3px solid var(--red);color:var(--muted);max-width:1420px}
+body.league .guide,body.league .report {background:var(--paper);border-radius:0;box-shadow:none;border-color:var(--rule)}
+body .legend,body .team-header {border-radius:0}
+body .table-scroll td:has(.team-cell){background:var(--paper)}
+body .panel .grade-on,body .panel .ovr-badge {background:#dce7ed;border:0;color:#15476e}
+body .panel .pick-badge {color:var(--red);background:var(--wash);border:0}
+body .stackbar .seg-xf {background:var(--red)}
+body .stackbar .seg-ss {background:var(--blue)}
+body .stackbar .seg-star {background:#7598b0}
+body .stackbar .seg-norm {background:#bab3a4}
+@media(max-width:650px){
+  html body .header h1 {font-size:25px}
+  html body .subnav {position:static;gap:4px 12px}
+}
+body .report-crest{width:26px;height:26px;object-fit:contain;flex-shrink:0}
+body .team-tag{white-space:nowrap}
+body .outcome-W{color:#15476e;background:#dce7ed}
+body .outcome-L{color:#982426;background:#f4d8d1}
+body .outcome-T{color:var(--ink);background:var(--wash)}
+body .prob-high{color:var(--blue)}
+body .prob-medium{color:var(--muted)}
+body .prob-low{color:var(--red)}
+body .team-info h2,body .team-info p{color:var(--ink)}
+body .back-button {padding:6px 12px}
+body .chart-container canvas {max-width:100%}
+body .league .report:hover,body.league .report:hover {background:var(--wash);border-color:var(--red)}
+
+/* Match draft badges and card borders to the three legend swatches. */
+body .draft-analysis .pick-top3 {border-left-color:var(--blue)}
+body .draft-analysis .pick-top10 {border-left-color:var(--ink)}
+body .draft-analysis .pick-rest {border-left-color:var(--red)}
+body .draft-analysis .badge-pick-top3 {background:var(--blue);color:white}
+body .draft-analysis .badge-pick-top10 {background:var(--ink);color:white}
+body .draft-analysis .badge-pick-rest {background:var(--red);color:white}
+.table-scroll abbr {display:none;text-decoration:none}
+@media(max-width:650px){
+  .table-scroll th .wide-name {display:none}
+  .table-scroll th abbr {display:inline}
+  .table-scroll :is(td,th) {padding-inline:4px}
+  .table-scroll th:nth-child(-n+5) {width:1%;white-space:nowrap}
+  .table-scroll .team-cell {gap:4px}
+  .table-scroll .sos-badge {padding-inline:4px}
+  .table-scroll th:nth-child(2) {position:sticky;left:0;z-index:2}
+}
+@media(max-width:410px){
+  .table-scroll .team-cell .wide-name {display:none}
+  .table-scroll .team-cell abbr {display:inline}
+}
+.table-scroll .record-cell:not(:has(.sos-badge)) {white-space:nowrap}

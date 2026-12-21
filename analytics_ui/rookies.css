@@ -1,0 +1,15 @@
+@import url('press-fonts.css');
+body[data-page=rookies] {--title:Oswald,sans-serif;font:16px/1.45 Golos,Arial,sans-serif}
+.prospects {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3vw}
+.prospects h2 {border-top:3px solid;padding:14px 0;font-size:clamp(26px,2.4vw,36px)}
+.prospect,.class-row {display:flex;align-items:center;gap:18px;padding:14px 0;border-top:1px solid var(--rule);width:100%;font-size:14px}
+.prospect small {display:block;color:var(--muted)}
+.prospect h3 {margin:5px 0;font-size:23px}
+.prospect .face,.prospect>.logo {width:58px;flex:none}
+.prospect:first-of-type .face {width:clamp(80px,9vw,140px);border-radius:0}
+.prospect:first-of-type .face img:first-child {border-radius:0;object-fit:cover;height:100%}
+.prospect:first-of-type .face img.logo {bottom:0;right:0;width:38%;height:38%;object-fit:contain}
+.class-row strong {margin-left:auto;font-size:20px}
+.class-row[aria-pressed=true],.next-link {color:var(--blue)}
+.next-link {display:block;margin:1em 0}
+@media(max-width:800px){.prospects{grid-template-columns:1fr;gap:24px}.prospect{font-size:13px}}

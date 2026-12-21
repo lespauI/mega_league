@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-NODE_CHECKS = ("current_elo", "shared_csv", "data_manifest")
+NODE_CHECKS = ("current_elo", "shared_csv", "data_manifest", "weekly_pitch")
 
 
 def main(argv=None):
@@ -28,6 +28,7 @@ def main(argv=None):
         commands.append(("Full staged build", [sys.executable, "scripts/run_all.py", "--validate-only"]))
     if args.site:
         commands.append(("Published site", [sys.executable, "scripts/verify_site.py"]))
+        commands.append(("Weekly editorial check", ["node", "scripts/weekly_pitch.cjs", "--check"]))
     if args.browser:
         commands.append(("Browser smoke", ["npm", "run", "test:e2e:smoke"]))
     statuses = []

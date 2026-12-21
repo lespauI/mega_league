@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head><script type="importmap">{"imports": {"../../../docs/shared/elo_sos.js": "data:text/javascript;base64,aW1wb3J0IHsgbG9hZEN1cnJlbnRFbG8gfSBmcm9tICdkYXRhOnRleHQvamF2YXNjcmlwdDtiYXNlNjQsTHlvcUlFeHZZV1FnZEdobElHOXVaUzEzWldWcklHSnliM2R6WlhJZ1JVeFBJSFpwWlhjZ1lXNWtJSFpoYkdsa1lYUmxJR2wwSUdGbllXbHVjM1FnZEdobElHUmhkR0VnYldGdWFXWmxjM1F1SUNvdkNtVjRjRzl5ZENCaGMzbHVZeUJtZFc1amRHbHZiaUJzYjJGa1EzVnljbVZ1ZEVWc2J5aHdZWEp6WlVOemRpa2dld29nSUdsbUlDaDBlWEJsYjJZZ2NHRnljMlZEYzNZZ0lUMDlJQ2RtZFc1amRHbHZiaWNwSUhSb2NtOTNJRzVsZHlCRmNuSnZjaWduUVc0Z1JVeFBJRU5UVmlCd1lYSnpaWElnYVhNZ2NtVnhkV2x5WldRdUp5azdDaUFnWTI5dWMzUWdaR0YwWVNBOUlHZHNiMkpoYkZSb2FYTXVUV1ZuWVVSaGRHRTdDaUFnYVdZZ0tDRmtZWFJoS1NCMGFISnZkeUJ1WlhjZ1JYSnliM0lvSjFSb1pTQnphR0Z5WldRZ1luSnZkM05sY2lCa1lYUmhJR3h2WVdSbGNpQmthV1FnYm05MElHeHZZV1F1SnlrN0Nnb2dJR052Ym5OMElHMWhibWxtWlhOMElEMGdZWGRoYVhRZ1pHRjBZUzVuWlhSTllXNXBabVZ6ZENncE93b2dJR052Ym5OMElITnZkWEpqWlZkbFpXc2dQU0J0WVc1cFptVnpkQzVqZVdOc1pTNWxiRzlUYjNWeVkyVlhaV1ZyT3dvZ0lHTnZibk4wSUhKdmQzTWdQU0JoZDJGcGRDQmtZWFJoTG14dllXUkRjM1lvSjJWc2J5Y3NJSEJoY25ObFEzTjJLVHNLSUNCcFppQW9JVUZ5Y21GNUxtbHpRWEp5WVhrb2NtOTNjeWtnZkh3Z2NtOTNjeTVzWlc1bmRHZ2dQVDA5SURBcElIUm9jbTkzSUc1bGR5QkZjbkp2Y2lnblEzVnljbVZ1ZENCRlRFOGdaR0YwWVNCb1lYTWdibThnZEdWaGJTQnlZWFJwYm1kekxpY3BPd29nSUdOdmJuTjBJR0o1VkdWaGJTQTlJRzVsZHlCTllYQW9LVHNLSUNCbWIzSWdLR052Ym5OMElISnZkeUJ2WmlCeWIzZHpLU0I3Q2lBZ0lDQmpiMjV6ZENCMFpXRnRJRDBnVTNSeWFXNW5LSEp2ZHk1VVpXRnRJSHg4SUNjbktTNTBjbWx0S0NrN0NpQWdJQ0JqYjI1emRDQmxiRzhnUFNCT2RXMWlaWElvY205M0xrVk1UeWs3Q2lBZ0lDQmpiMjV6ZENCeWIzZFhaV1ZySUQwZ1RuVnRZbVZ5S0hKdmR5NXpiM1Z5WTJWWFpXVnJLVHNLSUNBZ0lHbG1JQ2doZEdWaGJTQjhmQ0FoVG5WdFltVnlMbWx6Um1sdWFYUmxLR1ZzYnlrcElIUm9jbTkzSUc1bGR5QkZjbkp2Y2lnblEzVnljbVZ1ZENCRlRFOGdaR0YwWVNCamIyNTBZV2x1Y3lCaGJpQnBiblpoYkdsa0lIUmxZVzBnY21GMGFXNW5MaWNwT3dvZ0lDQWdhV1lnS0hKdmQxZGxaV3NnSVQwOUlITnZkWEpqWlZkbFpXc3BJSHNLSUNBZ0lDQWdkR2h5YjNjZ2JtVjNJRVZ5Y205eUtHQkRkWEp5Wlc1MElFVk1UeUJ6YjNWeVkyVWdkMlZsYXlBa2UzSnZkMWRsWld0OUlHUnZaWE1nYm05MElHMWhkR05vSUcxaGJtbG1aWE4wSUZkbFpXc2dKSHR6YjNWeVkyVlhaV1ZyZlM1Z0tUc0tJQ0FnSUgwS0lDQWdJR2xtSUNoaWVWUmxZVzB1YUdGektIUmxZVzBwS1NCMGFISnZkeUJ1WlhjZ1JYSnliM0lvWUVOMWNuSmxiblFnUlV4UElHUmhkR0VnWTI5dWRHRnBibk1nWkhWd2JHbGpZWFJsSUhSbFlXMGdKSHQwWldGdGZTNWdLVHNLSUNBZ0lHSjVWR1ZoYlM1elpYUW9kR1ZoYlN3Z1pXeHZLVHNLSUNCOUNpQWdjbVYwZFhKdUlIc2djMjkxY21ObFYyVmxheXdnY205M2N5d2dZbmxVWldGdElIMDdDbjBLJzsKCi8qKiBMb2FkIGFuZCBlbnJpY2ggdGhlIGNvbW1vbiBFTE8gU09TIGlucHV0cyBmb3IgYSBzZWFzb24tc3BlY2lmaWMgcGFnZS4gKi8KZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIGxvYWRFbG9Tb3NEYXRhKGRpc3BsYXlTZWFzb24sIHBhcnNlQ3N2KSB7CiAgY29uc3QgbG9hZGVyID0gZ2xvYmFsVGhpcy5NZWdhRGF0YTsKICBpZiAoIWxvYWRlcikgdGhyb3cgbmV3IEVycm9yKCdUaGUgc2hhcmVkIGJyb3dzZXIgZGF0YSBsb2FkZXIgZGlkIG5vdCBsb2FkLicpOwogIGNvbnN0IGN5Y2xlID0gYXdhaXQgbG9hZGVyLmFzc2VydEN5Y2xlKHsgZGlzcGxheVNlYXNvbiB9KTsKICBjb25zdCBbcm93cywgdGVhbXMsIHNjaGVkdWxlcywgeyBieVRlYW06IGVsb0J5VGVhbSwgc291cmNlV2VlayB9XSA9IGF3YWl0IFByb21pc2UuYWxsKFsKICAgIGxvYWRlci5sb2FkQ3N2KCdlbG9fc29zJywgcGFyc2VDc3YpLAogICAgbG9hZGVyLmxvYWRDc3YoJ3RlYW1zJywgcGFyc2VDc3YpLAogICAgbG9hZGVyLmxvYWRKc29uKCdzY2hlZHVsZXMnKSwKICAgIGxvYWRDdXJyZW50RWxvKHBhcnNlQ3N2KSwKICBdKTsKCiAgY29uc3QgdGVhbU1ldGEgPSBuZXcgTWFwKCk7CiAgZm9yIChjb25zdCB0ZWFtIG9mIHRlYW1zKSB7CiAgICBpZiAoIXRlYW0uZGlzcGxheU5hbWUpIGNvbnRpbnVlOwogICAgdGVhbU1ldGEuc2V0KFN0cmluZyh0ZWFtLmRpc3BsYXlOYW1lKS50cmltKCksIHsKICAgICAgbG9nb0lkOiB0ZWFtLmxvZ29JZCwKICAgICAgY29uZmVyZW5jZTogdGVhbS5jb25mZXJlbmNlTmFtZSB8fCB0ZWFtLmNvbmZlcmVuY2UsCiAgICAgIGRpdmlzaW9uOiB0ZWFtLmRpdk5hbWUgfHwgdGVhbS5kaXZpc2lvbk5hbWUgfHwgdGVhbS5kaXZpc2lvbiwKICAgIH0pOwogIH0KCiAgZm9yIChjb25zdCByb3cgb2Ygcm93cykgewogICAgY29uc3QgbmFtZSA9IFN0cmluZyhyb3cudGVhbSB8fCAnJykudHJpbSgpOwogICAgY29uc3QgbWV0YSA9IHRlYW1NZXRhLmdldChuYW1lKTsKICAgIGlmIChtZXRhKSB7CiAgICAgIHJvdy5jb25mZXJlbmNlID0gcm93LmNvbmZlcmVuY2UgfHwgbWV0YS5jb25mZXJlbmNlIHx8IG51bGw7CiAgICAgIHJvdy5kaXZpc2lvbiA9IHJvdy5kaXZpc2lvbiB8fCBtZXRhLmRpdmlzaW9uIHx8IG51bGw7CiAgICAgIGlmIChtZXRhLmxvZ29JZCAhPT0gdW5kZWZpbmVkICYmIG1ldGEubG9nb0lkICE9PSBudWxsICYmIG1ldGEubG9nb0lkICE9PSAnJykgewogICAgICAgIHJvdy5sb2dvVXJsID0gYGh0dHBzOi8vY2RuLm5lb25zcG9ydHouY29tL3RlYW1sb2dvcy8yNTYvJHttZXRhLmxvZ29JZH0ucG5nYDsKICAgICAgfQogICAgfQogICAgaWYgKGVsb0J5VGVhbS5oYXMobmFtZSkpIHJvdy5vd25fZWxvID0gZWxvQnlUZWFtLmdldChuYW1lKTsKICB9CgogIGNvbnN0IGNvbmZlcmVuY2VzID0gQXJyYXkuZnJvbShuZXcgU2V0KHJvd3MubWFwKChyb3cpID0+IFN0cmluZyhyb3cuY29uZmVyZW5jZSB8fCAnJykudG9VcHBlckNhc2UoKSkuZmlsdGVyKEJvb2xlYW4pKSkuc29ydCgpOwogIGNvbnN0IGRpdmlzaW9uc0J5Q29uZiA9IG5ldyBNYXAoKTsKICBmb3IgKGNvbnN0IGNvbmZlcmVuY2Ugb2YgY29uZmVyZW5jZXMpIHsKICAgIGNvbnN0IGRpdmlzaW9ucyA9IEFycmF5LmZyb20obmV3IFNldCgKICAgICAgcm93cy5maWx0ZXIoKHJvdykgPT4gU3RyaW5nKHJvdy5jb25mZXJlbmNlIHx8ICcnKS50b1VwcGVyQ2FzZSgpID09PSBjb25mZXJlbmNlKQogICAgICAgIC5tYXAoKHJvdykgPT4gcm93LmRpdmlzaW9uKS5maWx0ZXIoQm9vbGVhbiksCiAgICApKS5zb3J0KCk7CiAgICBkaXZpc2lvbnNCeUNvbmYuc2V0KGNvbmZlcmVuY2UsIGRpdmlzaW9ucyk7CiAgfQogIGNvbnN0IGFsbERpdmlzaW9ucyA9IEFycmF5LmZyb20obmV3IFNldChyb3dzLm1hcCgocm93KSA9PiByb3cuZGl2aXNpb24pLmZpbHRlcihCb29sZWFuKSkpLnNvcnQoKTsKCiAgY29uc3Qgc2NoZWR1bGVNYXAgPSBuZXcgTWFwKCk7CiAgaWYgKHNjaGVkdWxlcyAmJiB0eXBlb2Ygc2NoZWR1bGVzID09PSAnb2JqZWN0JyAmJiAhQXJyYXkuaXNBcnJheShzY2hlZHVsZXMpKSB7CiAgICBmb3IgKGNvbnN0IFt0ZWFtTmFtZSwgcmVjb3JkXSBvZiBPYmplY3QuZW50cmllcyhzY2hlZHVsZXMpKSB7CiAgICAgIGNvbnN0IGdhbWVzID0gQXJyYXkuaXNBcnJheShyZWNvcmQ/LnNjaGVkdWxlKSA/IHJlY29yZC5zY2hlZHVsZSA6IFtdOwogICAgICBjb25zdCBlbnJpY2hlZCA9IGdhbWVzLm1hcCgoZ2FtZSwgd2VlaykgPT4gewogICAgICAgIGNvbnN0IG9wcG9uZW50ID0gU3RyaW5nKGdhbWUub3Bwb25lbnQgfHwgJycpLnRyaW0oKTsKICAgICAgICBjb25zdCBvcHBvbmVudEVsbyA9IGdhbWUub3BwRWxvID09IG51bGwgPyBlbG9CeVRlYW0uZ2V0KG9wcG9uZW50KSA6IGdhbWUub3BwRWxvOwogICAgICAgIGNvbnN0IG1ldGEgPSB0ZWFtTWV0YS5nZXQob3Bwb25lbnQpIHx8IHt9OwogICAgICAgIGNvbnN0IGxvZ29VcmwgPSBtZXRhLmxvZ29JZCAhPT0gdW5kZWZpbmVkICYmIG1ldGEubG9nb0lkICE9PSBudWxsICYmIG1ldGEubG9nb0lkICE9PSAnJwogICAgICAgICAgPyBgaHR0cHM6Ly9jZG4ubmVvbnNwb3J0ei5jb20vdGVhbWxvZ29zLzI1Ni8ke21ldGEubG9nb0lkfS5wbmdgCiAgICAgICAgICA6IG51bGw7CiAgICAgICAgcmV0dXJuIHsKICAgICAgICAgIHdlZWs6IE51bWJlci5pc0ludGVnZXIoZ2FtZS53ZWVrSW5kZXgpID8gZ2FtZS53ZWVrSW5kZXggOiB3ZWVrLAogICAgICAgICAgb3Bwb25lbnQsCiAgICAgICAgICBlbG86IG9wcG9uZW50RWxvLAogICAgICAgICAgaG9tZUF3YXk6IGdhbWUuaG9tZUF3YXkgfHwgJycsCiAgICAgICAgICBnYW1lSWQ6IGdhbWUuZ2FtZUlkIHx8ICcnLAogICAgICAgICAgbG9nb1VybCwKICAgICAgICB9OwogICAgICB9KTsKICAgICAgc2NoZWR1bGVNYXAuc2V0KFN0cmluZyh0ZWFtTmFtZSkudHJpbSgpLCBlbnJpY2hlZCk7CiAgICB9CiAgfQoKICByZXR1cm4geyByb3dzLCBjb25mZXJlbmNlcywgZGl2aXNpb25zQnlDb25mLCBhbGxEaXZpc2lvbnMsIHNjaGVkdWxlTWFwLCBzb3VyY2VXZWVrLCBjeWNsZSB9Owp9Cg=="}}</script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Сложность расписания · сезон 2</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="../../../docs/shared/data.js"></script><script src="datasets.js"></script><script src="../../../analytics_ui/report-data.js"></script>
+  <script src="../../../docs/shared/metrics.js"></script>
+  <link rel="stylesheet" href="../../../docs/shared/league.css">
+  <style>
+    :root {
+      --bg: #f7f7f7;
+      --card: #fff;
+      --border: #e5e5e5;
+      --muted: #666;
+      --muted2: #999;
+      --text: #1a1a1a;
+      --accent: #0ea5e9;
+      --hover: #fafafa;
+      --axis: #9aa0a6;
+      --grid: #efefef;
+      --red: #ef4444;
+      --blue: #0ea5e9;
+    }
+    body { margin: 16px; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; color: var(--text); background: var(--bg); }
+    .container { max-width: 1200px; margin: 0 auto; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px 18px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    .subtitle { color: var(--muted); font-size: 13px; margin: 2px 0 10px; }
+    /* Tabs */
+    .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+    .tab { padding: 8px 12px; border: 1px solid var(--border); border-bottom: none; border-radius: 8px 8px 0 0; background: #f5f7fa; cursor: pointer; font-weight: 600; color: #333; }
+    .tab.active { background: var(--card); color: #000; }
+    .view { display: none; }
+    .view.active { display: block; }
+    /* Shared controls */
+    .controls { display: flex; gap: 10px; align-items: center; margin: 8px 0 12px; flex-wrap: wrap; }
+    .controls label { font-size: 13px; color: var(--muted); margin-right: 4px; }
+    select { padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: #fff; font-size: 14px; }
+    /* Table styles */
+    .table-wrap { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    thead th { background: #fafafa; color: #555; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; font-size: 11px; padding: 9px 8px; text-align: left; border-bottom: 2px solid var(--border); user-select: none; cursor: pointer; }
+    thead th.num { text-align: right; }
+    tbody td { padding: 10px 8px; border-bottom: 1px solid #f1f1f1; }
+    tbody tr:hover { background: var(--hover); }
+    .team-cell { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+    .logo { width: 26px; height: 26px; object-fit: contain; }
+    .muted { color: var(--muted2); font-size: 12px; }
+    .sort-ind { color: var(--accent); margin-left: 4px; font-size: 11px; }
+    /* Bars styles */
+    .panel { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #fff; }
+    .panel > .header { padding: 10px 14px; background: #f5f7fa; border-bottom: 1px solid #ebeff5; font-weight: 700; }
+    .chart-wrap { padding: 8px; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+    .tooltip { position: absolute; pointer-events: none; background: rgba(0,0,0,.78); color: #fff; padding: 6px 8px; border-radius: 6px; font-size: 12px; z-index: 10; }
+    .legend { display: flex; align-items: center; gap: 16px; color: #555; font-size: 12px; padding: 6px 10px 10px; }
+    .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+    .avgLineLabel { fill: #555; font-size: 11px; }
+
+    /* Opponents table */
+    .opp-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 16px; font-size: 12px; margin: 3px 4px; color: #111; border: 1px solid rgba(0,0,0,.08); background: #f3f4f6; }
+    .opp-badge .opp-logo { width: 16px; height: 16px; object-fit: contain; border-radius: 2px; }
+    .opp-elo { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .opp-row { display: flex; flex-wrap: wrap; }
+    .opp-legend { display: flex; gap: 12px; align-items: center; font-size: 12px; color: #555; padding: 8px 0; }
+    .opp-swatch { width: 14px; height: 14px; border-radius: 3px; display: inline-block; border: 1px solid rgba(0,0,0,.12); margin-right: 6px; }
+    .tabs, .opp-legend, .legend { flex-wrap:wrap }
+    .tab { font:600 14px system-ui; min-height:42px }
+    .tab.active { box-shadow:inset 0 -3px #18795b }
+    .table-wrap { overflow-x:auto }
+    .table-wrap th:first-child, .table-wrap td:first-child { position:sticky; left:0; background:#fff }
+    .opp-row { min-width:155px }
+    .opp-badge { border-radius:6px; font-size:13px }
+    .chart-wrap { box-sizing:border-box }
+    .tooltip { position:fixed; max-width:210px }
+    .pt:focus, .bar:focus { outline:2px solid #19755f }
+    .legend { line-height:1.55 }
+    @media (max-width:580px) {
+      body { margin:8px }
+      .container { padding:10px }
+      .tabs { gap:3px }
+      .tab { padding:6px 8px; font-size:13px }
+      .team-cell { flex-wrap:wrap; gap:4px }
+      tbody td { padding:8px 4px }
+      .opp-badge { margin:2px; padding:4px 5px }
+      #opps-view td { vertical-align:top }
+      #opps-view .team-cell { position:sticky; top:8px }
+    }
+  </style>
+  <!-- Serve from repo root: python3 -m http.server 8000 -->
+  <script src="../../../docs/shared/sos_elo_season.js"></script>
+<script defer src="../../../analytics_ui/report-nav.js"></script><link rel="stylesheet" href="../../../analytics_ui/reports.css"></head>
+<body data-display-season="2">
+
+  <div data-performance-summary role="status" style="margin:12px;padding:10px;border:1px solid #777;border-radius:6px;font:13px system-ui">Загружаем данные об играх…</div>
+  <div class="container">
+    <h1>Сложность расписания · сезон 2</h1>
+    <div class="subtitle" id="elo-source-label">Загружаем рейтинги ELO…</div>
+
+    <div class="tabs">
+      <button class="tab active" type="button" data-tab="table-view">Таблица</button>
+      <button class="tab" type="button" data-tab="bars-view">Рейтинг</button>
+      <button class="tab" type="button" data-tab="opps-view">Соперники</button>
+      <button class="tab" type="button" data-tab="scatter-view">График</button>
+    </div>
+
+    <div id="table-view" class="view active">
+      <div class="controls">
+        <div>
+          <label for="t_conf">Конференция</label>
+          <select id="t_conf"></select>
+        </div>
+        <div>
+          <label for="t_div">Дивизион</label>
+          <select id="t_div"></select>
+        </div>
+        <div class="muted">Строк: <span id="rowcount">0</span></div>
+        <div id="error" class="muted"></div>
+      </div>
+      <div class="table-wrap" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th data-key="team">Команда</th>
+              <th class="num" data-key="games">Игры</th>
+              <th class="num" data-key="avg_opp_elo">Средний ELO соперников</th>
+              <th class="num" data-key="plus_minus_vs_avg">± к среднему</th>
+              <th class="num" data-key="sos_index">Индекс SoS</th>
+              <th class="num" data-key="rank">Место</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="subtitle" style="margin-top:8px">Нажмите на заголовок столбца для сортировки. По умолчанию команды идут от самого сложного календаря к самому лёгкому.</div>
+    </div>
+
+    <div id="bars-view" class="view">
+      <div class="controls">
+        <div>
+          <label for="b_view">Группировка</label>
+          <select id="b_view"></select>
+        </div>
+        <div id="b_conf_wrap" style="display:none">
+          <label for="b_conf">Конференция</label>
+          <select id="b_conf"></select>
+        </div>
+        <div id="b_div_wrap" style="display:none">
+          <label for="b_div">Дивизион</label>
+          <select id="b_div"></select>
+        </div>
+      </div>
+      <div class="legend">
+        <span><span class="swatch" style="background: var(--red);"></span>Сложнее среднего</span>
+        <span><span class="swatch" style="background: var(--blue);"></span>Легче среднего</span>
+        <span><span class="swatch" style="background: repeating-linear-gradient(90deg, #bbb, #bbb 2px, transparent 2px, transparent 6px); border: 1px solid #bbb;"></span>Среднее по лиге</span>
+      </div>
+      <div id="bars-root"></div>
+    </div>
+
+    <div id="opps-view" class="view">
+      <div class="controls">
+        <div>
+          <label for="o_team">Команда</label>
+          <select id="o_team"></select>
+        </div>
+        <div>
+          <label for="o_conf">Конференция</label>
+          <select id="o_conf"></select>
+        </div>
+        <div>
+          <label for="o_div">Дивизион</label>
+          <select id="o_div"></select>
+        </div>
+        <div class="muted">Строк: <span id="opp-rowcount">0</span></div>
+      </div>
+      <div class="opp-legend" aria-label="Диапазоны ELO соперников"></div>
+      <div class="table-wrap" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th>Команда</th>
+              <th>Неделя · соперник · ELO</th>
+            </tr>
+          </thead>
+          <tbody id="opp-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="scatter-view" class="view">
+      <div class="controls">
+        <div>
+          <label for="s_conf">Конференция</label>
+          <select id="s_conf"></select>
+        </div>
+        <div>
+          <label for="s_div">Дивизион</label>
+          <select id="s_div"></select>
+        </div>
+        <div class="muted">Команд: <span id="scatter-rowcount">0</span></div>
+      </div>
+      <div class="legend" id="scatter-legend"></div>
+      <div id="scatter-root"></div>
+      <div class="subtitle" style="margin-top:8px">По горизонтали — ELO команды, по вертикали — средний ELO соперников. Пунктир показывает средние значения. Красный квадрат выше тренда означает, что соперники сильнее, чем обычно у команд с таким ELO. Голубой ниже тренда — что календарь легче.</div>
+      <div class="subtitle" style="margin-top:4px">Фиолетовый пунктир отмечает равные отклонения от средних значений. Чем выше точка над ним, тем сложнее календарь относительно силы команды.</div>
+    </div>
+  </div>
+</body>
+</html>

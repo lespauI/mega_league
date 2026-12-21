@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Графики сложности календаря</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="../../../docs/shared/data.js"></script><script src="datasets.js"></script><script src="../../../analytics_ui/report-data.js"></script>
+  <script src="../../../docs/shared/metrics.js"></script>
+  <script src="../../../docs/shared/charts.js"></script>
+  <link rel="stylesheet" href="../../../docs/shared/league.css">
+  <link rel="stylesheet" href="../../../docs/shared/charts.css">
+  <script>
+    const { drawScatter, loadCsv, clear, period } = MegaCharts;
+    const { number } = MegaMetrics;
+
+    const charts = [
+      { xKey: 'winPct', yKey: 'ranked_sos_avg' },
+      { xKey: 'winPct', yKey: 'past_ranked_sos_avg' },
+      { xKey: 'winPct', yKey: 'total_ranked_sos' },
+    ];
+
+    async function loadData() {
+      const [teams, schedules] = await Promise.all([loadCsv('performance_teams'), loadCsv('rankings_sos')]);
+      const byTeam = new Map(teams.map(team => [team.displayName?.trim(), team]));
+      // The analytical schedule excludes Force Wins, while its W/L/T columns retain them.
+      const rows = schedules.map(row => {
+        const team = byTeam.get(row.team.trim());
+        return {
+          ...row, winPct: team?.winPct, performance_games: team?.performanceGames,
+          conference: row.conference || team?.conferenceName, logoUrl: team?.logoUrl,
+        };
+      });
+      try {
+        const playoffs = await MegaData.loadJson('playoffs');
+        for (const row of rows) {
+          const probability = number(playoffs[row.team]?.playoff_probability);
+          row.playoff_probability = probability;
+          // The playoff model uses the same ranked remaining schedule strength.
+          row.remaining_sos = number(playoffs[row.team]?.remaining_sos);
+        }
+      } catch (error) {
+        document.querySelector('#error').textContent = `Данные модели плей-офф недоступны: ${error.message}`;
+      }
+      return rows;
+    }
+
+    async function render() {
+      const root = d3.select('#root');
+      try {
+        const allRows = await loadData();
+        document.querySelector('#chart-period').textContent = await period();
+        const select = document.querySelector('#conf');
+        function redraw() {
+          clear(root);
+          const rows = allRows.filter(row => select.value === 'ALL' || row.conference?.toUpperCase() === select.value);
+          charts.forEach(chart => drawScatter(root, rows, chart));
+          const inRange = rows.filter(row => row.playoff_probability > 5 && row.playoff_probability < 99.5);
+          drawScatter(root, inRange, {
+            title: 'Вероятность выхода в плей-офф и сложность оставшегося календаря',
+            xKey: 'playoff_probability', yKey: 'remaining_sos',
+            period: 'На графике показаны оценки выше 5% и ниже 99,5%.',
+          });
+        }
+        select.addEventListener('change', redraw);
+        redraw();
+      } catch (error) {
+        document.querySelector('#error').textContent = `Не удалось загрузить данные графиков: ${error.message}`;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', render);
+  </script>
+<script defer src="../../../analytics_ui/report-nav.js"></script><link rel="stylesheet" href="../../../analytics_ui/reports.css"></head>
+<body class="chart-page">
+
+  <p data-performance-summary role="status" class="chart-policy">Загружаем правила учёта статистики…</p>
+  <main class="container">
+    <h1>Графики сложности календаря</h1>
+    <p id="chart-period" class="subtitle"></p>
+    <p class="subtitle">Сравните процент побед в учтённых играх со средней силой сыгранных и оставшихся соперников. Чем выше значение, тем сложнее календарь.</p>
+    <div class="controls">
+      <label for="conf">Конференция</label>
+      <select id="conf">
+        <option value="ALL">Все конференции</option>
+        <option value="AFC">Только AFC</option>
+        <option value="NFC">Только NFC</option>
+      </select>
+    </div>
+    <p id="error" role="alert"></p>
+    <div id="root"></div>
+  </main>
+</body>
+</html>

@@ -4,6 +4,10 @@
 
 The `docs/` folder is the static site for the MEGA League project. The maintained page inventory is `docs/site_manifest.json`; the root navigation checks it against `output/build_manifest.json` before linking artifact-backed pages. HTML pages can be served from the repository root with `python3 -m http.server 8000`. Maintained dashboards use `shared/data.js` and logical keys from `data/data_manifest.json`; URLs resolve relative to that manifest, including when hosted under a project subpath. Missing manifests or datasets produce explicit errors.
 
+## MEGA Weekly
+
+[The home page](../index.html) shows the latest fully played week. [The catalog](../catalog.html) retains the original dashboard links. Run `python3 scripts/run_all.py` to refresh both. Edit the templates in `analytics_ui/` and the adapters in `mega/experiments/`. The pipeline generates `weekly/` and preserves the observed history in `weekly/snapshots/`.
+
 ## Playoff & SoS
 
 | Page                          | Purpose                                                     | How to (re)generate                                                               |

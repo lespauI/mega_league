@@ -12,6 +12,16 @@ Madden 26 exports and results remain isolated in [the archive](archive/madden-26
 
 [Как читать статистику MEGA](spec/league_analytics.md) · [План улучшений и критерии проверки](REFACTOR_PLAN.md)
 
+## MEGA Weekly
+
+Run `python3 scripts/run_all.py` from the repository root after validating the import and performance evidence. [MEGA Weekly](index.html) opens the last regular-season week with a nonempty schedule and all games completed. The archive follows the same rule, including bye weeks. Live dashboards, standings and playoff odds use the current snapshot even during a partial week. Before the first result the schedule and roster links remain on the landing page. During the first partial week the newspaper links to the live statistics while waiting for a complete issue.
+
+The staged build reads the shared inputs, verifies the core artifacts, builds all 14 analytics modules and renders the publication under `docs/weekly/`. The [report catalog](catalog.html) keeps the original navigation. Keep both build manifests, the generated publication including `docs/weekly/snapshots/`, and the maintained scripts, fonts and styles in `analytics_ui/` together. The public pages do not require a local preview cache. To download missing portraits during a refresh, use `python3 scripts/run_all.py --fetch-portraits`. By default the build reuses published images and team marks.
+
+Use the [MEGA sync and editorial prompt](analytics_ui/ARTICLE.md) for a Codex refresh. The offline build prepares the data. The agent writes a new issue only when a fully played week has no authored column. Run `node scripts/weekly_pitch.cjs --facts` to inspect leads without rewriting an existing issue.
+
+For browser checks after installing Playwright, run `node scripts/tests/review_portal.cjs --site`. For isolated design work, `python3 scripts/review_analytics.py --all` still builds a local preview at `analytics_ui/home.html`.
+
 ## Architecture
 
 This is a Python analytics pipeline with a static HTML/JavaScript frontend. There is no backend service or database.
@@ -22,7 +32,8 @@ Root NeonSportz CSV exports
   ├─ scripts/ report generators → docs/ HTML with embedded results
   └─ docs/ → active dashboards and reports
 
-scripts/generate_index.py → root index.html
+scripts/review_analytics.py → docs/weekly/
+scripts/generate_index.py → index.html and catalog.html
 archive/madden-26/ → historical snapshot, isolated from current inputs
 ```
 
@@ -63,10 +74,14 @@ See [AGENTS.md](AGENTS.md) for module responsibilities, data contracts, rollover
 
    Validation does not change active files. `MEGA_users.csv` is maintained separately from the NeonSportz ZIPs; it preserves approved GM labels and raw exported usernames and is checked against `MEGA_teams.csv.userName`. A blank username is valid when the team export contains a blank username. After reviewing the reported season/week, run the same command with `--activate`. It installs the canonical CSVs and matching metadata together. Leave `archive/madden-26/` unchanged.
 6. Run `python3 scripts/fetch_performance_evidence.py` to refresh completed-game statistics and required player histories directly from the public NeonSportz API. Incremental reuse is the default. Before any regular-season result, the command confirms the empty completed-game inventory with the API. Use `--full-refresh` for a complete refetch or historical box-score corrections. The command validates the entire snapshot before replacing the compact `data/performance_evidence/manifest.json` and `snapshot.tar.gz` inputs (expanded JSON stays in ignored `.cache/`); it needs no browser or login. See the [performance input contract](spec/force_win_exclusion.md). This validates participation, totals and trade attribution before excluding Force Wins; raw official results remain intact. Run `python3 scripts/run_all.py` from the repository root. The runner stages calculations, validates SoS and required outputs, then publishes the complete generated set. Inspect the refreshed dashboards.
+
+   **Editorial step before publication.** Continue at section 2 of the [MEGA sync and editorial prompt](analytics_ui/ARTICLE.md). Run `node scripts/weekly_pitch.cjs`, write missing columns for the last complete issue, then run `python3 scripts/check.py --site` and, once an issue exists, `node scripts/tests/review_portal.cjs --site`. Include `analytics_ui/article.js` with the refresh when changed. An in-progress week updates live data only.
 7. Commit the updated inputs and intended generated results on a feature branch, then push the branch to Git. Review the staged files before committing. The full build manifests, browser data manifest, existing published results, and generated pages belong to the publication. The registered publication output families are explicitly versionable; the artifact registry defines which generated files belong in the site. See the publication policy below.
 8. Open a pull request, review the changes and checks, then **merge the pull request into `master`**. GitHub Pages publishes this repository from `master`, path `/`; pushing a feature branch alone does not update the live site. Verify the Pages configuration if hosting changes.
 9. Wait for the GitHub Pages build **and deployment** for the merged commit to succeed. A successful build with a queued or waiting deployment is not a live update. Inspect failures and report any external blocker instead of claiming completion.
-10. Open the public landing page and the active season’s SoS page after deployment. Verify the displayed stage, week, update date, and representative schedules or standings against the local build. When regular-season results exist, also verify the [public playoff table](https://lespaui.github.io/mega_league/docs/playoff_race_table.html). Verify the live metadata snapshot ID matches the local import. If caching is suspected, use a commit-specific query parameter and check again. Report the live link and verification result; if deployment is still pending, say so explicitly.
+10. Open the public landing page and the active season’s SoS page after deployment. Verify the last completed issue and its headline separately from the live stage, week, update date and representative schedules or standings. When regular-season results exist, also verify the [public playoff table](https://lespaui.github.io/mega_league/docs/playoff_race_table.html). Verify the live metadata snapshot ID matches the local import. If caching is suspected, use a commit-specific query parameter and check again. Report the live link and verification result; if deployment is still pending, say so explicitly.
+
+For a newly authored issue, finish the league publication with the [NeonSportz announcement](analytics_ui/ARTICLE.md#6-анонс-в-neonsportz-после-публикации) after step 10. Run `node scripts/weekly_announcement.cjs` to verify the deployed issue and generate the cover and copy. The sync agent uses Yab to post once per season and issue. Skip announcements for stats-only and website-only updates.
 
 For an ordinary request to refresh NeonSportz data and push/publish the update, complete steps 1–10, including the PR merge and live verification. Stop at a feature branch only when the user explicitly requests branch-only or PR-only delivery. Documentation alone does not authorize running the workflow.
 
@@ -76,7 +91,7 @@ For an ordinary request to refresh NeonSportz data and push/publish the update, 
 2. Inspect the new schema and actual season/week indices. Madden **27** is the game edition; it does not determine the franchise draft year or CSV `seasonIndex`.
 3. Review the validated cycle metadata before running calculations. Runners accept the zero-based CSV `--season-index`; ELO artifact names use a one-based display season internally. `--start-row` is deprecated and ignored. Keep the ELO source week distinct from the export week.
 4. Run the appropriate pipeline. The first run after import should be `python3 scripts/run_all.py`; it stages stats, ELO and rankings SoS, playoff reports, roster rankings, browser data, and navigation together. Stats-only and playoff-only runs require a completed full-build manifest for the same input snapshot.
-5. `python3 scripts/generate_index.py` renders the root landing page only. It reads `docs/site_manifest.json` and links an artifact-backed page only when its files match `output/build_manifest.json` for the active snapshot. With missing core exports it shows an awaiting-data message.
+5. `python3 scripts/generate_index.py` renders the landing page and catalog using the existing publication. It reads `docs/site_manifest.json` and links an artifact-backed page only when its files match `output/build_manifest.json` for the active snapshot. With missing core exports it shows an awaiting-data message.
 6. Serve the repository root with `python3 -m http.server 8000` and open [the local site](http://localhost:8000/index.html). Root CSV and output paths are part of the frontend contract.
 
 Pipeline commands after the import and season review:

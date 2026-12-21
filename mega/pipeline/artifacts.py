@@ -60,6 +60,8 @@ TASK_OUTPUTS: dict[str, tuple[str, ...]] = {
         "docs/data/ranked_sos_by_conference_season{season}.csv",
         "docs/data/data_manifest.json",
     ),
+    "weekly": ("docs/weekly/data.js", "docs/weekly/home.html", "docs/weekly/reports/race.js",
+               "docs/weekly/history.html", "catalog.html"),
     "index": ("index.html",),
 }
 
@@ -102,6 +104,8 @@ BROWSER_DATA: dict[str, BrowserDataArtifact] = {
 }
 
 _DYNAMIC_OWNED_PATHS = (
+    re.compile(r"docs/weekly/(?:[a-z]+\.html|details/[a-z]+/index\.html|teams/[a-z0-9]+\.png|portraits/[0-9a-f]{24}\.(?:jpg|png)|reports/[a-z0-9_.-]+\.(?:html|js))\Z"),
+    re.compile(r"docs/weekly/snapshots/Madden [0-9]+/season-\d+/stage-\d+/week-\d+/[a-f0-9]+\.snapshot\.json\Z"),
     re.compile(r"output/sos/season\d+_elo\.(?:csv|json)\Z"),
     re.compile(r"output/schedules/season\d+/all_schedules\.json\Z"),
     re.compile(r"output/team_rosters/[^/]+\.csv\Z"),
@@ -150,7 +154,7 @@ def is_owned_artifact(relative: str | Path) -> bool:
 def clear_owned_artifacts(root: Path) -> None:
     """Remove generated site files from a staging copy, preserving maintained source."""
     root = Path(root)
-    for relative in GENERATED_DOC_PAGES | {"index.html", "docs/data/build_manifest.json"}:
+    for relative in GENERATED_DOC_PAGES | {"index.html", "catalog.html", "docs/data/build_manifest.json"}:
         path = root / relative
         if path.is_file():
             path.unlink()

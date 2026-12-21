@@ -16,9 +16,12 @@ class _Assets(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.references = []
+        self.base = None
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
+        if tag == "base":
+            self.base = values.get("href")
         attribute = "href" if tag in {"a", "link"} else "src"
         if tag in {"a", "link", "script", "img", "iframe", "source"} and values.get(attribute):
             self.references.append(values[attribute])
@@ -91,6 +94,9 @@ def validate_site(root: Path, *, context: CycleContext | None = None) -> list[st
             errors.append(f"Invalid rankings publication: {exc}")
 
     pending = [root / "index.html"]
+    if "weekly" in build.get("taskIds", []):
+        pending.extend(root / name for name in artifacts
+                       if name == "catalog.html" or re.fullmatch(r"docs/weekly/[a-z]+\.html", name))
     for entry in inventory["pages"]:
         if entry.get("feature") and entry["feature"] not in context.enabled_features:
             continue
@@ -125,15 +131,18 @@ def validate_site(root: Path, *, context: CycleContext | None = None) -> list[st
             continue
         source = path.read_text(encoding="utf-8")
         references = []
+        parent = path.parent
         if path.suffix == ".html":
             parser = _Assets()
             parser.feed(source)
+            if parser.base:
+                parent = (parent / parser.base).resolve()
             references.extend(parser.references)
         if path.suffix in {".html", ".js"}:
             references.extend(_module_imports(source))
         for reference in references:
             try:
-                target = _local_path(root, path.parent, reference)
+                target = _local_path(root, parent, reference)
             except ValueError as exc:
                 errors.append(f"{path.relative_to(root)}: {exc}")
                 continue

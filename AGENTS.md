@@ -62,6 +62,8 @@ Reusable references: `Formula.md`, `spec/`, `scripts/README.md`, `docs/README.md
 
 The user-maintained [export and update workflow](README.md#export-and-update-workflow) is the standard refresh procedure: request **Basic Info** and **Stats** at `https://neonsportz.com/leagues/MEGA/export`, delivered to **lespaul1488@gmail.com**; download the ZIP attachments from both emails, extract the CSVs into the repository root, run and verify the configured pipelines, commit and push a feature branch, then open and merge its pull request. Documenting this procedure does not itself request an export, email access, or Git publication; perform those actions when the user asks to execute the workflow.
 
+For every league data refresh, execute the [sync and editorial prompt](analytics_ui/ARTICLE.md) as part of the README workflow. After step 6, start at prompt section 2 without requesting another export. Write missing MEGA Weekly columns for the latest fully played regular-season week before publication. Keep the existing issue during partial weeks. The offline build alone does not author articles.
+
 ### Prefer Codex plugins over browser automation
 
 - Use connected Codex plugins first for external services. For export emails, use the Gmail plugin to search/read the messages and retrieve supported attachments; do not open Gmail in Yab when the plugin can perform the operation.
@@ -134,3 +136,5 @@ Playwright config serves port 8000 with a single Chromium project. Avoid serving
 - Report completion with the verified public URL and merged commit/PR. If external deployment or authentication prevents completion, state what remains pending. Preserve the existing six known cap-test failures separately from new failures.
 
 Keep commits short and descriptive. Follow the repository's `mega-<feature>-<short-id>` branch naming convention when a branch is needed. Never commit fresh exports or generated results into the historical archive. For the current repository-root hosting model, keep `output/build_manifest.json`, `docs/data/build_manifest.json`, and `docs/data/data_manifest.json` with the generated publication they describe. Existing tracked outputs remain versioned; add new generated outputs only when their registered artifact paths are required by the site. Temporary builds, logs, test reports, and optional research output remain ignored. Do not commit/push unless the user requests it. Update current documentation when changing entry points or data contracts; older instructions under `archive/` are historical only.
+
+For a league refresh with publication of a new complete MEGA Weekly issue, follow section 6 of `analytics_ui/ARTICLE.md` after live verification. Use Yab for the authorized NeonSportz announcement and check for duplicates. Respect website-only requests. Never post for a partial-week stats update.

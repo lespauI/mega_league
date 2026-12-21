@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Распределение приёмов и выносов</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="../../../docs/shared/data.js"></script><script src="datasets.js"></script><script src="../../../analytics_ui/report-data.js"></script>
+  <script src="../../../docs/shared/metrics.js"></script>
+  <script src="../../../docs/shared/charts.js"></script>
+  <link rel="stylesheet" href="../../../docs/shared/league.css">
+  <link rel="stylesheet" href="../../../docs/shared/charts.css">
+  <script>
+    const { drawScatter, loadCsv, clear, period } = MegaCharts;
+
+    const charts = [
+      { xKey: 'wr1_share', yKey: 'win_pct' },
+      { xKey: 'te_target_share', yKey: 'win_pct' },
+      { xKey: 'rb_target_share', yKey: 'win_pct' },
+      { xKey: 'pass_concentration', yKey: 'win_pct' },
+      { xKey: 'rb1_share', yKey: 'win_pct' },
+      { xKey: 'top3_share', yKey: 'win_pct' },
+      { xKey: 'pass_concentration', yKey: 'rush_concentration' },
+      { xKey: 'wr_target_share', yKey: 'te_target_share' },
+      { xKey: 'wr1_share', yKey: 'top3_share' },
+      { xKey: 'rb1_share', yKey: 'rb2_share' },
+      { xKey: 'wr1_share', yKey: 'pass_int_pct' },
+      { xKey: 'rb1_share', yKey: 'rush_broken_tackle_rate' },
+      { xKey: 'pass_concentration', yKey: 'sack_rate' },
+      { xKey: 'te_target_share', yKey: 'sack_rate' },
+      { xKey: 'top3_share', yKey: 'yds_per_play' },
+      { xKey: 'rush_concentration', yKey: 'rush_yds_per_att' },
+      { xKey: 'wr1_share', yKey: 'qb_rating' },
+      { xKey: 'rb_target_share', yKey: 'pass_yds_per_att' },
+      { xKey: 'pass_concentration', yKey: 'explosive_plays_per_game' },
+      { xKey: 'rush_concentration', yKey: 'total_turnovers' },
+      { xKey: 'wr_target_share', yKey: 'pass_td_pct' },
+      { xKey: 'te_target_share', yKey: 'pass_comp_pct' },
+      { xKey: 'top3_share', yKey: 'turnover_diff' },
+      { xKey: 'rb1_share', yKey: 'rush_td_pct' },
+      { xKey: 'pass_concentration', yKey: 'drop_rate' },
+      { xKey: 'rb_target_share', yKey: 'rec_yac_pct' },
+    ];
+
+    async function loadData() {
+      const [usage, stats] = await Promise.all([loadCsv('player_usage'), loadCsv('team_stats')]);
+      const byTeam = new Map(stats.map(row => [row.team, row]));
+      const rows = usage.map(row => {
+        const teamStats = byTeam.get(row.team);
+        return {
+          ...row,
+          ...teamStats,
+          performance_games: row.team_games ?? teamStats?.performance_games,
+          rec_catches: row.total_catches ?? teamStats?.rec_catches,
+          rush_att: row.rushing_attempts ?? teamStats?.rush_att,
+        };
+      });
+      const shares = rows.map(row => MegaMetrics.value(row, 'wr1_share'))
+        .filter(share => share !== null).sort((a, b) => b - a);
+      for (const row of rows) {
+        const share = MegaMetrics.value(row, 'wr1_share');
+        row.catchShareRank = share === null ? null : shares.indexOf(share) + 1;
+        row.catchShareSample = shares.length;
+      }
+      return rows;
+    }
+
+    function updateCatchLeaders(rows) {
+      const table = d3.select('#catch-leaders');
+      table.selectAll('tr').remove();
+      const sorted = [...rows].sort((a, b) => (a.catchShareRank ?? Infinity) - (b.catchShareRank ?? Infinity));
+      for (const row of sorted) {
+        const item = table.append('tr');
+        item.append('th').attr('scope', 'row').text(row.team);
+        item.append('td').text(MegaMetrics.catchLeader(row, row.rec_catches));
+        item.append('td').text(MegaMetrics.format('wr1_share', MegaMetrics.value(row, 'wr1_share')));
+        item.append('td').text(row.catchShareRank === null ? '—' : `№${row.catchShareRank} из ${row.catchShareSample}`);
+        item.append('td').text(row.performance_games ?? '—');
+      }
+    }
+
+    function usageDetails(row) {
+      const details = [`Лидер по приёмам: ${MegaMetrics.catchLeader(row, row.rec_catches)}`];
+      if (row.catchShareRank !== null) details.push(`Место по доле приёмов: №${row.catchShareRank} из ${row.catchShareSample} команд лиги`);
+      if (row.rb1_name) {
+        details.push(`Лидер по выносам: ${[row.rb1_position, row.rb1_name].filter(Boolean).join(' ')} · ${row.rb1_rushes} из ${row.rush_att} попыток`);
+      }
+      return details;
+    }
+
+    async function render() {
+      const root = d3.select('#root');
+      try {
+        const allRows = await loadData();
+        document.querySelector('#chart-period').textContent = await period();
+        const select = document.querySelector('#conf');
+        function redraw() {
+          clear(root);
+          const rows = allRows.filter(row => select.value === 'ALL' || row.conference?.toUpperCase() === select.value);
+          charts.forEach(chart => drawScatter(root, rows, { ...chart, extra: usageDetails }));
+          updateCatchLeaders(rows);
+        }
+        select.addEventListener('change', redraw);
+        redraw();
+      } catch (error) {
+        document.querySelector('#error').textContent = `Не удалось загрузить данные по игрокам: ${error.message}`;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', render);
+  </script>
+<script defer src="../../../analytics_ui/report-nav.js"></script><link rel="stylesheet" href="../../../analytics_ui/reports.css"></head>
+<body class="chart-page">
+
+  <p data-performance-summary role="status" class="chart-policy">Загружаем правила учёта статистики…</p>
+  <main class="container">
+    <h1>Распределение приёмов и выносов</h1>
+    <p id="chart-period" class="subtitle"></p>
+    <p class="subtitle">Доли рассчитаны от всех приёмов или выносов команды с начала сезона. В список лидеров входят игроки любой позиции с пятью приёмами или десятью выносами соответственно.</p>
+    <div class="controls">
+      <label for="conf">Конференция</label>
+      <select id="conf">
+        <option value="ALL">Все конференции</option>
+        <option value="AFC">Только AFC</option>
+        <option value="NFC">Только NFC</option>
+      </select>
+    </div>
+    <p id="error" role="alert"></p>
+    <details class="chart-help">
+      <summary>Лидеры команд по приёмам</summary>
+      <div class="chart-table-scroll" tabindex="0" role="region" aria-label="Таблица лидеров по приёмам">
+        <table class="chart-table">
+          <thead><tr><th scope="col">Команда</th><th scope="col">Лидер по приёмам</th><th scope="col">Доля приёмов</th><th scope="col">Место в лиге по доле</th><th scope="col">Учтено игр</th></tr></thead>
+          <tbody id="catch-leaders"></tbody>
+        </table>
+      </div>
+    </details>
+    <div id="root"></div>
+  </main>
+</body>
+</html>
