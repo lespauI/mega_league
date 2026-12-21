@@ -56,6 +56,16 @@ test.describe('Current-cycle publication', () => {
     await page.goto('/index.html');
     const active = await page.evaluate(() => (window as any).MEGA?.rooting.games.length);
     test.skip(!active || !await page.locator('#issue').count(), 'No upcoming games or completed issue');
+    await expect(page.locator('#leverage')).toHaveCount(0);
+    const featured = await page.evaluate(() => !!(window as any).MEGA.watch);
+    await expect(page.locator('.swing-row')).toHaveCount(featured ? 2 : 0);
+    if (featured) {
+      await page.locator('#watch a[href$="#leverage"]').click();
+    } else {
+      await page.goto('/docs/weekly/playoffs.html#leverage');
+    }
+    await expect(page).toHaveURL(/playoffs\.html.*#leverage$/);
+    await expect(page.locator('.rail a[href="#leverage"]')).toHaveAttribute('aria-current', 'location');
     const chart = page.locator('#leverage');
     await expect(chart.locator('.swing-row')).toHaveCount(32);
     for (const width of [1440, 320]) {
