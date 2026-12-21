@@ -24,12 +24,9 @@ figcaption{border-top:2px solid;padding-top:20px}
 .honors .person{font-size:clamp(15px,1.15vw,19px);grid-template-columns:22% 1fr auto}
 .honors .person strong{font-size:1.3em}
 .watch h2{margin:.25em 0;font-size:clamp(32px,3vw,48px)}
-.swing b{white-space:nowrap}
-.swing .line{font-size:clamp(16px,1.7vw,25px)}
 #copytext{margin-bottom:1em}
 @media(max-width:1100px){
-  .watch{display:block}
-  figure,.swing{margin-top:24px}
+  figure{margin-top:24px}
   .honors{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 }
@@ -46,7 +43,6 @@ figcaption{border-top:2px solid;padding-top:20px}
   .plot-window{overflow-x:auto}
   .distribution.dense{min-width:calc(var(--count)*22px)}
   .key{font-size:13px;gap:6px}
-  .swing .line{font-size:14px}
   #period{display:grid;grid-template-columns:1fr auto}
   #period span{grid-row:2}
   #issue{grid-column:2;grid-row:1/3;font-size:14px}
@@ -88,7 +84,6 @@ figcaption span {font:400 15px Golos;color:var(--muted)}
 .honors>div {border-top:1px solid var(--rule)}
 .honors>div:last-child h3 {color:var(--red)}
 .watch {border-block:3px double var(--ink);padding:30px 0}
-.swing b {font-family:Oswald,sans-serif}
 @media(min-width:701px) and (max-width:1080px){
   .artwork {min-height:310px}
   .cutout {height:auto;width:125%;right:-28%;bottom:0}
@@ -125,4 +120,59 @@ figcaption span {font:400 15px Golos;color:var(--muted)}
   .artwork:not(.generated) .cutout {height:123%;right:-6%}
   .distribution.dense {min-width:calc(var(--count)*28px)}
   .distribution.dense img {max-width:24px}
+}
+
+/* Playoff odds. The field between the two gutters is always 0–100%. */
+.swing {
+  --gutter:4.7em;--size:2.25em;--radius:.36em;
+  font:700 clamp(15px,1.52vw,22px)/1.2 Oswald,sans-serif;
+}
+.swing figcaption {border:0;gap:1em;padding:1.3em 0 1em}
+.swing h2 {max-width:22em;margin-top:.25em;text-wrap:balance}
+.swing .loss {color:#b94a05}
+.swing .win {color:#006ab1}
+.swing-key {width:min(100%,410px);margin-inline:auto;flex:none;display:flex;justify-content:space-between;flex-wrap:wrap}
+.swing-key span {font:700 clamp(13px,1.35vw,19px) Oswald,sans-serif;text-align:center;flex:1;color:var(--ink)}
+.swing-key div {position:relative;width:66.67%;margin:0 auto;height:2.3em;--now:50%;--club:#0d2f55}
+.swing-key .left {--end:0%}
+.swing-key .right {--end:100%}
+.swing-key .badge {position:absolute;inset:0;background:center/3.5em auto no-repeat url(mega-league.png);clip-path:ellipse(1.42em .92em)}
+.swing-group {position:relative;border-top:1px solid var(--rule);padding-block:.6em}
+.swing-group h3 {position:absolute;border-top:3px solid;top:-2px;padding-top:.29em;font-size:1.2em;letter-spacing:0}
+.swing-axis,.swing-field {position:relative;margin-inline:var(--gutter)}
+.swing-axis {height:1.55em}
+.swing-axis span {position:absolute;transform:translateX(-50%);font:700 .75em Golos,sans-serif;color:var(--muted)}
+.swing-field {
+  background:linear-gradient(to right,#1b191615 1px,transparent 1px) 0 0/25% 100%;
+  box-shadow:inset -1px 0 #1b191615;
+}
+.swing-row {position:relative;display:block;height:var(--size)}
+.swing-row .logo,.swing-key .badge {pointer-events:none}
+.swing-row .logo {position:absolute;left:var(--now);top:50%;transform:translate(-50%,-50%);width:var(--size);height:var(--size);filter:drop-shadow(0 0 1px var(--paper))}
+.wing {position:absolute;inset:0;font-style:normal}
+.wing::before,.wing::after {content:"";position:absolute;top:50%;height:calc(2 * var(--radius))}
+.wing::before {width:100%;transform:translateY(-50%);background:var(--club);clip-path:polygon(var(--end) 0,var(--now) 50%,var(--end) 100%)}
+.wing::after {left:var(--end);transform:translate(-50%,-50%);box-sizing:border-box;aspect-ratio:1;border:2px solid var(--club);border-radius:50%;background:var(--paper)}
+/* Give the crest room even when both estimates land under it. */
+.wing b,.swing-row .idle {position:absolute;top:50%;white-space:nowrap;transform:translateY(-50%)}
+.wing.left b {right:calc(100% - min(var(--end) - .65em,var(--now) - var(--size) / 2 - .1em))}
+.wing.right b {left:max(var(--end) + .65em,var(--now) + var(--size) / 2 + .1em)}
+.swing-row .idle {color:var(--muted);font:400 .8em Golos,sans-serif;max-width:calc(50% + 3.8em);white-space:normal}
+.idle.left {right:calc(100% - var(--now) + 1.65em)}
+.idle.right {left:calc(var(--now) + 1.65em)}
+.swing-row:is(:hover,:focus-visible) {background:#0b294509}
+.swing-tip {display:none;position:absolute;z-index:1;bottom:100%;left:clamp(-3rem,var(--now) - 7rem,100% - 11rem);width:14rem;text-align:center;background:var(--ink);color:var(--paper);font:700 14px/1.35 Golos,sans-serif;padding:6px;pointer-events:none}
+.swing-row:is(:hover,:focus-visible) .swing-tip {display:block}
+.swing small {font:400 14px/1.45 Golos,sans-serif;border-top:1px solid var(--rule);padding-top:12px}
+.watch .swing-field {margin-top:1em}
+.watch .more+.more {margin-left:1em}
+.watch .swing-row {height:3.4em}
+@media(max-width:900px){
+  .swing figcaption {display:block}
+  .swing h2 {font-size:clamp(24px,8vw,30px)}
+  .swing-key {margin-top:1em}
+  .swing-key span {font-size:clamp(13px,3.8vw,18px)}
+  .watch {display:block}
+  .watch p {max-width:none}
+  .watch .swing-field {margin-top:.25em}
 }
