@@ -92,20 +92,64 @@
       }).join('')}
     </div>`).join('')}</div><small class="method">Шансы на плей-офф по дивизионам. Чем темнее синий, тем выше вероятность. Выберите команду, чтобы посмотреть расклад в конференции.</small>`;
   }
+  function chance(p) {
+    if(p>0 && p<.001)return '<0,1%';
+    if(p<1 && p>.999)return '>99,9%';
+    return pct(p).replace(',0%', '%');
+  }
+
+  function swingRow({team,playoffProbability:current}) {
+    const {games,weekIndex}=MEGA.rooting;
+    const game=games.find(g=>g.home===team || g.away===team);
+    const home=game?.home===team;
+    const win=game?.outcomes[home?'H':'A'].teams[team];
+    const loss=game?.outcomes[home?'A':'H'].teams[team];
+    const opponent=game && (home?game.away:game.home);
+    const detail=team+' · '+chance(current)+(opponent?' · против '+opponent:'');
+    let description,marks;
+    const status=MEGA.playoffProbabilities[team];
+    // A unanimous sample alone does not establish mathematical certainty.
+    const decided=status.clinched===true?'В плей-офф':status.eliminated===true?'Выбыли':null;
+    if(!decided && loss?.reliable && win?.reliable){
+      description='при поражении '+chance(loss.playoffProbability)+', при победе '+chance(win.playoffProbability);
+      // The estimates can coincide or reverse. Keep each label with its own outcome.
+      const ends=[['loss',loss.playoffProbability],['win',win.playoffProbability]].sort((a,b)=>a[1]-b[1]);
+      marks=ends.map(([kind,p],i)=>`<i class="wing ${i?'right':'left'} ${kind}" style="--end:${p*100}%">
+        <b>${esc(chance(p))}</b></i>`).join('');
+    }else{
+      const played=MEGA.allplay.rows.some(r=>r.weekIndex===weekIndex && r.team===team && (r.forceWin || r.teamScore!=null));
+      description=decided || (game?'Мало симуляций':played?'Матч сыгран':'Нет игры');
+      marks=`<span class="idle ${current>.5?'left':'right'}">${esc(chance(current))} · ${description}</span>`;
+    }
+    const url=route('playoffs',team)+(game?'&game='+game.id:'')+'#odds';
+    return `<a href="${url}" class="swing-row" aria-label="${esc(detail+' · '+description)}"
+      style="--now:${current*100}%;--club:${club(team).primary}">
+      ${marks}${logo(team)}<span class="swing-tip">${esc(detail)}</span></a>`;
+  }
+
   function watch() {
-    if(!MEGA.watch || issue.weekIndex!==MEGA.weekly.weekIndex) return '';
-    const g=MEGA.rooting.games.find(x=>x.id===MEGA.watch.id);
-    const teams=[g.home,g.away];
-    return `<section class="watch" id="watch"><div><b class="rubric">Неделя ${g.weekIndex+1} · главный матч среди оставшихся</b>
+    const {teams,games,weekIndex,seasonNumber,simulation}=MEGA.rooting;
+    if(!games.length || issue.weekIndex!==MEGA.weekly.weekIndex)return '';
+    const g=games.find(x=>x.id===MEGA.watch?.id);
+    const key=`<div class="swing-key"><span class="loss">При поражении</span><span>Сейчас</span><span class="win">При победе</span>
+      <div aria-hidden="true"><i class="wing left"></i><i class="wing right"></i><i class="badge"></i></div></div>`;
+    const featured=g?`<section class="watch" id="watch"><div><b class="rubric">Неделя ${g.weekIndex+1} · главный матч среди оставшихся</b>
       <h2>${MegaUI.teamLink(g.home)} — ${MegaUI.teamLink(g.away)}</h2>
-      <p>Победа вместо поражения меняет шансы ${g.home} на ${num(MEGA.watch.changes[0]*100)} п. п., а ${g.away} — на ${num(MEGA.watch.changes[1]*100)} п. п. Это самый большой суммарный сдвиг среди оставшихся матчей тура.</p>
-      <a class="more" href="${route('playoffs',g.home)}&game=${g.id}#odds">Цена каждого матча →</a></div>
-      <div class="swing"><small>Шансы на плей-офф при поражении и победе</small>
-      ${teams.map((n,i)=>{
-        const win=g.outcomes[i?'A':'H'].teams[n].playoffProbability;
-        const loss=g.outcomes[i?'H':'A'].teams[n].playoffProbability;
-        return `<div class="line"><span>${logo(n)} ${n}</span><b>${pct(loss)} → ${pct(win)}</b><i class="range" style="--lo:${100*Math.min(win,loss)}%;--hi:${100*Math.max(win,loss)}%"></i></div>`;
-      }).join('')}</div></section>`;
+      <p>Разница между победой и поражением для ${g.home} составляет ${num(MEGA.watch.changes[0]*100)}&nbsp;п.&nbsp;п., для ${g.away} — ${num(MEGA.watch.changes[1]*100)}&nbsp;п.&nbsp;п. Ни один другой матч до конца тура не повлияет на шансы обеих команд выйти в плей-офф так сильно.</p>
+      <a class="more" href="${route('playoffs',g.home)}&game=${g.id}#odds">Цена матча →</a><a class="more" href="#leverage">Все команды ↓</a></div>
+      <div class="swing">${key}<div class="swing-field">
+        ${[g.home,g.away].map(name=>swingRow(teams.find(t=>t.team===name))).join('')}
+      </div></div></section>`:'';
+    return featured+`<figure class="swing" id="leverage">
+      <figcaption><div><b class="rubric">MEGA · Сезон ${seasonNumber} · Неделя ${weekIndex+1}</b>
+        <h2>Шансы на плей-офф при поражении и победе</h2></div>${key}</figcaption>
+      ${['AFC','NFC'].map(conf=>`<div class="swing-group">
+        <h3 data-conf="${conf}">${conf}</h3>
+        <div class="swing-axis" aria-hidden="true">${[0,25,50,75,100].map(p=>`<span style="left:${p}%">${p}%</span>`).join('')}</div>
+        <div class="swing-field">${teams.filter(t=>t.conference===conf)
+          .sort((a,b)=>b.playoffProbability-a.playoffProbability).map(swingRow).join('')}</div></div>`).join('')}
+      <small>Логотип показывает текущий шанс на плей-офф. Чем длиннее линия, тем сильнее влияет исход матча. Расчёт по ${Magazine.textNum(simulation.sampleSize)} симуляциям.</small>
+    </figure>`;
   }
   function numbers(awards,edition) {
     const labels={sacks:'Сэки',turnovers:'Потери', 'best-game':'Разница в счёте'};

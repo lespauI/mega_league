@@ -52,6 +52,54 @@ test.describe('Current-cycle publication', () => {
     await expect(strength).toHaveText(history.relative);
   });
 
+  test('weekly playoff chart anchors logos and outcomes to the same probability scale', async ({ page }) => {
+    await page.goto('/index.html');
+    const active = await page.evaluate(() => (window as any).MEGA?.rooting.games.length);
+    test.skip(!active || !await page.locator('#issue').count(), 'No upcoming games or completed issue');
+    const chart = page.locator('#leverage');
+    await expect(chart.locator('.swing-row')).toHaveCount(32);
+    for (const width of [1440, 320]) {
+      await page.setViewportSize({width, height: 800});
+      const errors = await chart.evaluate(async figure => {
+        await document.fonts.ready;
+        const {rooting, teams, playoffProbabilities} = (window as any).MEGA;
+        return rooting.teams.flatMap(({team, playoffProbability}: any) => {
+          const code = teams.find((t: any) => t.names[0] === team).code;
+          const row = figure.querySelector<HTMLAnchorElement>(`a[href*="?team=${code}&"]`)!;
+          const bounds = row.getBoundingClientRect();
+          const logo = row.querySelector('img')!.getBoundingClientRect();
+          const x = (logo.left + logo.width / 2 - bounds.left) / bounds.width;
+          if (Math.abs(x - playoffProbability) > .001) return [team + ' current'];
+          for (const label of row.querySelectorAll('b,.idle')) {
+            const box = label.getBoundingClientRect();
+            if (box.left < 0 || box.right > innerWidth || (box.left < logo.right && box.right > logo.left))
+              return [team + ' label'];
+          }
+          const game = rooting.games.find((g: any) => [g.home, g.away].includes(team));
+          const status = playoffProbabilities[team];
+          if (!game || status.clinched || status.eliminated ||
+              !game.outcomes.H.teams[team].reliable || !game.outcomes.A.teams[team].reliable)
+            return row.querySelector('.idle') && !row.querySelector('.wing') ? [] : [team + ' idle'];
+          if (new URL(row.href).searchParams.get('game') !== String(game.id)) return [team + ' game'];
+          for (const side of ['home','away']) {
+            const result = game.outcomes[side === 'home' ? 'H' : 'A'].teams[team];
+            const kind = team === game[side] ? 'win' : 'loss';
+            const mark = row.querySelector<HTMLElement>('.' + kind);
+            const value = parseFloat(mark?.style.getPropertyValue('--end') || '') / 100;
+            if (!Number.isFinite(value) || Math.abs(value - result.playoffProbability) > 1e-8)
+              return [team + ' ' + kind];
+          }
+          return [];
+        });
+      });
+      expect(errors).toEqual([]);
+    }
+    const match = chart.locator('a[href*="&game="]').first();
+    const id = new URL(await match.getAttribute('href')!, page.url()).searchParams.get('game')!;
+    await match.click();
+    await expect(page.locator('#game')).toHaveValue(id);
+  });
+
   test('home keeps roster rankings and opens the selected matchup, standings and schedule', async ({ page, request }) => {
     const metadata = await (await request.get('/docs/data/import_metadata.json')).json();
     await page.setViewportSize({ width: 360, height: 740 });
