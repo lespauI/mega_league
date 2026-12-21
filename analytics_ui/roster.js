@@ -181,7 +181,7 @@
 
   function draw(name) {
     current=club(name).code;
-    if(window.rosterHistory.modelVersion!==2 || last.source!==MEGA.power.snapshotId) {
+    if(window.rosterHistory.modelVersion!==3 || last.source!==MEGA.power.snapshotId) {
       main.innerHTML='<p role="alert">Срезы состава и текущего выпуска не совпадают.</p>';
       return;
     }

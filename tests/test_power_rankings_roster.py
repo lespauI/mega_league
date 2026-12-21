@@ -207,12 +207,13 @@ class HtmlReportIncludesSorterTests(unittest.TestCase):
             html = html_bytes.decode("utf-8")
 
         self.assertIn("FB не входит в оценку", html)
-        self.assertIn("Защита против выноса 10%", html)
+        self.assertIn("Пасовая атака 25% + Выносная атака 20% + Каверидж 20% + "
+                      "Пас-раш 20% + Защита против выноса 15%", html)
         self.assertIn("от 0% при 75 OVR до 10% при 85 OVR", html)
         # Lock the generated Russian report for this fixed fixture.
         self.assertEqual(
             hashlib.sha256(html_bytes).hexdigest(),
-            "3b31194662850f6324f673f381a3d4134a28907f123e1472c1164367ab24c34f",
+            "c338f7364eb78bceb9ebe2217fa7e91683c460a4d2dda7732439d412fb87b8c7",
         )
 
         # The roster power rankings page should include the simple

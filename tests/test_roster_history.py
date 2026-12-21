@@ -132,6 +132,6 @@ class RosterModelTests(unittest.TestCase):
         from mega.roster.scoring import DEFAULT_OVERALL_UNIT_WEIGHTS, UNIT_POSITION_WEIGHTS, compute_overall_score
 
         self.assertEqual(DEFAULT_OVERALL_UNIT_WEIGHTS,
-                         dict(off_pass=.30, off_run=.20, def_coverage=.25, pass_rush=.15, run_defense=.10))
+                         dict(off_pass=.25, off_run=.20, def_coverage=.20, pass_rush=.20, run_defense=.15))
         self.assertEqual(UNIT_POSITION_WEIGHTS["pass_rush"], dict(DE=.55, DT=.35, LB=.10))
-        self.assertAlmostEqual(compute_overall_score({k: 100 if k == "run_defense" else 0 for k in COLUMNS}), 10)
+        self.assertAlmostEqual(compute_overall_score({k: 100 if k == "run_defense" else 0 for k in COLUMNS}), 15)
