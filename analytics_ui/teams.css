@@ -1,3 +1,4 @@
+@import url('press-fonts.css');
 #profile,.identity,.summary,.legend,.unit,.bars,.scores,.games,.game,.peers,.style-row,.style-row>div {display:flex;align-items:center}
 #profile {border-bottom:2px solid;justify-content:space-between;padding:12px 0;gap:2vw}
 .identity {gap:1vw}
