@@ -37,6 +37,7 @@ class ComputeOverallScoreTests(unittest.TestCase):
             "off_run": 0.0,
             "def_coverage": 0.0,
             "pass_rush": 0.0,
+            "run_defense": 0.0,
         }
 
         score = prr.compute_overall_score(units)
@@ -205,10 +206,13 @@ class HtmlReportIncludesSorterTests(unittest.TestCase):
             html_bytes = out_path.read_bytes()
             html = html_bytes.decode("utf-8")
 
+        self.assertIn("FB не входит в оценку", html)
+        self.assertIn("Защита против выноса 10%", html)
+        self.assertIn("от 0% при 75 OVR до 10% при 85 OVR", html)
         # Lock the generated Russian report for this fixed fixture.
         self.assertEqual(
             hashlib.sha256(html_bytes).hexdigest(),
-            "d1f5cb9300c34ddb8c6fd5774d4401f04e5997ffcd13036adab38df97cf077ef",
+            "3b31194662850f6324f673f381a3d4134a28907f123e1472c1164367ab24c34f",
         )
 
         # The roster power rankings page should include the simple

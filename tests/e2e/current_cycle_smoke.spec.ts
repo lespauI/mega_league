@@ -13,7 +13,9 @@ test.describe('Current-cycle publication', () => {
       const code = (document.querySelector('#team') as HTMLSelectElement).value;
       const changes = points.map((p: any, i: number) => i ?
         Math.abs(p.teams[code].score - points[i-1].teams[code].score) : 0);
-      return {id: points.at(-1).source, count: points.length, jump: changes.findIndex((v: number) => v>=2)};
+      const {score, absolute} = points.at(-1).teams[code];
+      return {id: points.at(-1).source, count: points.length, jump: changes.findIndex((v: number) => v>=2),
+        relative: score.toFixed(1).replace('.', ','), absolute: absolute.toFixed(1).replace('.', ',')};
     });
     expect(history.id).toBe(meta.snapshotId);
     const points = page.locator('#timeline [data-point]');
@@ -25,11 +27,29 @@ test.describe('Current-cycle publication', () => {
     }
     await points.last().focus();
     await expect(points.last()).toHaveAttribute('aria-pressed', 'true');
-    await page.selectOption('#compare', {index: 1});
-    await expect(page.locator('.trace.peer').first()).toBeVisible();
+    const [peer] = await page.selectOption('#compare', {index: 1});
+    const strength = page.locator('.summary-row > div:nth-child(2) strong');
+    await expect(strength).toHaveText(history.relative);
+    await page.locator('[data-scale="absolute"]').click();
+    await expect(page).toHaveURL(/scale=absolute/);
+    await expect(strength).toHaveText(history.absolute);
+    await expect(page.locator('.factors > div')).toHaveCount(5);
+    await expect(points.last()).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#compare')).toHaveValue(peer);
+    // A flat SVG segment has zero bounding-box height even when stroked.
+    const peerSegments = page.locator('.trace.peer');
+    await expect(peerSegments).toHaveCount(history.count - 1);
+    await expect(page.locator('#timeline circle[r="4"]').first()).toBeVisible();
+    expect(await peerSegments.evaluateAll(paths => paths.every(path =>
+      (path as SVGPathElement).getTotalLength() > 0 && getComputedStyle(path).stroke !== 'none'
+    ))).toBe(true);
     await page.setViewportSize({width: 360, height: 740});
     await expect(page.locator('#timeline svg')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+    await page.reload();
+    await expect(strength).toHaveText(history.absolute);
+    await page.locator('[data-scale="relative"]').click();
+    await expect(strength).toHaveText(history.relative);
   });
 
   test('home keeps roster rankings and opens the selected matchup, standings and schedule', async ({ page, request }) => {

@@ -15,6 +15,7 @@ from typing import Any
 
 from mega.experiments import ASSET_DIR
 from mega.inputs.cycle import CycleContext
+from mega.roster.history import MODEL_VERSION as ROSTER_MODEL_VERSION
 from mega.inputs.elo import normalize_team_name
 from mega.inputs.games import is_active_regular_season_game, is_force_win
 
@@ -306,6 +307,7 @@ def build_snapshot(root: str | Path) -> dict:
     return {
         "feature": FEATURE,
         "schemaVersion": SCHEMA_VERSION,
+        "rosterModelVersion": ROSTER_MODEL_VERSION,
         "snapshotId": context.snapshot_id,
         "edition": context.edition,
         "seasonIndex": context.csv_season_index,
