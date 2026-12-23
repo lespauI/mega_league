@@ -276,11 +276,16 @@
   var signed=function(value){return value>0?"+":"";};
   var record=function(summary){return summary.wins+"-"+summary.losses+"-"+summary.ties;};
   var periodName=function(row){return row.period==="all"?"Все сезоны":row.period.replace("season_","Сезон ");};
-  var topTeam=function(row){return row.pointDiff>0?row.entityA.name:row.pointDiff<0?row.entityB.name:"обе команды";};
+  function latestResult(row,summary){
+    var streak=summary.currentStreak;
+    var winner=streak.result==="W"?row.entityA.name:row.entityB.name;
+    var draw=streak.result==="T";
+    if(streak.count===1)return {label:"Последний матч",value:draw?"ничья":"победа "+winner};
+    return {label:draw?"Ничьи подряд":"Победы подряд",value:draw?String(streak.count):winner+" · "+streak.count};
+  }
   function renderHeader(){
     byId("snapshot").innerHTML="СЕЗОН "+safe(report.seasonNumber)+" / НЕДЕЛЯ "+safe(report.completedThroughWeek)+"<small>"+report.summary.includedGames+" матчей в истории · снимок "+safe(report.snapshotId)+"</small>";
     byId("cycle-strip").innerHTML="<span>Сезон "+safe(report.seasonNumber)+" · завершено по неделе "+safe(report.completedThroughWeek)+"</span><span>· "+report.summary.activeSeasonGames+" актуальных матчей в срезе</span>";
-    byId("lead-summary").textContent="Самая полная история пары: "+selectedFeature.entityA.name+" и "+selectedFeature.entityB.name+" · "+selectedFeature.sampleSize+" игры · преимущество "+topTeam(selectedFeature)+".";
     byId("footer-snapshot").textContent="snapshotId "+report.snapshotId+" · weekIndex "+report.weekIndex;
   }
   function renderTrend(row){
@@ -328,16 +333,16 @@
     selectedFeature=row;
     var a=row.entityA.name,b=row.entityB.name;
     var leader=row.wins>row.losses?a:row.losses>row.wins?b:"равный баланс";
-    var title=leader==="равный баланс"?"Равная серия: "+a+" и "+b:leader+" впереди "+(leader===a?b:a)+" в серии";
+    var title=row.wins===row.losses?"Побед поровну у "+a+" и "+b:leader+" впереди по победам "+Math.max(row.wins,row.losses)+":"+Math.min(row.wins,row.losses);
     var biggest=row.largestWin&&row.largestWin.margin!==null?row.largestWin.winner+" "+row.largestWin.winnerScore+":"+row.largestWin.loserScore+" "+row.largestWin.loser:"нет побед";
     byId("page-title").textContent=title;
     byId("feature-title").textContent=a+" против "+b;
     byId("feature-kicker").textContent=row.type==="gm_pair"?"Подтверждённая история GM":"Очное противостояние";
-    byId("feature-period").textContent=periodName(row)+" · "+row.sampleSize+" игр";
+    byId("feature-period").textContent=periodName(row)+" · матчей: "+row.sampleSize;
     byId("faceoff").innerHTML=
-      '<div class="face-side">'+badge(row.type==="team_pair"?a:(row.timeline[0]||{}).teamForA,"medium")+'<div><span class="face-name">'+safe(a)+'</span><span class="face-record">'+row.wins+' побед · '+row.ties+' ничьих</span></div></div>'+
+      '<div class="face-side">'+badge(row.type==="team_pair"?a:(row.timeline[0]||{}).teamForA,"medium")+'<div><span class="face-name">'+safe(a)+'</span><span class="face-record">Побед: '+row.wins+' · Ничьих: '+row.ties+'</span></div></div>'+
       '<div class="series-score" aria-label="'+safe(record(row))+'"><span>'+row.wins+'</span><i>:</i><span>'+row.losses+'</span></div>'+
-      '<div class="face-side right">'+badge(row.type==="team_pair"?b:(row.timeline[0]||{}).teamForB,"medium")+'<div><span class="face-name">'+safe(b)+'</span><span class="face-record">'+row.losses+' побед · '+row.ties+' ничьих</span></div></div>';
+      '<div class="face-side right">'+badge(row.type==="team_pair"?b:(row.timeline[0]||{}).teamForB,"medium")+'<div><span class="face-name">'+safe(b)+'</span><span class="face-record">Побед: '+row.losses+' · Ничьих: '+row.ties+'</span></div></div>';
     var diff=row.pointDiff;
     byId("series-meta").innerHTML=
       '<span><strong>'+row.sampleSize+'</strong> встреч</span>'+
@@ -355,7 +360,8 @@
       '</div></div>';
     }).join("");
     renderTrend(row);
-    byId("lead-summary").textContent=row.sampleSize+" игры · "+record(row)+" по победам · разница "+signed(row.pointDiff)+row.pointDiff+" очков · последняя серия: "+leader+".";
+    var latest=latestResult(row,row);
+    byId("lead-summary").textContent="Матчей: "+row.sampleSize+" · Баланс "+a+": "+record(row)+" · Разница очков: "+signed(diff)+diff+" · "+latest.label+" — "+latest.value+".";
   }
   function renderResults(){
     var query=byId("search").value.trim().toLocaleLowerCase("ru-RU");
@@ -381,6 +387,7 @@
       var teamA=row.type==="team_pair"?row.entityA.name:((row.timeline[0]||{}).teamForA||"");
       var teamB=row.type==="team_pair"?row.entityB.name:((row.timeline[0]||{}).teamForB||"");
       var sub=row.type==="gm_pair"?(row.teamMatchups||[]).join(" · "):(row.divisionName||"разные дивизионы");
+      var latest=latestResult(row,summary);
       var diff=summary.pointDiff;
       var diffClass=diff>0?"advantage":diff<0?"disadvantage":"balanced";
       var label=row.type==="gm_pair"?"подтверждённые GM":"пары команд";
@@ -389,7 +396,8 @@
         '<span class="record-cell"><span class="result-value">'+safe(record(summary))+'</span><span class="result-label">'+summary.sampleSize+' игр</span></span>'+
         '<span class="margin-cell"><span class="result-value '+diffClass+'">'+signed(diff)+diff+'</span><span class="result-label">разница очков</span></span>'+
         '<span class="close-cell"><span class="result-value">'+summary.closeGames+'</span><span class="result-label">близких ≤'+report.summary.closeMargin+'</span></span>'+
-        '<span class="latest-cell"><span class="result-value">'+safe((summary.currentStreak||row.currentStreak).count?((summary.currentStreak||row.currentStreak).result==="W"?row.entityA.name:(summary.currentStreak||row.currentStreak).result==="L"?row.entityB.name:"ничья"):"-")+'</span><span class="result-label">последняя серия</span></span>'+
+        '<span class="latest-cell"><span class="result-value">'+safe(latest.value)+'</span><span class="result-label">'+latest.label+'</span></span>'+
+
         '<span class="row-arrow" aria-hidden="true">↗</span><span class="sr-only">'+safe(label)+'. Открыть график этой пары.</span></button>';
     }).join("");
     byId("results").querySelectorAll(".result-row").forEach(function(button){

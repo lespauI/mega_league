@@ -118,6 +118,18 @@ async function reviewNavigation(browser) {
     await page.waitForURL(u=>u.searchParams.get('team')==='CLE');
     await page.goto(home);
     assert.equal(await page.inputValue('#favorite-club'),'CLE');
+    await page.goto(url('analytics_ui/report.html')+'?detail=rivals&team=CLE&my=CLE');
+    const rivals=page.frameLocator('iframe');
+    const upset=await rivals.locator('#report-data').evaluate(el=>{
+      const pair=JSON.parse(el.textContent).rows.find(r=>r.type==='team_pair' && r.period==='all' &&
+        r.currentStreak.count===1 && ((r.wins<r.losses && r.timeline.at(-1).result==='W') ||
+        (r.wins>r.losses && r.timeline.at(-1).result==='L')));
+      if(pair)return {id:pair.id,winner:pair.wins<pair.losses?pair.entityA.name:pair.entityB.name};
+    });
+    if(upset){
+      await rivals.locator('.result-row[data-id="'+upset.id+'"]').click();
+      assert((await rivals.locator('#lead-summary').innerText()).includes('Последний матч — победа '+upset.winner+'.'));
+    }
     await page.goto(url('analytics_ui/report.html')+'?view=playoff_race.html&team=CLE&my=CLE');
     const report=page.frameLocator('iframe');
     await page.locator('.race-standings .team-cell').getByText('Rams',{exact:true}).click();
