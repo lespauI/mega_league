@@ -94,9 +94,9 @@ else window.MegaIssue = (() => {
           <text x="${x(i)}" y="${y(r.value)-13}" class="point" font-weight="bold">${n(r.value)}</text>
           ${r.team?`<image href="${MegaUI.src(r.team)}" x="${x(i)-22}" y="167" width="44" height="37"/>`:''}
           <text x="${x(i)}" y="223" font-size="15">${esc(r.label)}</text></g>`).join('')}</svg>`;
-    }else{
+    }else if(c.visual==='table'){
       content=rows.map(r=>`<div class="mw-row"><span>${label(r)}</span><b>${n(r.value)}</b></div>`).join('');
-    }
+    }else throw new Error('Неизвестный вид графика: '+c.visual);
     const title=`<h3>${c.visual==='field'&&rows.some(r=>r.parts)?logo(rows[0].team):''}${esc(c.title)}</h3>`;
     if(c.visual==='kicks')return title+content;
     if(['field','jerseys'].includes(c.visual))return title+content+`<p>${esc(c.note)}</p>`;
@@ -123,7 +123,7 @@ else window.MegaIssue = (() => {
     const index=week-1;
     const rubrics=editionRubrics(briefs);
     const stories=briefs.slice(0,rubrics.length);
-    const withPrices=index===MEGA.weekly.weekIndex && MEGA.rooting.games.length>0;
+    const withPrices=index===MEGA.weekly?.weekIndex && MEGA.rooting.games.length>0;
     const lead=`<article class="week-column"><div class="lead-story">${heading(a,'h1')}${paragraphs(a.paragraphs.slice(0,2))}
       ${a.paragraphs.length>2?`<details class="read-on"><summary>${esc(a.more||'Читать дальше')}</summary>${paragraphs(a.paragraphs.slice(2))}${link(a)}</details>`:link(a)}</div>
       ${a.twitchClip?`<div data-replay="${esc(a.twitchClip)}">${cover(a)}</div>`:cover(a)}${contents(stories,withPrices)}<div class="column-chart mw-visual">${chart(a.chart,index,team)}</div></article>`;

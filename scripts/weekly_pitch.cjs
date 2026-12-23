@@ -61,6 +61,15 @@ function main() {
   require('../analytics_ui/article.js');
   const data=window.MEGA;
   const state=issueState(data,meta,window.weeklyArticle.hasIssue);
+  const preview=process.argv.indexOf('--preview');
+  if(preview!==-1){
+    if(install)throw new Error('Предпросмотр и установка выполняются отдельно');
+    const file=process.argv[preview+1] || (state==='write' && editor.job(data).draft);
+    if(!file)throw new Error('Укажи путь к JSON пробного выпуска');
+    const draft=JSON.parse(require('node:fs').readFileSync(file,'utf8'));
+    if(draft.mode!=='проба' && state!=='write')throw new Error('Нет новой полной недели без выпуска');
+    return editor.preview(data,draft);
+  }
   if (install) {
     if (state!=='write') throw new Error('Нет новой полной недели без выпуска');
     return editor.install(data);
