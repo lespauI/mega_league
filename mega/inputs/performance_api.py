@@ -14,7 +14,7 @@ from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, urlopen
 
 from mega.inputs.cycle import CycleContext
-from mega.inputs.games import flag, is_regular_season_game
+from mega.inputs.games import apply_force_win_corrections, flag, is_regular_season_game
 from mega.inputs.evidence_bundle import evidence_source, pack_evidence
 from mega.stats.performance import COUNTS, MAXIMA, TEAM_YARDS, build_performance
 
@@ -88,6 +88,11 @@ def game_evidence(game, get, date):
     for key in ('homeScore', 'awayScore', 'weekIndex', 'gameId', 'stageIndex', 'seasonIndex', 'status'):
         if str(captured[key]) != game[key]:
             raise ValueError(f'API and export disagree on {key}: {game_id}; refresh the exports')
+    # Apply the same confirmed result to the API copy, keeping its original flag.
+    normalized = {**game, 'home_fw': captured['home_fw'], 'away_fw': captured['away_fw']}
+    for key in apply_force_win_corrections([normalized]).values():
+        captured['source_' + key] = captured[key]
+        captured[key] = True
     for key in ('home_fw', 'away_fw', 'is_superseded'):
         if flag(captured[key]) != flag(game[key]):
             raise ValueError(f'API and export disagree on {key}: {game_id}')

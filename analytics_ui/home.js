@@ -182,10 +182,12 @@
     url.searchParams.set('week',index);
     history.replaceState(null,'',url);
     Magazine.renderHead();
-    const awards=MEGA.awards.weeks.find(w=>w.weekIndex===index)?.rows||[];
+    const awardsWeek=MEGA.awards.weeks.find(w=>w.weekIndex===index);
+    const awards=awardsWeek?.rows||[];
+    const fw=awardsWeek?.summary?.forceWinsExcluded||0;
     const edition=route('edition',team)+'&week='+index;
     get('period').innerHTML=`<b>Сезон ${issue.seasonNumber} · Выпуск за неделю ${index+1}</b>
-      <span>Итоги · ${period.completedGames} из ${period.scheduledGames} матчей</span>`+
+      <span>${fw?`В статистике ${period.completedGames-fw} из ${period.completedGames} матчей · ${fw} FW`:`Итоги · ${period.completedGames} из ${period.scheduledGames} матчей`}</span>`+
       `<label class="archives">Архив выпусков ${select('issue','Выпуск',editions.map(w=>[w.weekIndex,'Неделя '+(w.weekIndex+1)]),index)}</label>`;
     get('issue').dataset.pageControl='';
     const [title,lead]=s?headline(s):['Ждём первых результатов','Для сравнения нужны матчи с игровыми протоколами.'];
@@ -214,7 +216,7 @@
         <small class="method">Неделя ${index+1} · Места внутри AFC и NFC. Справа — изменение за неделю. Средняя разница очков даёт ${MEGA.power.weights.margin}% рейтинга, стартовый ELO — ${MEGA.power.weights.elo}%. В каждом матче учитываем до 28 очков разницы. У клуба без менеджера вклад ELO нейтральный. Force Win исключены.</small>
         <div id="ranking"></div></section>
       ${s?`<div id="distribution"><b class="rubric">График недели</b>${chart(s)}<p>${esc(lead)}</p><a class="more" href="${route('stats',team)}#topics">Библиотека графиков →</a></div>`:''}
-      ${index===MEGA.weekly.weekIndex?`<div class="live-strip" id="live"><b>Сейчас в лиге · неделя ${MEGA.power.weekIndex+1}</b>
+      ${index===MEGA.weekly.weekIndex?`<div class="live-strip" id="live"><b>${MEGA.power.period.partial?"Сейчас в лиге":"Итоги"} · неделя ${MEGA.power.weekIndex+1}</b>
         <span>Сыграно ${MEGA.power.period.capturedGames} из ${MEGA.power.period.scheduledGames} матчей</span></div>
 
         <div class="intro race-entry"><h2>Гонка за плей-офф</h2><a href="${MegaUI.reportURL('playoff_race.html',team)}">Playoff Race →</a></div>

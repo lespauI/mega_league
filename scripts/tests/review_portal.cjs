@@ -310,6 +310,26 @@ async function review(browser, width) {
         assert.equal(await page.locator('.distribution a').count(),
           await page.evaluate(()=>MEGA.stories[document.querySelector('#issue').value]?.scores.length||0));
         if(await page.locator('.mw-columns').count()){
+          for(const panel of await page.locator('.mw-visual:has([data-kickers])').all()){
+            const pick=panel.locator('[data-kickers]'), button=panel.locator('[data-kick-all]');
+            const initial=await pick.inputValue();
+            await pick.selectOption({index:0});
+            assert.equal(await panel.locator('.kick-list .krow').count(),2);
+            assert.equal(await panel.locator('.kick-score strong').count(),3);
+            await button.click();
+            assert.equal(await panel.locator('.kick-list .krow').count(),await pick.locator('option').count());
+            await pick.selectOption(initial);
+            assert.equal(await button.getAttribute('aria-expanded'),'false');
+          }
+          for(const panel of await page.locator('.mw-visual:has([data-yard-split])').all()){
+            const toggle=panel.locator('[data-yard-split]'), pitch=panel.locator('.mw-pitch:visible');
+            const count=await pitch.locator('circle').count();
+            await toggle.click();
+            assert(await pitch.locator('circle').count()>count);
+            assert(await pitch.evaluate(svg=>svg.clientWidth>=svg.closest('.mw-visual').clientWidth*.95 &&
+              [...svg.querySelectorAll('.yd')].every((label,i)=>label.getBBox().x>svg.querySelectorAll('circle')[i].cx.baseVal.value)));
+            await toggle.click();
+          }
           assert.deepEqual(await page.locator('.mw-columns > article .rubric').allTextContents(),
             await page.evaluate(i=>MegaIssue.editionRubrics(weeklyArticle.issues.find(d=>d.week===i+1 && d.season===MEGA.weekly.seasonNumber).briefs),i));
           assert.equal(await page.locator('.front #mw-today').textContent(),'Сегодня в номере');

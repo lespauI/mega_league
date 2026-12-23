@@ -30,7 +30,7 @@ except ImportError:  # package imports used by unit tests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import normalize_team_name  # noqa: E402
-from mega.inputs.games import flag, is_regular_season_week  # noqa: E402
+from mega.inputs.games import apply_force_win_corrections, flag, is_regular_season_week  # noqa: E402
 from cycle_context import CycleContext, HASH_CONTRACT_VERSION, canonical_input_sha256  # noqa: E402
 
 
@@ -309,6 +309,12 @@ def validate_snapshot(
         export_week_index = int(next(iter(export_weeks)))
     except ValueError as exc:
         raise ValueError("calendarYear and export weekIndex must be integers") from exc
+    corrections = {}
+    if (edition, calendar_year, season_index) == ("Madden 27", 2027, 1):
+        corrections = apply_force_win_corrections(selected_games)
+        if corrections:
+            working["MEGA_games.csv"] = _canonical_csv(*parsed["MEGA_games.csv"])
+            working_hashes["MEGA_games.csv"] = hashlib.sha256(working["MEGA_games.csv"]).hexdigest()
     snapshot_basis = {
         "basicInfoZipSha256": basic_archive_hash,
         "statsZipSha256": stats_archive_hash,
@@ -316,6 +322,8 @@ def validate_snapshot(
         "eloSourceWeek": elo_source_week,
         "seasonIndex": season_index,
     }
+    if corrections:
+        snapshot_basis["forceWinCorrections"] = corrections
     snapshot_id = hashlib.sha256(json.dumps(snapshot_basis, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:16]
     metadata = {
         "game": edition,
@@ -346,6 +354,8 @@ def validate_snapshot(
             for name in sorted(working)
         ],
     }
+    if corrections:
+        metadata["forceWinCorrections"] = corrections
     CycleContext.from_metadata(metadata, Path.cwd(), input_bytes=working)
     return working, metadata
 

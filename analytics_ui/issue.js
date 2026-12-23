@@ -8,6 +8,7 @@ function editionRubrics(briefs=[]){
 if(typeof module!=='undefined')module.exports=editionRubrics;
 else window.MegaIssue = (() => {
   const {esc,logo,route,club}=MegaUI;
+  const audioRoot=new URL('audio/',document.currentScript.src);
   const heading=(a,tag)=>`<b class="rubric">${esc(a.rubric)}</b><${tag}>${esc(a.title)}</${tag}>`;
   const paragraphs=lines=>lines.map(p=>`<p>${esc(p)}</p>`).join('');
   const link=a=>`<a class="more" href="${esc(a.href)}">${esc(a.linkLabel)} →</a>`;
@@ -17,18 +18,36 @@ else window.MegaIssue = (() => {
       `<div>${coverTeams.map(logo).join('')}<strong>${esc(coverStat)}</strong></div>`;
     return `<div class="mw-cover ${split?'mw-split':''}" style="--club:${club(coverTeams[0]).primary}">${body}<b>${esc(coverCaption)}</b></div>`;
   }
+  function yardField(rows,split){
+    const max=Math.max(100,...split.map(r=>Math.ceil(r.value/10)*10));
+    const min=Math.min(0,...split.map(r=>r.value));
+    const height=rows.length*72+60, x=y=>45+(y-min)*490/(max-min);
+    const lines=Array.from({length:max/10+1},(_,i)=>`<line x1="${x(i*10)}" y1="0" x2="${x(i*10)}" y2="${height}" stroke="#fff" opacity=".21"/><text class="mark" x="${x(i*10)}" y="23" text-anchor="middle" font-size="17">${i*10}</text>`).join('');
+    const dots=rows.map(({label,value},i)=>{
+      const cy=87+i*72, end=x(value), color=i===0?'#ffd35b':'#fcf9ed';
+      return `<line x1="${x(0)}" y1="${cy}" x2="${end}" y2="${cy}" stroke="${color}" stroke-width="2" stroke-dasharray="6 5" opacity="${value<0?0:1}"/><circle cx="${end}" cy="${cy}" r="8" fill="${color}" stroke="#35214b" stroke-width="3"/><text class="yd" x="${end+14}" y="${cy+9}" text-anchor="start" style="fill:${color}">${value<0?'−'+Math.abs(value):value}</text><text x="${x(0)}" y="${cy-22}" text-anchor="start" font-size="22">${esc(label)}</text>`
+    }).join('');
+    return `<svg class="mw-pitch" viewBox="0 0 610 ${height}" role="img" aria-label="${rows.map(r=>esc(r.label)+' '+r.value).join(', ')}"><rect width="610" height="${height}" fill="${club(rows[0].team).primary}"/>${lines}<path d="M0 33H610 M0 ${height-16}H610" stroke="white" opacity=".45" stroke-width="6" stroke-dasharray="1 4"/>${dots}</svg>`;
+  }
+  function kickRows(rows,team,all){
+    const pair=rows.find(r=>r.team===team),other=rows.find(r=>r.team===pair.opponent);
+    const marks=(m,n)=>'<span class="shots" role="img" aria-label="'+m+' из '+n+'" title="'+m+' из '+n+'">'+(n?'<i></i>'.repeat(m)+'<i class="miss">×</i>'.repeat(n-m):'—')+'</span>';
+    const list=(all?rows:[pair,other]).map(r=>'<div class="krow '+(r===pair?'sel':'')+'"><span>'+logo(r.team)+esc(r.team)+'</span>'+marks(r.fg,r.fa)+marks(r.xp,r.xa)+'<strong>'+r.value+'</strong></div>').join('');
+    const score=(label,x,y)=>'<div><div class="kick-caption">'+label+'</div><strong>'+x+' : '+y+'</strong></div>';
+    return list+'<div class="kick-score" aria-live="polite">'+(score(club(pair.team).code+' — '+club(other.team).code,pair.score,other.score)+score('Кикеры',pair.value,other.value)+score('Без FG и XP',pair.score-pair.value,other.score-other.value))+'</div>';
+  }
   function chart(c,index,team){
     const rows=c.rows||[];
     const n=v=>v.toLocaleString('ru-RU',{maximumFractionDigits:2});
     const label=r=>(r.team?logo(r.team):'')+esc(r.label);
     let content;
     if(c.visual==='non-qb'){
-      const passers=[...new Set(rows.map(r=>r.id))];
+      const passers=[...new Set(rows.map(r=>r.id))].sort((a,b)=>rows.filter(r=>r.id===b).length-rows.filter(r=>r.id===a).length);
       const weeks=Array.from({length:index+1},(_,i)=>i+1);
       content=`<div class="mw-passes"><table><thead><tr><th>Игрок</th>${weeks.map(w=>`<th>${w}</th>`).join('')}</tr></thead>
         <tbody>${passers.map(id=>{
           const games=rows.filter(r=>r.id===id),p=games.at(-1);
-          return `<tr><th><a href="${MegaUI.playerURL(id,p.team,index)}">${logo(p.team)}${esc(p.label)}</a></th>${weeks.map(w=>{
+          return `<tr><th><a href="${MegaUI.playerURL(id,p.team,index)}">${logo(p.team)}<span>${esc(p.label)}<small>${esc(p.position)} · ${esc(p.team)}</small></span></a></th>${weeks.map(w=>{
             const r=games.find(g=>g.week===w);
             return `<td>${r?`<a href="https://neonsportz.com/leagues/MEGA/games/${encodeURIComponent(r.gameId)}">${'●'.repeat(r.complete)}${'×'.repeat(r.attempts-r.complete)}<small>${r.value} ярд.</small></a>`:'—'}</td>`;
           }).join('')}</tr>`;
@@ -41,38 +60,47 @@ else window.MegaIssue = (() => {
         title="${esc(r.team)} · ${r.value}" aria-label="${esc(r.team)} · ${r.value}" class="${r.value>points?'over':r.value===points?'tie':''}">${logo(r.team)}${r.value}</a>`).join('')}</div>
         <b>${esc(c.team)} · ${points} очк. · Ниже — ${wins} из ${opponents.length} соперников</b>`;
     }else if(c.visual==='kicks'){
-      const marks=(made,attempts)=>`<span aria-label="${made} из ${attempts}" title="${made} из ${attempts}">${attempts?'●'.repeat(made)+'<em>'+'×'.repeat(attempts-made)+'</em>':'—'}</span>`;
-      const games=rows.filter(r=>r.team<r.opponent);
-      const selected=games.find(r=>[r.team,r.opponent].includes(c.team))||games[0];
-      const row=r=>`<div class="mw-kick"><b>${logo(r.team)}${esc(r.team)}</b>${marks(r.fg,r.fa)}${marks(r.xp,r.xa)}<strong>${r.value}</strong></div>`;
-      content=`<select aria-label="Матч недели для сравнения кикеров" data-kickers>${games.map((r,i)=>`<option value="${i}" ${r===selected?'selected':''}>${esc(r.team)} — ${esc(r.opponent)}</option>`).join('')}<option value="all">Все матчи</option></select>
-        <div class="mw-kick"><b>Клуб</b><span>FG · 3</span><span>XP · 1</span><b>Итог</b></div>${games.map((r,i)=>{
-          const o=rows.find(x=>x.team===r.opponent);
-          return `<div data-pair-index="${i}" ${r===selected?'':'hidden'}>${row(r)}${row(o)}
-            <p>Счёт ${r.score}:${o.score} · Без FG и XP — ${r.score-r.value}:${o.score-o.value}</p></div>`;
-        }).join('')}`;
+
+      const options=rows.map(r=>r.team).sort().map(t=>`<option ${t===c.team?'selected':''}>${esc(t)}</option>`);
+      content=`<label>Выбрать команду <select data-kickers="${esc(JSON.stringify(rows))}">${options.join('')}</select></label>
+        <div class="krow kick-head"><span>Команда</span><span>FG · 3 очка</span><span>XP · 1 очко</span><span>Итог</span></div>
+        <div class="kick-list">${kickRows(rows,c.team,false)}</div>
+        <p><b style="color:var(--blue)">●</b> Забит　<em>×</em> Не забит　— Нет попыток<br>${esc(c.note)}</p>
+        <button data-kick-all aria-expanded="false">Показать все команды (${rows.length}) ↓</button>`;
     }else if(c.visual==='jerseys'){
-      content=`<div class="mw-shirts">${rows.map(r=>`<span><b style="background:${club(r.team).primary}">${r.value}</b>${label(r)}</span>`).join('')}</div>`;
+      const shirt=r=>{
+        const player=MEGA.performances[index].appearances.find(p=>p.team===r.team && p.name===r.label);
+        const {primary:fill,secondary:trim}=club(r.team);
+        const last=r.label.replace(/ III$/,'').split(' ').at(-1);
+        const shape=`<svg viewBox="0 0 72 69" aria-hidden="true"><path fill="${fill}" d="M25 4Q36 15 47 4L61 10 71 29 57 36 53 29V64H19V29L15 36 1 29 11 10Z"/><path fill="none" stroke="${trim}" stroke-width="3" d="M25 5Q36 18 47 5 M4 24L16 30 M68 24L56 30 M5 20L17 26 M67 20L55 26"/><text x="36" y="49" text-anchor="middle" fill="white" font-family="Oswald,Arial" font-weight="800" font-size="26">${r.value}</text></svg>${esc(last)}`;
+        return player?`<a href="${MegaUI.playerURL(player.playerId,r.team,index)}" title="${esc(r.label)}" aria-label="${esc(r.label)} · № ${r.value}">${shape}</a>`:`<span>${shape}</span>`;
+      };
+      content=[...new Set(rows.map(r=>r.team))].map(team=>`<div class="mw-shirts">${logo(team)}${rows.filter(r=>r.team===team).sort((a,b)=>a.value-b.value).map(shirt).join('')}</div>`).join('');
     }else if(c.visual==='field'){
       const split=rows.flatMap(r=>r.parts||[r]);
-      const values=[...rows,...split].map(r=>r.value), min=Math.min(...values,0), max=Math.max(...values,100);
-      const draw=items=>`<div class="mw-field">${items.map(r=>`<p>${label(r)}<span class="mw-yard" style="left:${100*(r.value-min)/(max-min)}%"><b>${n(r.value)}</b></span></p>`).join('')}</div>`;
-      content=draw(rows);
-      if(split.length>rows.length)content+=`<div hidden>${draw(split)}</div><button data-yard-split aria-expanded="false">Показать игроков отдельно ↓</button>`;
+      if(split.length>rows.length){
+        content=`<div>${yardField(rows,split)}</div><div hidden>${yardField(split,split)}</div><button data-yard-split aria-expanded="false">Показать игроков отдельно ↓</button>`;
+      }else{
+        const max=Math.max(1,...rows.map(r=>r.value));
+        content=`<div class="mw-field">${rows.map(r=>`<p>${label(r)} = <b>${n(r.value)}</b><i style="left:${100*r.value/max}%"></i></p>`).join('')}</div>`;
+      }
     }else if(c.visual==='trend'){
       const values=rows.map(r=>r.value);
       const min=Math.min(0,...values), range=Math.max(0,...values)-min||1;
-      const x=i=>50+380*i/(rows.length-1), y=v=>145-110*(v-min)/range;
-      content=`<svg viewBox="0 0 480 210" role="img" aria-label="${esc(rows.map(r=>r.label+' '+n(r.value)).join(', '))}">
-        <path d="M22 145H458" stroke="var(--rule)"/><polyline points="${rows.map((r,i)=>x(i)+','+y(r.value)).join(' ')}" fill="none" stroke="var(--blue)" stroke-width="4"/>
-        ${rows.map((r,i)=>`<g text-anchor="middle"><circle cx="${x(i)}" cy="${y(r.value)}" r="7" fill="${i===rows.length-1?'var(--red)':'var(--blue)'}"/>
-          <text x="${x(i)}" y="${y(r.value)-13}" font-size="21" font-weight="bold">${n(r.value)}</text>
-          ${r.team?`<image href="${MegaUI.src(r.team)}" x="${x(i)-18}" y="151" width="36" height="32"/>`:''}
-          <text x="${x(i)}" y="201" font-size="15">${esc(r.label)}</text></g>`).join('')}</svg>`;
+      const x=i=>52+381*i/(rows.length-1), y=v=>163-116*(v-min)/range;
+      content=`<svg class="mw-trend" viewBox="0 0 485 235" role="img" aria-label="${esc(rows.map(r=>r.label+' '+n(r.value)).join(', '))}">
+        ${[0,.5,1].map(f=>`<path d="M22 ${y(min+range*f)}H469" stroke="var(--rule)" stroke-dasharray="3 4"/>`).join("")}<polyline points="${rows.map((r,i)=>x(i)+','+y(r.value)).join(' ')}" fill="none" stroke="var(--blue)" stroke-width="4"/>
+        ${rows.map((r,i)=>`<g text-anchor="middle"><circle cx="${x(i)}" cy="${y(r.value)}" r="7" stroke="var(--paper)" stroke-width="2" fill="${i===rows.length-1?'var(--red)':'var(--blue)'}"/>
+          <text x="${x(i)}" y="${y(r.value)-13}" class="point" font-weight="bold">${n(r.value)}</text>
+          ${r.team?`<image href="${MegaUI.src(r.team)}" x="${x(i)-22}" y="167" width="44" height="37"/>`:''}
+          <text x="${x(i)}" y="223" font-size="15">${esc(r.label)}</text></g>`).join('')}</svg>`;
     }else{
       content=rows.map(r=>`<div class="mw-row"><span>${label(r)}</span><b>${n(r.value)}</b></div>`).join('');
     }
-    return `<h3>${esc(c.title)}</h3><small>${esc(c.period)} · ${esc(c.unit)}</small>${content}<p>${esc(c.note)}</p>`;
+    const title=`<h3>${c.visual==='field'&&rows.some(r=>r.parts)?logo(rows[0].team):''}${esc(c.title)}</h3>`;
+    if(c.visual==='kicks')return title+content;
+    if(['field','jerseys'].includes(c.visual))return title+content+`<p>${esc(c.note)}</p>`;
+    return `${title}<small>${esc(c.period)} · ${esc(c.unit)}</small>${content}<p>${esc(c.note)}</p>`;
   }
   function contents(stories,withPrices){
     const sections=[['cover','Герои недели'],['power','Power Rankings']];
@@ -98,7 +126,7 @@ else window.MegaIssue = (() => {
     const withPrices=index===MEGA.weekly.weekIndex && MEGA.rooting.games.length>0;
     const lead=`<article class="week-column"><div class="lead-story">${heading(a,'h1')}${paragraphs(a.paragraphs.slice(0,2))}
       ${a.paragraphs.length>2?`<details class="read-on"><summary>${esc(a.more||'Читать дальше')}</summary>${paragraphs(a.paragraphs.slice(2))}${link(a)}</details>`:link(a)}</div>
-      ${cover(a)}${contents(stories,withPrices)}<div class="column-chart mw-visual">${chart(a.chart,index,team)}</div></article>`;
+      ${a.twitchClip?`<div data-replay="${esc(a.twitchClip)}">${cover(a)}</div>`:cover(a)}${contents(stories,withPrices)}<div class="column-chart mw-visual">${chart(a.chart,index,team)}</div></article>`;
     const figures=`<aside class="mw-numbers"><b class="rubric">Цифры недели</b>${numbers.map(r=>`<div>${logo(r.team)}<strong>${esc(r.value)}</strong><span>${esc(r.caption)}</span></div>`).join('')}</aside>`;
     const section=(b,i)=>`<article id="column-${i}"><div>${heading(b,'h2')}
       ${b.quote?`<a class="mw-quote" href="home.html?week=${b.previousWeek-1}#story">Выпуск № ${b.previousWeek} ↗<br>«${esc(b.quote)}»</a>`:''}
@@ -107,9 +135,35 @@ else window.MegaIssue = (() => {
     const extras=briefs.slice(rubrics.length);
     const extra=extras.map((b,i)=>b.chart?section(b,rubrics.length+i):
       `<article class="mw-short"><div>${heading(b,'h2')}${paragraphs(b.paragraphs)}${link(b)}</div></article>`).join('');
-    return {lead,figures,briefs:`<section class="briefs mw-columns">${stories.map(section).join('')}${extra?`<section class="mw-wire"><h2>Коротко о неделе</h2>${extra}</section>`:''}</section>`};
+    const radio=issue.radio?`<details class="mw-radio">
+      <summary><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 16v-4a9 9 0 0 1 18 0v4"/><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="16" y="12" width="5" height="9" rx="2"/>
+      </svg>MEGA Radio · ${esc(issue.radio.duration)}</summary>
+      <audio controls preload="none" aria-label="MEGA Radio · неделя ${week}" src="${esc(new URL(issue.radio.file,audioRoot).href)}"></audio>
+    </details>`:'';
+    return {lead,figures,briefs:`<section class="briefs mw-columns">${stories.map(section).join('')}${extra?`<section class="mw-wire"><h2>Коротко о неделе</h2>${extra}</section>`:''}${radio}</section>`};
   }
+  document.addEventListener('toggle',({target})=>{
+    if(target.matches('.mw-radio') && !target.open)target.querySelector('audio').pause();
+    if(!target.matches('.read-on'))return;
+    const panel=target.closest('.week-column')?.querySelector('[data-replay]');
+    if(!panel)return;
+    panel.querySelector('figure')?.remove();
+    if(!target.open)return;
+    const clip=encodeURIComponent(panel.dataset.replay);
+    const replay=document.createElement('figure');
+    replay.innerHTML=`<a href="https://www.twitch.tv/hvosst/clip/${clip}" target="_blank" rel="noopener">▶ Повтор розыгрыша на Twitch · hvosst ↗</a>`;
+    panel.append(replay);
+    if(location.hostname && replay.clientWidth>=400){
+      const player=document.createElement('iframe');
+      player.title='Повтор розыгрыша на Twitch';
+      player.allowFullscreen=true;
+      player.src=`https://clips.twitch.tv/embed?clip=${clip}&parent=${location.hostname}&autoplay=false`;
+      replay.append(player);
+    }
+  },true);
   document.addEventListener('click',({target})=>{
+    if(target.matches('[data-kick-all]'))return updateKicks(target,target.getAttribute('aria-expanded')!=='true');
     if(!target.matches('[data-yard-split]'))return;
     const expanded=target.getAttribute('aria-expanded')!=='true';
     const split=target.previousElementSibling;
@@ -118,10 +172,15 @@ else window.MegaIssue = (() => {
     target.setAttribute('aria-expanded',String(expanded));
     target.textContent=expanded?'Свернуть разбивку ↑':'Показать игроков отдельно ↓';
   });
+  function updateKicks(target,all){
+    const panel=target.closest('.mw-visual'), select=panel.querySelector('[data-kickers]');
+    const rows=JSON.parse(select.dataset.kickers), button=panel.querySelector('[data-kick-all]');
+    panel.querySelector('.kick-list').innerHTML=kickRows(rows,select.value,all);
+    button.textContent=all?'Вернуться к матчу ↑':`Показать все команды (${rows.length}) ↓`;
+    button.setAttribute('aria-expanded',all);
+  }
   document.addEventListener('change',({target})=>{
-    if(!target.matches('[data-kickers]'))return;
-    for(const node of target.closest('.mw-visual').querySelectorAll('[data-pair-index]'))
-      node.hidden=target.value!=='all'&&node.dataset.pairIndex!==target.value;
+    if(target.matches('[data-kickers]'))updateKicks(target,false);
   });
   function prices(){
     const games=MEGA.rooting.games;

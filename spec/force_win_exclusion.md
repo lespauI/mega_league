@@ -11,6 +11,13 @@ and is labeled as an unadjusted external reference. Model weights are unchanged.
 
 ## Reproducible evidence
 
+The league confirmed two missing flags for Madden 27 season 2, week 5.
+Import and API capture apply the same corrections by CSV ID and verify
+the matchup and winner. Game 45554641 is an away Force Win for the Colts
+and 45554642 a home Force Win for the Steelers. Applied CSV changes appear
+in `forceWinCorrections` in import metadata. The API evidence retains the
+original value in `source_away_fw` or `source_home_fw` when corrected.
+
 `data/performance_evidence/` contains exactly two versioned inputs:
 `manifest.json` and `snapshot.tar.gz`. The archive contains the complete game and
 history evidence; the manifest binds those records to the raw export byte
