@@ -115,11 +115,11 @@ window.Magazine = (() => {
     if(!lines.length && Object.keys(s).length)lines.push('В протоколе нет ненулевых показателей');
     return lines.length ? lines : ['Нет подробной статистики в протоколе'];
   }
-  function performance(week,p) {
+  function performance(week,p,stats) {
     const opponent = p.game.homeTeam===p.team ? p.game.awayTeam : p.game.homeTeam;
     return `<article class="performance"><div class="who">${face(p.team,p.playerId)}
       <div><b>${MegaUI.playerLink(p.playerId,p.team,p.name,week)}</b><small>${esc(p.position)} · ${MegaUI.teamLink(p.team)} против ${MegaUI.teamLink(opponent)}</small></div></div>
-      <div class="boxline">${boxLines(week,p).map(s=>`<div>${esc(s)}</div>`).join('')}</div></article>`;
+      <div class="boxline">${stats || boxLines(week,p).map(s=>`<div>${esc(s)}</div>`).join('')}</div></article>`;
   }
   const newspaper = page==='home'||page==='edition';
   function renderHead() {

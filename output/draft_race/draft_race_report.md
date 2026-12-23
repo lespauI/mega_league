@@ -10,28 +10,28 @@ determine the actual order.
 
 | Estimated position | Team | Record | Remaining SoS |
 | --- | --- | --- | --- |
-| 1 | Cowboys (NFC) | 0-5-0 | 0.511 |
+| 1 | Cowboys (NFC) | 0-5-0 | 0.522 |
 | 2 | Bills (AFC) | 0-5-0 | 0.481 |
-| 3 | Titans (AFC) | 0-4-0 | 0.468 |
-| 4 | Panthers (NFC) | 0-4-0 | 0.457 |
-| 5 | Ravens (AFC) | 0-4-0 | 0.444 |
-| 6 | Lions (NFC) | 1-4-0 | 0.550 |
-| 7 | Broncos (AFC) | 1-4-0 | 0.435 |
-| 8 | 49ers (NFC) | 1-4-0 | 0.432 |
-| 9 | Texans (AFC) | 1-3-0 | 0.543 |
-| 10 | Chargers (AFC) | 2-3-0 | 0.572 |
-| 11 | Bengals (AFC) | 2-3-0 | 0.535 |
-| 12 | Bears (NFC) | 2-3-0 | 0.524 |
-| 13 | Commanders (NFC) | 2-3-0 | 0.508 |
-| 14 | Buccaneers (NFC) | 2-3-0 | 0.466 |
-| 15 | Eagles (NFC) | 2-3-0 | 0.454 |
-| 16 | Rams (NFC) | 2-2-0 | 0.506 |
+| 3 | Ravens (AFC) | 0-5-0 | 0.442 |
+| 4 | Titans (AFC) | 0-5-0 | 0.431 |
+| 5 | Texans (AFC) | 1-4-0 | 0.566 |
+| 6 | Lions (NFC) | 1-4-0 | 0.545 |
+| 7 | Panthers (NFC) | 1-4-0 | 0.453 |
+| 8 | 49ers (NFC) | 1-4-0 | 0.446 |
+| 9 | Broncos (AFC) | 1-4-0 | 0.424 |
+| 10 | Chargers (AFC) | 2-3-0 | 0.562 |
+| 11 | Bengals (AFC) | 2-3-0 | 0.538 |
+| 12 | Bears (NFC) | 2-3-0 | 0.518 |
+| 13 | Commanders (NFC) | 2-3-0 | 0.500 |
+| 14 | Buccaneers (NFC) | 2-3-0 | 0.485 |
+| 15 | Eagles (NFC) | 2-3-0 | 0.451 |
+| 16 | Saints (NFC) | 3-2-0 | 0.561 |
 
 ## Projected records for the first three teams
 
 This estimate weights remaining games by schedule difficulty. Existing ties
 carry through the projection.
 
-- **Cowboys** ~5.9-11.1-0
+- **Cowboys** ~5.7-11.3-0
 - **Bills** ~6.2-10.8-0
-- **Titans** ~6.9-10.1-0
+- **Ravens** ~6.7-10.3-0

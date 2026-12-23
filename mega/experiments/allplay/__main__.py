@@ -149,8 +149,9 @@ def build_rows(
             if team not in duplicate_teams:
                 score_entries[team] = _team_game(entries[0], team)
 
-        allplay: dict[str, list[int]] = {team: [0, 0, 0] for team in score_entries}
-        score_teams = list(score_entries)
+        # Keep official scores for the results page, but compare only played games.
+        score_teams = [team for team, entry in score_entries.items() if not entry["forceWin"]]
+        allplay: dict[str, list[int]] = {team: [0, 0, 0] for team in score_teams}
         for index, team in enumerate(score_teams):
             for other in score_teams[index + 1:]:
                 own_score = score_entries[team]["teamScore"]
@@ -181,7 +182,7 @@ def build_rows(
             actual_l = entry["realL"] if entry else None
             actual_t = entry["realT"] if entry else None
             all_w, all_l, all_t = allplay.get(team, (0, 0, 0))
-            sample_size = len(score_entries) - 1 if team in score_entries else 0
+            sample_size = len(allplay) - 1 if team in allplay else 0
             all_pct = _record_pct(all_w, all_l, all_t)
             actual_pct = _record_pct(actual_w or 0, actual_l or 0, actual_t or 0) if entry else None
             null_reasons: dict[str, str] = {}
@@ -201,7 +202,7 @@ def build_rows(
             elif sample_size == 0:
                 null_reasons["allPlay"] = "В этой выборке нет другой команды с завершённым матчем."
             if entry and force_excluded_default:
-                null_reasons["excludedForceWin"] = "Игра с Force Win; переключатель исключения удалит её из обеих сторон сравнения."
+                null_reasons["excludedForceWin"] = "Обе команды с Force Win исключены из сравнений All-Play."
 
             close_margin_value = entry["closeMargin"] if entry else None
             row = {
@@ -215,9 +216,9 @@ def build_rows(
                 "forceWin": bool(entry and entry["forceWin"]),
                 "closeMargin": close_margin_value,
                 "closeEligible": bool(close_margin_value is not None and 0 < close_margin_value <= close_margin),
-                "allPlayW": all_w if team in score_entries else None,
-                "allPlayL": all_l if team in score_entries else None,
-                "allPlayT": all_t if team in score_entries else None,
+                "allPlayW": all_w if team in allplay else None,
+                "allPlayL": all_l if team in allplay else None,
+                "allPlayT": all_t if team in allplay else None,
                 "allPlayWinPct": all_pct,
                 "allPlaySampleSize": sample_size,
                 "realW": actual_w,

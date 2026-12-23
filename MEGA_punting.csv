@@ -1,12 +1,12 @@
 team__displayName,team__abbrName,team__logoId,team__logo,player__position,player__rosterId,player__fullName,player__yearsPro,player__injuryLength,player__portraitId,player__custom_portrait_url,player__jerseyNum,gamesPlayed,puntsTotalBlocked,puntsTotalIn20,puntTotalLongest,puntTotalTBs,puntAvgNetYdsPerAtt,puntTotalNetYds,puntTotalAtt,puntAvgYdsPerAtt,puntTotalYds
-Ravens,BAL,24,,P,555221738,Ryan Eckley,1,0,11279,,30,4,0,1,59,1,33.89,305,9,44.11,397
-Steelers,PIT,28,,P,555223216,Ryan Rehkow,3,0,10223,,8,3,0,3,62,3,45.18,497,11,47.36,521
+Ravens,BAL,24,,P,555221738,Ryan Eckley,1,0,11279,,30,5,0,1,72,3,39.85,518,13,48.62,632
+Steelers,PIT,28,,P,555223216,Ryan Rehkow,3,0,10223,,8,4,0,3,62,4,46.08,599,13,48.31,628
 Bengals,CIN,1,,K,555222778,Evan McPherson,6,0,1601,,2,4,0,4,58,0,32.40,486,15,34.80,522
 Browns,CLE,4,,P,555221242,Corey Bojorquez,9,0,9325,,13,5,0,2,55,2,29.33,176,6,37.17,223
 Jaguars,JAX,16,,P,555221538,Logan Cooke,9,0,9331,,9,4,0,3,72,2,40.18,442,11,44.55,490
-Titans,TEN,29,,P,555223697,Tommy Townsend,7,0,620,,3,4,0,4,67,5,46.67,980,21,49.90,1048
-Texans,HOU,31,,P,555221131,Bryce Baringer,4,0,2645,,17,4,0,5,68,0,43.07,603,14,50.07,701
-Colts,IND,9,,P,555223349,Rigoberto Sanchez,10,0,9282,,8,4,0,3,65,3,47.27,520,11,52.73,580
+Titans,TEN,29,,P,555223697,Tommy Townsend,7,0,620,,3,5,0,4,69,6,46.80,1170,25,50.08,1252
+Texans,HOU,31,,P,555221131,Bryce Baringer,4,0,2645,,17,5,0,6,68,3,43.67,917,21,49.86,1047
+Colts,IND,9,,P,555223349,Rigoberto Sanchez,10,0,9282,,8,5,0,4,70,5,50.00,750,15,54.73,821
 Dolphins,MIA,11,,P,555223981,Mitch Wishnowsky,8,0,9689,,93,4,0,2,67,1,40.25,322,8,46.38,371
 Jets,NYJ,17,,P,555221788,Ethan Evans,4,0,3146,,42,5,0,3,65,1,42.90,429,10,51.20,512
 Patriots,NE,21,,P,555221073,Matt Araiza,5,0,1140,,9,1,0,0,42,1,22.00,22,1,42.00,42
@@ -22,7 +22,7 @@ Packers,GB,19,,P,555223887,Daniel Whelan,4,0,5263,,19,4,0,1,63,2,37.00,444,12,48
 Vikings,MIN,30,,P,555223558,Ryan Stonehouse,5,0,5015,,49,5,0,10,71,1,45.56,729,16,46.00,736
 Bears,CHI,0,,P,555223620,Tory Taylor,3,0,10262,,19,4,0,3,61,5,38.94,623,16,44.94,719
 Falcons,ATL,13,,P,555221108,Jake Bailey,8,0,9373,,16,4,0,1,53,0,29.12,233,8,40.88,327
-Panthers,CAR,20,,P,555222773,Austin McNamara,3,0,10938,,14,3,0,0,49,1,31.50,126,4,39.50,158
+Panthers,CAR,20,,P,555222773,Austin McNamara,3,0,10938,,14,4,0,0,60,2,37.88,303,8,42.50,340
 Saints,NO,26,,P,555224022,Ryan Wright,5,0,2671,,17,4,0,3,64,3,47.13,707,15,52.20,783
 Buccaneers,TB,5,,P,555223123,Bradley Pinion,12,0,7281,,48,4,0,4,66,3,42.33,635,15,47.67,715
 Cowboys,DAL,10,,P,555221837,Ryan Fitzgerald,2,0,10554,,10,5,0,6,70,2,50.29,704,14,52.50,735
@@ -30,6 +30,6 @@ Eagles,PHI,12,,P,555222669,Braden Mann,7,0,442,,14,5,0,3,75,2,37.36,523,14,40.29
 Giants,NYG,15,,P,555223559,Jordan Stout,5,0,1957,,15,4,0,2,60,3,34.11,307,9,47.33,426
 Commanders,WAS,25,,K,555224108,Drew Stevens,1,0,0,,19,4,0,0,40,0,24.56,221,9,30.89,278
 49ers,SF,14,,P,555223084,Nick Hernandez,0,0,3895,,10,3,0,0,48,0,24.40,244,10,24.90,249
-Rams,LAR,23,,P,555221066,Bryan Anger,14,0,5023,,7,4,0,4,49,0,36.90,369,10,44.20,442
-Seahawks,SEA,27,,P,555221669,Michael Dickson,9,0,8870,,4,3,0,2,52,1,45.50,182,4,45.50,182
+Rams,LAR,23,,P,555221066,Bryan Anger,14,0,5023,,7,5,0,4,49,0,36.31,472,13,44.31,576
+Seahawks,SEA,27,,P,555221669,Michael Dickson,9,0,8870,,4,4,0,5,56,2,40.36,444,11,45.64,502
 Cardinals,AZ,6,,P,555221935,Blake Gillikin,7,0,878,,12,5,0,0,56,2,32.12,257,8,41.50,332

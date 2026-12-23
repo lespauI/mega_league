@@ -38,3 +38,28 @@ def is_active_regular_season_game(row, season_index):
 
 def is_force_win(game):
     return any([flag(game["home_fw"]), flag(game["away_fw"])])
+
+
+# Commissioner-confirmed results missing flags in the NeonSportz export.
+# Match the CSV id (not gameId), never a recurring matchup alone.
+def apply_force_win_corrections(rows):
+    confirmed = {
+        "45554641": ("Titans", "Colts", "away_fw"),
+        "45554642": ("Steelers", "Ravens", "home_fw"),
+    }
+    changed = {}
+    for row in rows:
+        key = row["id"]
+        if key not in confirmed or flag(row["is_superseded"]) or row["status"] not in {"2", "3", "4"}:
+            continue
+        home, away, winner = confirmed[key]
+        if (row["seasonIndex"], row["stageIndex"], row["weekIndex"], row["homeTeam"], row["awayTeam"]) != ("1", "1", "4", home, away):
+            raise ValueError(f"Unexpected game for Force Win correction {key}")
+        margin = int(row["homeScore"]) - int(row["awayScore"])
+        loser = "away_fw" if winner == "home_fw" else "home_fw"
+        if flag(row[loser]) or margin == 0 or (margin > 0) != (winner == "home_fw"):
+            raise ValueError(f"Conflicting Force Win result for {key}")
+        if not flag(row[winner]):
+            row[winner] = "True"
+            changed[key] = winner
+    return changed

@@ -75,6 +75,12 @@ class AllPlayExperimentTests(unittest.TestCase):
         self.assertTrue(force["forceWin"])
         self.assertEqual(force["realW"], 1)
         self.assertEqual(force["teamScore"], 28)
+        self.assertEqual(close["allPlaySampleSize"], 1)
+        self.assertEqual(close["allPlayL"], 0)
+        self.assertEqual(close["allPlayW"], 1)
+        for team in ("C", "D"):
+            self.assertIsNone(self.row(rows, team)["allPlayWinPct"])
+            self.assertEqual(self.row(rows, team)["allPlaySampleSize"], 0)
 
     def test_replaced_and_out_of_scope_games_are_filtered_before_comparison(self):
         current = game(2, "A", "B", 14, 7)

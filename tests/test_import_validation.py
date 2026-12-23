@@ -11,6 +11,7 @@ import unittest
 
 from scripts.validate_import import BASIC_FILES, STATS_FILES, activate_snapshot, main, validate_snapshot
 from scripts.cycle_context import CycleContext
+from mega.inputs.games import apply_force_win_corrections
 
 
 def csv_bytes(fields, rows):
@@ -78,6 +79,23 @@ def make_export_zips(directory: Path):
 
 
 class ImportValidationTests(unittest.TestCase):
+    def test_confirmed_week_five_force_wins(self):
+        titans = dict(id="45554641", seasonIndex="1", stageIndex="1", weekIndex="4",
+                      homeTeam="Titans", awayTeam="Colts", homeScore="20", awayScore="35",
+                      status="2", is_superseded="False", home_fw="False", away_fw="False")
+        steelers = dict(titans, id="45554642", homeTeam="Steelers", awayTeam="Ravens",
+                        homeScore="35", awayScore="11")
+        rematch = dict(titans, id="other", weekIndex="10")
+        old = dict(titans, is_superseded="True")
+        rows = [titans, steelers, rematch, old]
+        self.assertEqual(apply_force_win_corrections(rows),
+                         {"45554641": "away_fw", "45554642": "home_fw"})
+        self.assertEqual([r["away_fw"] for r in rows], ["True", "False", "False", "False"])
+        self.assertEqual(steelers["home_fw"], "True")
+        self.assertEqual(apply_force_win_corrections(rows), {})
+        with self.assertRaisesRegex(ValueError, "Conflicting"):
+            apply_force_win_corrections([dict(titans, homeScore="42")])
+
     def test_blank_username_must_match_team_export(self):
         with tempfile.TemporaryDirectory() as temp:
             basic_zip, stats_zip, elo, users = make_export_zips(Path(temp))

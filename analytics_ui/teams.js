@@ -133,7 +133,7 @@
       : `У ${team} нет учтённого результата на этой неделе.`;
     el('allplay').innerHTML = intro('Если бы каждый сыграл с каждым', lead,
       select('week','Неделя All-Play',weeks.map(w=>[w.weekIndex,'Неделя '+(w.weekIndex+1)+(w.status==='partial'?' · неполная':'')]),week))
-      + `<div class="legend"><b>Очки · ${meta?.completedGames || 0} из ${meta?.scheduledGames || 0} матчей</b>
+      + `<div class="legend"><b>Очки · ${rows.length/2} из ${meta?.scheduledGames || 0} матчей${meta?.completedGames>rows.length/2?" без учёта FW":""}</b>
          ${r ? `<b class="up">■ Меньше, чем у ${team}</b><b class="down">■ Больше</b>` : ''}</div>`
       + `<div class="scores">${rows.map(a => {
         const color = r ? tone(r.teamScore-a.teamScore) : '';
