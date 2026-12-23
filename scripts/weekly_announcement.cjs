@@ -49,7 +49,7 @@ async function main(){
       await document.fonts.ready;
       await Promise.all([...document.querySelectorAll('header img,.front img')].map(img=>img.decode()));
     });
-    const bottom=Math.floor((await page.locator('.front .column-chart').boundingBox()).y);
+    const bottom=Math.floor((await page.locator('.front .mw-links, .front .column-chart').first().boundingBox()).y);
     const cover=await page.screenshot({clip:{x:0,y:0,width:1280,height:bottom-1},type:'jpeg',quality:94});
     assert(cover.length<2000000,'Обложка превышает лимит NeonSportz.');
     const asset=`analytics_ui/covers/s${seasonNumber}-w${weekIndex+1}.jpg`;

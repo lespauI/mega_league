@@ -23,3 +23,112 @@ data.weekly={...data.weekly,weekIndex:1,period:{complete:true,completedGames:16,
 assert.equal(issueState(data,meta,written),'write');
 data.weekly.rows.pop();
 assert.throws(()=>issueState(data,meta,written));
+
+// A complete bye week can be installed only after review. The approved layout
+// is a partial editorial example, never an input for automatic publication.
+import {readFileSync,writeFileSync,mkdtempSync,mkdirSync,rmSync,copyFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {runInNewContext} from 'node:vm';
+import {job,finalize,prepare,install} from '../weekly_editor.cjs';
+
+const teams=['Jets','Chargers','Raiders','Bengals'];
+const fixture={
+  weekly:{...meta,weekIndex:4,period:{complete:true,completedGames:2,scheduledGames:2}},
+  weeklyHistory:[{weekIndex:3}],teams:teams.map(name=>({names:[name]})),
+  allplay:{rows:teams.map((team,i)=>({team,opponent:teams[i^1],gameId:String(i>>1),
+    teamScore:i,opponentScore:i^1,weekIndex:4,forceWin:i>1}))},
+  performances:{4:{appearances:teams.map((team,id)=>({team,id,game:{id:String(id>>1)}})),
+    lines:[{fGMade:1,fGAtt:1},{xPMade:1,xPAtt:1}]}}
+};
+const task=job(fixture);
+assert.deepEqual(task.gameIds,['0']);
+assert.throws(()=>finalize({...task,mode:'проба'},fixture),/mode/);
+function story(rubric,visual,mechanism){
+  return {rubric,title:'Тест',paragraphs:['Текст','Вывод'],href:'edition.html',linkLabel:'Матч',
+    editorial:{mechanism,heroes:'Jets',conclusion:'Вывод'},
+    chart:{visual,team:'Jets',title:'Тест',unit:'ярды',period:'Тур',note:'Пример',
+      rows:[1,2].map(value=>({team:'Jets',label:String(value),value}))}};
+}
+const draft={...task,
+  lead:{...story('Главное','table','dual-role'),coverTeams:['Jets'],coverStat:2,coverCaption:'Тест'},
+  briefs:[{...story(task.rubrics[0],'field','yards-score'),verdict:'Принято'},
+    story(task.rubrics[1],'kicks','kick-value'),
+    {...story(task.optionalRubric,'trend','scoring-role'),previousWeek:4,quote:task.questions[0].question,verdict:'Вывод'}],
+  numbers:[1,2].map(value=>({team:'Jets',value,caption:'Факт'})),
+  checks:Array.from({length:6},()=>({source:'fixture',gameId:'0',calculation:'fixture'}))};
+assert.throws(()=>finalize(draft,fixture),/вычитан/);
+draft.review={mode:'self',approved:true};
+assert.throws(()=>finalize({...draft,snapshotId:'old'},fixture),/snapshotId/);
+assert.throws(()=>finalize({...draft,briefs:[]},fixture),/рубрики/);
+const copy=finalize(draft,fixture);
+assert.equal(copy.briefs[0].chart.rows.length,2);
+assert.deepEqual(task.rubrics,['Мадден меня ебёт','А что, так можно было?']);
+assert(task.blocked.includes('allplay'));
+assert.equal(task.questions[0].question,copy.briefs[2].quote);
+const short={...draft,briefs:draft.briefs.slice(0,2)};
+assert.equal(finalize(short,fixture).briefs.length,2);
+const expanded=structuredClone(draft);
+expanded.briefs.push({...story('Новости','table','close-streak'),chart:undefined});
+expanded.checks.push(expanded.checks[0]);
+expanded.briefs[0].chart.rows[1].parts=[3,-1].map(value=>({team:'Jets',label:'WR',value}));
+expanded.lead.chart.visual='non-qb';
+const withPass=structuredClone(fixture);
+const box=withPass.performances[4];
+for(const p of box.appearances){
+  Object.assign(p,{name:'Fixture',position:p.team==='Chargers'?'QB':'WR'});
+  Object.assign(box.lines[p.id] ??= {},{passAtt:1,passComp:1,passYds:15});
+}
+assert.equal(finalize(expanded,withPass).lead.chart.rows.length,1);
+expanded.briefs[0].chart.rows[1].parts[0].value=4;
+assert.throws(()=>finalize(expanded,withPass),/Сумма ярдов/);
+const altered=structuredClone(draft);
+altered.briefs[2].quote='Редакция такого не писала';
+assert.throws(()=>finalize(altered,fixture),/цитаты/);
+altered.briefs.pop();
+altered.lead.editorial.mechanism='allplay';
+assert.throws(()=>finalize(altered,fixture),/Повтор механики/);
+const future={...fixture,allplay:{rows:fixture.allplay.rows.map(g=>({...g,weekIndex:7}))},performances:{7:fixture.performances[4]},weekly:{...fixture.weekly,weekIndex:7}};
+const futureTask=job(future,[copy]);
+assert(futureTask.blocked.includes('dual-role'));
+assert(futureTask.blocked.includes('blowout'));
+assert(!futureTask.blocked.includes('shutout'));
+assert.deepEqual(futureTask.questions,[]);
+const older={...draft,week:8,briefs:structuredClone(draft.briefs)};
+older.briefs[2].previousWeek=4;
+assert.equal(finalize(older,future,[]).briefs.length,3);
+const previous=structuredClone(copy);
+previous.week=1;
+previous.lead.editorial.question=previous.lead.title;
+assert.equal(job(future,[previous]).questions[0].week,1);
+assert.throws(()=>finalize({...short,week:8},future,[previous]),/Смени график/);
+const first={...fixture,allplay:{rows:fixture.allplay.rows.map(g=>({...g,weekIndex:0}))},performances:{0:fixture.performances[4]},weekly:{...fixture.weekly,weekIndex:0}};
+const firstDraft=structuredClone({...short,week:1});
+firstDraft.briefs[0].chart={...firstDraft.briefs[0].chart,visual:'allplay',team:'Jets'};
+firstDraft.briefs[0].editorial.mechanism='allplay';
+assert.equal(finalize(firstDraft,first,[]).briefs[0].chart.rows.length,2);
+assert.throws(()=>finalize({...draft,week:1},first,[]),/вердикт/);
+assert.equal(copy.briefs[1].chart.rows[0].value,3);
+assert(!('checks' in copy || 'review' in copy));
+fixture.weekly.period.complete=false;
+assert.throws(()=>finalize(draft,fixture),/Неполная/);
+
+
+// Round-trip the sync handoff in isolation without changing the live registry.
+fixture.weekly.period.complete=true;
+fixture.weekly.seasonNumber=draft.season=999;
+draft.briefs.pop();
+const dir=mkdtempSync(join(tmpdir(),'weekly-'));
+try {
+  mkdirSync(join(dir,'analytics_ui'));
+  const article=join(dir,'analytics_ui/article.js');
+  copyFileSync(new URL('../../analytics_ui/article.js',import.meta.url),article);
+  prepare(job(fixture),dir);
+  writeFileSync(join(dir,job(fixture).draft),JSON.stringify(draft));
+  prepare(job(fixture),dir);
+  install(fixture,dir);
+  const registry={MegaIssue:{render:d=>d}};
+  runInNewContext(readFileSync(article,'utf8'),{window:registry,MEGA:fixture});
+  assert.equal(registry.weeklyArticle(4).lead.title,draft.lead.title);
+  assert.throws(()=>install(fixture,dir),/уже существует/);
+} finally { rmSync(dir,{recursive:true,force:true}); }
