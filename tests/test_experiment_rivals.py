@@ -48,12 +48,12 @@ class RivalsExperimentTests(unittest.TestCase):
         ]
         write_csv(self.root / "MEGA_users.csv", self.current_users)
         current_rows = [
-            current_game(101, 0, "A", 21, "B", 14),
-            current_game(102, 1, "B", 17, "A", 10),
+            current_game(101, 0, "A", 21, "B", 14, status="2"),
+            current_game(102, 1, "B", 17, "A", 10, status="4"),
             current_game(103, 2, "A", 42, "B", 0, home_fw="True"),
             current_game(104, 3, "A", 0, "B", 35, is_superseded="True"),
             current_game(105, 3, "A", 35, "B", 0),
-            current_game(106, 3, "A", 99, "B", 0, status="2"),
+            current_game(106, 3, "A", 99, "B", 0, status="1"),
             current_game(107, 18, "A", 6, "B", 7),
             current_game(108, 19, "A", 50, "B", 0),
         ]
@@ -116,6 +116,12 @@ class RivalsExperimentTests(unittest.TestCase):
         self.assertEqual(pair["currentStreak"], {"result": "L", "count": 1})
         self.assertEqual(report["summary"]["includedGames"], 7)
         self.assertEqual(len([row for row in report["rows"] if row["type"] == "team_pair" and row["period"] == "all"]), 1)
+
+    def test_current_history_includes_all_completed_statuses_only(self):
+        report = build_report(self.root)
+        pair = next(r for r in report["rows"] if r["type"] == "team_pair" and r["period"] == "season_2")
+        self.assertEqual([(g["weekNumber"], g["scoreA"], g["scoreB"]) for g in pair["timeline"]],
+                         [(1, 21, 14), (2, 10, 17), (4, 35, 0), (19, 6, 7)])
 
     def test_vacant_team_keeps_games_without_attributing_them_to_former_gm(self):
         self.current_users[0]["neonsportzUserName"] = ""

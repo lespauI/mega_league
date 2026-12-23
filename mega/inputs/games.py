@@ -1,6 +1,7 @@
 """Shared NeonSportz game phase and Force Win rules."""
 
 
+COMPLETED_STATUSES = frozenset({"2", "3", "4"})
 REGULAR_SEASON_WEEKS = 18
 REGULAR_SEASON_GAMES_PER_TEAM = 17
 
@@ -50,7 +51,7 @@ def apply_force_win_corrections(rows):
     changed = {}
     for row in rows:
         key = row["id"]
-        if key not in confirmed or flag(row["is_superseded"]) or row["status"] not in {"2", "3", "4"}:
+        if key not in confirmed or flag(row["is_superseded"]) or row["status"] not in COMPLETED_STATUSES:
             continue
         home, away, winner = confirmed[key]
         if (row["seasonIndex"], row["stageIndex"], row["weekIndex"], row["homeTeam"], row["awayTeam"]) != ("1", "1", "4", home, away):
