@@ -30,7 +30,7 @@ import {readFileSync,writeFileSync,mkdtempSync,mkdirSync,rmSync,copyFileSync} fr
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {runInNewContext} from 'node:vm';
-import {job,finalize,prepare,install} from '../weekly_editor.cjs';
+import {job,finalize,prepare,install,preview,checkPlan} from '../weekly_editor.cjs';
 
 const teams=['Jets','Chargers','Raiders','Bengals'];
 const fixture={
@@ -126,6 +126,25 @@ try {
   prepare(job(fixture),dir);
   writeFileSync(join(dir,job(fixture).draft),JSON.stringify(draft));
   prepare(job(fixture),dir);
+  assert.throws(()=>install(fixture,dir),/предпросмотр/);
+  fixture.power={...meta,seasonNumber:999,weekIndex:4,period:{seasonNumber:999,capturedGames:2,scheduledGames:2}};
+  const trial=preview(fixture,{...draft,mode:'проба'},dir);
+  assert(!readFileSync(trial,'utf8').includes('analytics_ui/home.js'));
+  assert.throws(()=>install(fixture,dir),/предпросмотр/);
+  const proof=preview(fixture,draft,dir);
+  assert(readFileSync(proof,'utf8').includes('analytics_ui/home.js'));
+  const changed=structuredClone(draft);
+  changed.briefs[0].chart.visual='table';
+  assert.throws(()=>checkPlan(draft,changed),/Изменилась графика/);
+  const detailed=structuredClone(draft);
+  detailed.briefs[0].chart.rows[0].parts=[{}];
+  assert.throws(()=>checkPlan(detailed,draft),/Изменилась графика/);
+  assert.throws(()=>checkPlan({...draft,lead:{...draft.lead,split:[{},{}]}},draft),/Изменилась графика/);
+  changed.visualChanges={'yards-score':'В новом протоколе нет разбивки'};
+  checkPlan(draft,changed);
+  writeFileSync(join(dir,job(fixture).draft),JSON.stringify({...draft,numbers:draft.numbers.slice().reverse()}));
+  assert.throws(()=>install(fixture,dir),/предпросмотр/);
+  writeFileSync(join(dir,job(fixture).draft),JSON.stringify(draft));
   install(fixture,dir);
   const registry={MegaIssue:{render:d=>d}};
   runInNewContext(readFileSync(article,'utf8'),{window:registry,MEGA:fixture});

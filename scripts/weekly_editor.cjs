@@ -21,7 +21,7 @@ function job(data,issues=registered().issues) {
     mode:'выпуск',rubrics:editionRubrics(),optionalRubric:'Переобуваемся',...memory(issues,season,week),directory,draft:directory+'/draft.json',
     plan:fs.existsSync(path.join(root,plan))?plan:null,
     gameIds:[...new Set(eligible(data,week).map(g=>g.gameId))],
-    instructions:'Выполни разделы 3–5 analytics_ui/ARTICLE.md по analytics_ui/EDITOR.md. Пересчитай план на полном туре.'};
+    instructions:'Выполни разделы 3–5 analytics_ui/ARTICLE.md по analytics_ui/EDITOR.md. Пересчитай план на полном туре. Проверь графику через node scripts/weekly_pitch.cjs --preview до установки.'};
 }
 
 function prepare(task,workspace=root) {
@@ -119,7 +119,7 @@ function readerCopy(d,data,issues=registered().issues) {
   }
   assert(visuals.size>=3,'Нужны три разных вида графики');
   reviewStories(d,issues,rubrics.length);
-  return {season,week,snapshotId,lead,briefs,numbers};
+  return {season,week,snapshotId,lead,briefs,numbers,...(d.radio?{radio:d.radio}:{})};
 }
 
 function finalize(d,data,issues=registered().issues){
@@ -132,13 +132,76 @@ function finalize(d,data,issues=registered().issues){
   return readerCopy(d,data,issues);
 }
 
+// Only compare retained stories. New facts may change the line-up and all values.
+function checkPlan(plan,draft){
+  const articles=[draft.lead,...draft.briefs];
+  const format=a=>a.chart?.visual==='field' && a.chart.rows?.some(r=>r.parts)
+    ? 'field+parts' : a.chart?.visual;
+  for(const old of [plan.lead,...plan.briefs]){
+    const key=old.editorial?.mechanism;
+    const story=key && articles.find(a=>a.editorial.mechanism===key);
+    if(!story)continue;
+    const changed=(old.chart && format(old)!==format(story)) || (!!old.split!==!!story.split);
+    if(changed)assert(draft.visualChanges?.[key]?.trim(),
+      'Изменилась графика «'+story.title+'». Восстанови её или объясни замену в visualChanges.'+key);
+  }
+}
+
+function previewSource(issue){
+  return `if(!window.weeklyArticle.hasIssue(${issue.season},${issue.week-1}))window.weeklyArticle.register(${JSON.stringify(issue)});\n`;
+}
+
+function preview(data,draft,workspace=root){
+  assert(['проба','выпуск'].includes(draft.mode),'Режим предпросмотра');
+  const trial=draft.mode==='проба';
+  const period=trial?data.power.period:data.weekly.period;
+  const season=trial?period.seasonNumber:data.weekly.seasonNumber;
+  const week=(trial?data.power.weekIndex:data.weekly.weekIndex)+1;
+  const snapshotId=data.power.snapshotId;
+  assert.equal(draft.snapshotId,snapshotId,'Обнови черновик по текущему снимку');
+  assert.equal(draft.season,season);
+  assert.equal(draft.week,week);
+  assert.equal(draft.played,trial?period.capturedGames:period.completedGames);
+  assert.equal(draft.scheduled,period.scheduledGames);
+  const issue=readerCopy(draft,data);
+  const dir=path.join(workspace,'.cache/weekly-editor',`s${season}-w${week}-${snapshotId}`);
+  fs.mkdirSync(dir,{recursive:true});
+  const base=path.relative(dir,path.join(workspace,'docs/weekly')).split(path.sep).join('/')+'/';
+  const name=trial?'trial':'preview';
+  const src=path.relative(path.join(workspace,'docs/weekly'),dir).split(path.sep).join('/')+'/'+name+'.js';
+  const home='<script defer src="../../analytics_ui/home.js"></script>';
+  const template=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  assert(template.includes(home) && template.includes('<base href="docs/weekly/">'),'Проверь шаблон главной');
+  const html=template.replace('<base href="docs/weekly/">',`<base href="${base}">`)
+    .replace(home,`<script defer src="${src}"></script>`+(trial?'':home))
+    .replace('<title>', '<title>Черновик · ');
+  const source=trial?`
+    Magazine.renderHead();
+    document.querySelector('#period').textContent='Пробный выпуск · Неделя ${week} · ${draft.played} из ${draft.scheduled} матчей';
+    const preview=MegaIssue.render(${JSON.stringify(issue)},MegaUI.homeClub);
+    Magazine.main.innerHTML='<div class="front" id="story">'+preview.lead+preview.figures+'</div>'+preview.briefs;
+    Magazine.main.querySelector('.mw-index')?.remove();
+  `:previewSource(issue);
+  fs.writeFileSync(path.join(dir,name+'.js'),source);
+  const file=path.join(dir,name+'.html');
+  fs.writeFileSync(file,html);
+  console.log(file);
+  return file;
+}
+
 function install(data,workspace=root) {
   const file=path.join(workspace,'analytics_ui/article.js');
   const original=fs.readFileSync(file,'utf8');
   const registry=registered(original);
   const task=job(data,registry.issues);
   assert(!registry.hasIssue(task.season,task.week-1),'Выпуск уже существует');
-  const issue=finalize(JSON.parse(fs.readFileSync(path.join(workspace,task.draft),'utf8')),data,registry.issues);
+  const draft=JSON.parse(fs.readFileSync(path.join(workspace,task.draft),'utf8'));
+  const issue=finalize(draft,data,registry.issues);
+  const plan=path.join(workspace,'.cache/weekly-editor/plans',`s${task.season}-w${task.week}.json`);
+  if(fs.existsSync(plan))checkPlan(JSON.parse(fs.readFileSync(plan,'utf8')),draft);
+  const proof=path.join(workspace,task.directory,'preview.js');
+  assert(fs.existsSync(proof) && fs.readFileSync(proof,'utf8')===previewSource(issue),
+    'Сначала обнови и проверь предпросмотр: node scripts/weekly_pitch.cjs --preview');
   const line=`window.weeklyArticle.register(${JSON.stringify(issue,null,2)});`;
   const temp=file+'.'+process.pid+'.tmp';
   try {
@@ -148,4 +211,4 @@ function install(data,workspace=root) {
   } finally { fs.rmSync(temp,{force:true}); }
   console.log('Выпуск добавлен в analytics_ui/article.js. Проверь сайт и обложку.');
 }
-module.exports={job,prepare,readerCopy,finalize,install};
+module.exports={job,prepare,readerCopy,finalize,install,preview,checkPlan};

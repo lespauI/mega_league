@@ -14,7 +14,7 @@ from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, urlopen
 
 from mega.inputs.cycle import CycleContext
-from mega.inputs.games import apply_force_win_corrections, flag, is_regular_season_game
+from mega.inputs.games import COMPLETED_STATUSES, apply_force_win_corrections, flag, is_regular_season_game
 from mega.inputs.evidence_bundle import evidence_source, pack_evidence
 from mega.stats.performance import COUNTS, MAXIMA, TEAM_YARDS, build_performance
 
@@ -174,7 +174,7 @@ def seal_evidence(root):
     season = int(metadata['seasonIndex'])
     with (root / 'MEGA_games.csv').open() as stream:
         games = [g for g in csv.DictReader(stream) if g['seasonIndex'] == str(season)
-                 and is_regular_season_game(g) and g['status'] in {'2', '3', '4'} and not flag(g['is_superseded'])]
+                 and is_regular_season_game(g) and g['status'] in COMPLETED_STATUSES and not flag(g['is_superseded'])]
     if not games:
         raise ValueError('No completed active-season games; refusing empty evidence')
     for game in games:
@@ -251,7 +251,7 @@ def collect(root, get=None, workers=3, progress=print, full_refresh=False):
     season, year = int(metadata['seasonIndex']), int(metadata['calendarYear'])
     with (root / 'MEGA_games.csv').open() as stream:
         games = [g for g in csv.DictReader(stream) if g['seasonIndex'] == str(season)
-                 and is_regular_season_game(g) and g['status'] in {'2', '3', '4'} and not flag(g['is_superseded'])]
+                 and is_regular_season_game(g) and g['status'] in COMPLETED_STATUSES and not flag(g['is_superseded'])]
     if not games:
         context = CycleContext.from_metadata(metadata, root)
         if context.has_regular_season_results:

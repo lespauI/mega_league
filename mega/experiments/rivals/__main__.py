@@ -13,7 +13,7 @@ from typing import Any
 
 from mega.experiments import ASSET_DIR
 from mega.inputs.cycle import CycleContext, canonical_input_sha256
-from mega.inputs.games import flag, is_current_game
+from mega.inputs.games import COMPLETED_STATUSES, flag, is_current_game
 
 
 ARCHIVE_RELATIVE = Path("archive/madden-27/season-1-regular-season")
@@ -157,7 +157,7 @@ def _load_inputs(root: Path) -> tuple[CycleContext, list[dict[str, Any]], list[d
                 continue
             if int(row.get("stageIndex", "-1")) != 1 or not is_current_game(row):
                 continue
-            if int(row.get("status", "0")) != 3:
+            if row.get("status", "").strip() not in COMPLETED_STATUSES:
                 continue
             week_index = _required_int(row, "weekIndex", "MEGA_games.csv")
             if week_index > context.export_week_index:

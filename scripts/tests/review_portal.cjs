@@ -310,6 +310,27 @@ async function review(browser, width) {
         assert.equal(await page.locator('.distribution a').count(),
           await page.evaluate(()=>MEGA.stories[document.querySelector('#issue').value]?.scores.length||0));
         if(await page.locator('.mw-columns').count()){
+          const graphics=await page.evaluate(i=>{
+            const issue=weeklyArticle.issues.find(d=>d.week===i+1 && d.season===MEGA.weekly.seasonNumber);
+            const charts=[issue.lead,...issue.briefs].map(a=>a.chart).filter(Boolean);
+            const panels=document.querySelectorAll('.front .mw-visual,.mw-columns .mw-visual');
+            const missing=[];
+            if(panels.length!==charts.length)missing.push('Количество графиков');
+            if(issue.lead.split && document.querySelectorAll('.mw-split strong').length!==2)missing.push('Две роли на обложке');
+            charts.forEach((c,j)=>{
+              const selector={
+                'non-qb':'.mw-passes td a',allplay:'.mw-grid a',kicks:'.kick-score strong',
+                trend:'.mw-trend circle',jerseys:'.mw-shirts a svg',table:'.mw-row',
+                field:c.rows.some(r=>r.parts)?'[data-yard-split]':'.mw-field i'
+              }[c.visual];
+              const elements=selector && panels[j]?.querySelectorAll(selector);
+              const expected={kicks:3,allplay:c.rows.length-1,field:c.rows.some(r=>r.parts)?1:c.rows.length};
+              if(elements?.length!==(expected[c.visual]??c.rows.length) ||
+                 ![...elements].every(el=>el.getBoundingClientRect().width>0))missing.push(c.title);
+            });
+            return missing;
+          },i);
+          assert.deepEqual(graphics,[],'Проверь графику выпуска '+(i+1)+' · '+graphics.join(', '));
           for(const panel of await page.locator('.mw-visual:has([data-kickers])').all()){
             const pick=panel.locator('[data-kickers]'), button=panel.locator('[data-kick-all]');
             const initial=await pick.inputValue();
