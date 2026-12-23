@@ -292,7 +292,7 @@ async function review(browser, width) {
         if(i===latest){
           assert.equal(await page.locator('.week-column h1').count(),1,'Missing authored lead');
           assert.equal(await page.locator('.week-column .column-chart').count(),1);
-          assert.equal(await page.locator('.briefs article').count(),await page.locator('.briefs .brief-chart').count());
+          assert.equal(await page.locator('.briefs article:not(.mw-short)').count(),await page.locator('.briefs .brief-chart').count());
         }
         if(i===3 && await page.evaluate(()=>MEGA.weekly.seasonNumber===2)){
           const bars=await page.locator('.brief-chart').evaluateAll(charts=>charts.map(chart=>
@@ -309,7 +309,18 @@ async function review(browser, width) {
         await check();
         assert.equal(await page.locator('.distribution a').count(),
           await page.evaluate(()=>MEGA.stories[document.querySelector('#issue').value]?.scores.length||0));
-        assert.equal(await page.locator('.watch').count(),await page.evaluate(()=>
+        if(await page.locator('.mw-columns').count()){
+          assert.deepEqual(await page.locator('.mw-columns > article .rubric').allTextContents(),
+            await page.evaluate(i=>MegaIssue.editionRubrics(weeklyArticle.issues.find(d=>d.week===i+1 && d.season===MEGA.weekly.seasonNumber).briefs),i));
+          assert.equal(await page.locator('.front #mw-today').textContent(),'Сегодня в номере');
+          assert(await page.evaluate(()=>document.querySelector('.mw-links').getBoundingClientRect().top >=
+            document.querySelector('.mw-cover').getBoundingClientRect().bottom));
+          assert(await page.locator('.mw-links a').evaluateAll(links=>links.every(a=>document.querySelector(a.hash)?.getClientRects().length)));
+          assert.equal(await page.locator('#scores a').count(),
+            await page.evaluate(i=>MEGA.weeklyHistory.find(w=>w.weekIndex===i).period.scheduledGames,i));
+          assert.equal(await page.locator('#prices').count(),await page.evaluate(i=>
+            Number(i===MEGA.weekly.weekIndex && MEGA.rooting.games.length>0),i));
+        }else assert.equal(await page.locator('.watch').count(),await page.evaluate(()=>
           Number(!!MEGA.watch && +document.querySelector('#issue').value===MEGA.weekly.weekIndex)));
         const content=await page.locator('#cover').innerText();
         assert(!/антигеро/i.test(content));

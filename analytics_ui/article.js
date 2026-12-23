@@ -4,6 +4,13 @@ window.weeklyArticle = (index,team,art) =>
   columns.get(`${MEGA.weekly.seasonNumber}/${index}`)?.(index,team,art) || {};
 
 window.weeklyArticle.hasIssue = (season,index) => columns.has(`${season}/${index}`);
+window.weeklyArticle.issues = [];
+window.weeklyArticle.register = issue => {
+  const key=issue.season+'/'+(issue.week-1);
+  if(columns.has(key))throw new Error('Выпуск уже существует: '+key);
+  window.weeklyArticle.issues.push(issue);
+  columns.set(key,(_,team)=>window.MegaIssue.render(issue,team));
+};
 
 columns.set('2/3', (index,team,art) => {
   const {logo, route} = MegaUI;

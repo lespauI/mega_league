@@ -1,0 +1,151 @@
+const fs=require('node:fs');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+const editionRubrics=require('../analytics_ui/issue.js');
+const root=path.resolve(__dirname,'..');
+
+const {memory,reviewStories}=require('./weekly_memory.cjs');
+
+function registered(source=fs.readFileSync(path.join(root,'analytics_ui/article.js'),'utf8')){
+  const registry={};
+  require('node:vm').runInNewContext(source,{window:registry});
+  return registry.weeklyArticle;
+}
+
+function job(data,issues=registered().issues) {
+  const {seasonNumber:season,weekIndex,period,snapshotId}=data.weekly;
+  const week=weekIndex+1, key=`s${season}-w${week}`;
+  const directory=`.cache/weekly-editor/${key}-${snapshotId}`;
+  const plan=`.cache/weekly-editor/plans/${key}.json`;
+  return {season,week,played:period.completedGames,scheduled:period.scheduledGames,snapshotId,
+    mode:'выпуск',rubrics:editionRubrics(),optionalRubric:'Переобуваемся',...memory(issues,season,week),directory,draft:directory+'/draft.json',
+    plan:fs.existsSync(path.join(root,plan))?plan:null,
+    gameIds:[...new Set(eligible(data,week).map(g=>g.gameId))],
+    instructions:'Выполни разделы 3–5 analytics_ui/ARTICLE.md по analytics_ui/EDITOR.md. Пересчитай план на полном туре.'};
+}
+
+function prepare(task,workspace=root) {
+  const dir=path.join(workspace,task.directory);
+  fs.mkdirSync(dir,{recursive:true});
+  fs.writeFileSync(path.join(dir,'task.json'),JSON.stringify(task,null,2)+'\n');
+  console.log(task.directory+'/task.json',task.instructions);
+}
+
+function eligible(data,week) {
+  return data.allplay.rows.filter(g=>g.weekIndex===week-1 && !g.forceWin && g.gameId &&
+    Number.isFinite(g.teamScore) && Number.isFinite(g.opponentScore));
+}
+
+function leagueRows(data,week,visual) {
+  const games=eligible(data,week);
+  const box=data.performances[week-1];
+  return games.map(g=>{
+    const team=g.team;
+    if(visual==='allplay')return {team,value:g.teamScore};
+    const lines=box.appearances.filter(p=>p.team===team && p.game.id===g.gameId).map(p=>box.lines[p.id]);
+    assert(lines.length && games.some(o=>o.gameId===g.gameId && o.team===g.opponent),'Нет протокола '+team);
+    const sum=k=>lines.reduce((s,p)=>s+(p[k]||0),0);
+    const fg=sum('fGMade'), xp=sum('xPMade');
+    return {team,opponent:g.opponent,score:g.teamScore,fg,fa:sum('fGAtt'),xp,xa:sum('xPAtt'),value:3*fg+xp};
+  });
+}
+
+function passingRows(data,week){
+  const rows=[];
+  for(let w=1;w<=week;w++){
+    const games=new Set(eligible(data,w).map(g=>g.gameId));
+    if(!games.size)continue;
+    const box=data.performances[w-1];
+    for(const p of box.appearances){
+      if(!games.has(p.game.id)||!p.position||p.position==='QB')continue;
+      const line=box.lines[p.id];
+      if(line.passAtt>0)rows.push({week:w,gameId:p.game.id,team:p.team,id:p.playerId,label:p.name,
+        position:p.position,attempts:line.passAtt,complete:line.passComp||0,value:line.passYds||0});
+    }
+  }
+  assert(rows.length,'Нет пасов игроков других позиций');
+  return rows;
+}
+
+function readerCopy(d,data,issues=registered().issues) {
+  const {season,week,snapshotId,lead,briefs,numbers}=d;
+  const clubs=new Set(data.teams.map(t=>t.names[0]));
+  const text=v=>typeof v==='string' && v.trim().length>0 && !/<[^>]+>/.test(v);
+  const value=v=>Number.isFinite(v)||text(v);
+  const rubrics=editionRubrics(briefs);
+  assert(briefs.length>=2 && briefs.length<=rubrics.length+5,'Нужны две рубрики и до пяти дополнительных заметок');
+  assert.deepEqual(briefs.slice(0,2).map(b=>b.rubric),editionRubrics());
+  for(const [i,b] of briefs.entries()){
+    if(i>=rubrics.length)assert(![...rubrics,'Переобуваемся'].includes(b.rubric),'Нарушен порядок рубрик');
+    if(i!==2 || rubrics.length===2)assert(!b.quote && !b.previousWeek,'Цитата прошлого номера только в «Переобуваемся»');
+  }
+  assert(text(briefs[0].verdict),'Нужно решение редакции');
+  if(rubrics.length===3){
+    const follow=briefs[2];
+    assert(text(follow.verdict) && text(follow.quote) && follow.previousWeek<week &&
+      data.weeklyHistory.some(w=>w.weekIndex===follow.previousWeek-1),'Нужны цитата прошлого выпуска и вердикт');
+  }
+  assert(numbers.length>=2 && numbers.length<=3 && numbers.every(n=>clubs.has(n.team)&&value(n.value)&&text(n.caption)),'Цифры недели');
+  assert(lead.coverTeams.length>=1 && lead.coverTeams.length<=2 && lead.coverTeams.every(t=>clubs.has(t)) && text(lead.coverCaption),'Обложка');
+  if(lead.split)assert(lead.split.length===2 && lead.split.every(s=>text(s.label)&&value(s.value)&&text(s.caption)),'Две роли');
+  else assert(value(lead.coverStat),'Число обложки');
+  const games=eligible(data,week);
+  const visuals=new Set();
+  for(const a of [lead,...briefs]){
+    assert([a.title,a.rubric,a.linkLabel,a.href,...a.paragraphs].every(text) && a.paragraphs.length>=2,'Текст статьи');
+    if(a.teaserTeam!==undefined)assert(clubs.has(a.teaserTeam),'Клуб в оглавлении');
+    if(a.teaser!==undefined)assert(text(a.teaser),'Заголовок в оглавлении');
+    const page=a.href.split(/[?#]/)[0];
+    assert((/^[a-z]+\.html$/.test(page) && fs.existsSync(path.join(root,'analytics_ui',page))) ||
+      games.some(g=>a.href==='https://neonsportz.com/leagues/MEGA/games/'+g.gameId),'Ссылка '+a.href);
+    if(!a.chart && briefs.indexOf(a)>=rubrics.length)continue;
+    const c=a.chart;
+    assert([c.title,c.period,c.unit,c.note].every(text),'Подписи графика');
+    visuals.add(c.visual);
+    if(c.visual==='non-qb'){
+      c.rows=passingRows(data,week);
+    }else if(['kicks','allplay'].includes(c.visual)){
+      c.rows=leagueRows(data,week,c.visual);
+      assert(c.rows.some(r=>r.team===c.team),'Нет матча '+c.team);
+    }else{
+      assert(['trend','table','field','jerseys'].includes(c.visual),'Тип графика');
+      const validRow=r=>clubs.has(r.team)&&text(r.label)&&Number.isFinite(r.value);
+      assert(c.rows.length>=2 && c.rows.every(validRow),'Данные графика');
+      for(const row of c.rows)if(row.parts){
+        assert(c.visual==='field' && row.parts.length>=2 && row.parts.every(validRow) &&
+          row.parts.reduce((s,r)=>s+r.value,0)===row.value,'Сумма ярдов не сходится');
+      }
+    }
+  }
+  assert(visuals.size>=3,'Нужны три разных вида графики');
+  reviewStories(d,issues,rubrics.length);
+  return {season,week,snapshotId,lead,briefs,numbers};
+}
+
+function finalize(d,data,issues=registered().issues){
+  const task=job(data,issues);
+  for(const key of ['mode','season','week','snapshotId','played','scheduled'])assert.equal(d[key],task[key],key);
+  assert(task.played>0 && task.played===task.scheduled && data.weekly.period.complete,'Неполная неделя');
+  assert(d.review?.approved===true && ['independent','self'].includes(d.review.mode),'Выпуск не вычитан');
+  assert(Array.isArray(d.checks) && d.checks.length>=1+d.briefs.length+d.numbers.length &&
+    d.checks.every(c=>task.gameIds.includes(c.gameId) && c.source?.trim() && c.calculation?.trim()),'Сверь протоколы и расчёты');
+  return readerCopy(d,data,issues);
+}
+
+function install(data,workspace=root) {
+  const file=path.join(workspace,'analytics_ui/article.js');
+  const original=fs.readFileSync(file,'utf8');
+  const registry=registered(original);
+  const task=job(data,registry.issues);
+  assert(!registry.hasIssue(task.season,task.week-1),'Выпуск уже существует');
+  const issue=finalize(JSON.parse(fs.readFileSync(path.join(workspace,task.draft),'utf8')),data,registry.issues);
+  const line=`window.weeklyArticle.register(${JSON.stringify(issue,null,2)});`;
+  const temp=file+'.'+process.pid+'.tmp';
+  try {
+    fs.writeFileSync(temp,original+'\n'+line+'\n',{flag:'wx'});
+    assert.equal(fs.readFileSync(file,'utf8'),original,'Файл выпусков изменился');
+    fs.renameSync(temp,file);
+  } finally { fs.rmSync(temp,{force:true}); }
+  console.log('Выпуск добавлен в analytics_ui/article.js. Проверь сайт и обложку.');
+}
+module.exports={job,prepare,readerCopy,finalize,install};

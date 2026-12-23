@@ -46,9 +46,12 @@ function facts({weekly, performances, allplay, draft}) {
 }
 
 function main() {
+  const editor=require('./weekly_editor.cjs');
+  const install=process.argv.includes('--install');
   const meta=require('../docs/data/import_metadata.json');
   const build=require('../docs/data/build_manifest.json');
   if (meta.snapshotId!==build.snapshotId) throw new Error('Сначала собери сайт для текущего импорта.');
+  if (install && !build.taskIds.includes('weekly')) throw new Error('Выпуск недоступен');
   if (!build.taskIds.includes('weekly')) {
     if (meta.completedThroughWeek>0) throw new Error('В сборке отсутствует MEGA Weekly.');
     return console.log('До первых результатов выпуск не нужен.');
@@ -58,12 +61,17 @@ function main() {
   require('../analytics_ui/article.js');
   const data=window.MEGA;
   const state=issueState(data,meta,window.weeklyArticle.hasIssue);
+  if (install) {
+    if (state!=='write') throw new Error('Нет новой полной недели без выпуска');
+    return editor.install(data);
+  }
   if (state==='waiting') return console.log('Ждём первую полную неделю. Обнови только текущие данные.');
   const {seasonNumber,weekIndex}=data.weekly;
   console.log(`Снимок ${meta.snapshotId} · сезон ${seasonNumber} · выпуск № ${weekIndex+1} · ключ ${seasonNumber}/${weekIndex}`);
   if (state==='ready') console.log('Выпуск уже написан. Сохрани статьи и проверь актуальные данные.');
   else {
     console.log('Нужны статьи. Выполни редакционный этап из analytics_ui/ARTICLE.md.');
+    if (process.argv.includes('--prepare')) editor.prepare(editor.job(data));
     if (process.argv.includes('--check')) process.exitCode=1;
   }
   if (state==='write' || process.argv.includes('--facts')) facts(data);

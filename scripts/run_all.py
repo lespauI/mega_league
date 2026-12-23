@@ -2,6 +2,8 @@
 """Full analysis runner; task definitions live in pipeline_tasks.py."""
 
 import argparse
+from pathlib import Path
+import subprocess
 
 from pipeline_tasks import pipeline_succeeded, run_pipeline
 from run_utils import run_command
@@ -31,3 +33,5 @@ if __name__ == "__main__":
     parser.add_argument("--fetch-portraits", action="store_true", help="Download missing Weekly portraits from EA and ESPN")
     args = parser.parse_args()
     main(season_index=args.season_index, publish=not args.validate_only, fetch_portraits=args.fetch_portraits)
+    if not args.validate_only:
+        subprocess.run(["node", str(Path(__file__).with_name("weekly_pitch.cjs")), "--prepare"], check=True)
