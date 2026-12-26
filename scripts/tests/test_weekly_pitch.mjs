@@ -62,6 +62,10 @@ draft.review={mode:'self',approved:true};
 assert.throws(()=>finalize({...draft,snapshotId:'old'},fixture),/snapshotId/);
 assert.throws(()=>finalize({...draft,briefs:[]},fixture),/рубрики/);
 const copy=finalize(draft,fixture);
+const tall={...draft,numbers:Array.from({length:9},(_,i)=>({...draft.numbers[0],value:i+1})),
+  checks:Array(14).fill(draft.checks[0])};
+assert.equal(finalize(tall,fixture).numbers.length,9);
+assert.throws(()=>finalize({...tall,numbers:[...tall.numbers,...draft.numbers.slice(0,1)]},fixture),/Цифры недели/);
 assert.equal(copy.briefs[0].chart.rows.length,2);
 assert.deepEqual(task.rubrics,['Мадден меня ебёт','А что, так можно было?']);
 assert(task.blocked.includes('allplay'));
@@ -82,6 +86,30 @@ for(const p of box.appearances){
 assert.equal(finalize(expanded,withPass).lead.chart.rows.length,1);
 expanded.briefs[0].chart.rows[1].parts[0].value=4;
 assert.throws(()=>finalize(expanded,withPass),/Сумма ярдов/);
+const season=structuredClone(draft);
+season.lead.chart={...season.lead.chart,visual:'calendar',teams:['Jets','Chargers']};
+season.briefs[0].chart.visual='touches';
+for(const p of box.appearances){
+  p.playerId=String(p.id);
+  box.lines[p.id].rushAtt=2;
+  box.lines[p.id].recCatches=1;
+}
+const sample=finalize(season,withPass);
+assert.deepEqual(sample.lead.chart.rows.map(g=>[g.week,g.value]),[[5,-1],[5,1]]);
+assert.deepEqual(sample.briefs[0].chart.rows.map(r=>[r.team,r.count,r.total]),[['Jets',3,3],['Chargers',3,3]]);
+const pair=structuredClone(season);
+pair.briefs[0].chart={...pair.briefs[0].chart,visual:'backfield',teams:['Chargers','Jets']};
+const rush=structuredClone(withPass);
+const rb=rush.performances[4];
+for(const player of rb.appearances)player.position='HB';
+rb.appearances.push({...rb.appearances[0],id:4,playerId:'second'});
+rb.lines[4]={rushAtt:1,rushYds:-2,recCatches:7};
+const backs=finalize(pair,rush).briefs[0].chart;
+assert.deepEqual(backs.rows.map(r=>[r.team,r.shared,r.total]),[['Jets',1,3],['Chargers',0,2]]);
+assert.equal(backs.recent[0].players[1].yards,-2);
+assert.deepEqual(backs.teams,['Chargers','Jets']);
+pair.briefs[0].chart.teams.push('Jets');
+assert.throws(()=>finalize(pair,rush),/сравнении HB/);
 const altered=structuredClone(draft);
 altered.briefs[2].quote='Редакция такого не писала';
 assert.throws(()=>finalize(altered,fixture),/цитаты/);

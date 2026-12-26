@@ -240,10 +240,12 @@ async function review(browser, width) {
       }
       const all=page.locator('.quad');
       assert.equal(await all.count(),name==='stats'?10:1);
+      const eligibleTeams=await page.evaluate(()=>MEGA.dna.rows.filter(r=>r.sampleSize>0).map(r=>r.team).sort());
       for(const quad of await all.all()){
         assert.equal(await quad.locator('.quad-zone').count(),4);
         const boxes=await quad.locator('[data-team] rect').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect()));
-        assert.equal(boxes.length,codes.length);
+        assert.deepEqual(await quad.locator('[data-team] rect').evaluateAll(nodes=>
+          nodes.map(n=>n.closest('[data-team]').dataset.team).sort()),eligibleTeams);
         for(const [i,a] of boxes.entries())for(const b of boxes.slice(i+1)){
           assert(a.right<=b.left || b.right<=a.left || a.bottom<=b.top || b.bottom<=a.top,'Overlapping team logos');
         }
@@ -332,11 +334,11 @@ async function review(browser, width) {
             charts.forEach((c,j)=>{
               const selector={
                 'non-qb':'.mw-passes td a',allplay:'.mw-grid a',kicks:'.kick-score strong',
-                trend:'.mw-trend circle',jerseys:'.mw-shirts a svg',table:'.mw-row',
+                'qb-impact':'.mw-qb-line',calendar:'.mw-calendar td a',touches:'.mw-load',trend:'.mw-trend circle',jerseys:'.mw-shirts a svg',table:'.mw-row',
                 field:c.rows.some(r=>r.parts)?'[data-yard-split]':'.mw-field i'
               }[c.visual];
-              const elements=selector && panels[j]?.querySelectorAll(selector);
-              const expected={kicks:3,allplay:c.rows.length-1,field:c.rows.some(r=>r.parts)?1:c.rows.length};
+              const elements=selector && panels[j]?.querySelectorAll(c.visual==='touches'?':scope > .mw-load':selector);
+              const expected={'qb-impact':c.visual==='qb-impact'?c.rows.find(r=>r.team===c.team).games.length:0,touches:Math.min(3,c.rows.length),kicks:3,allplay:c.rows.length-1,field:c.rows.some(r=>r.parts)?1:c.rows.length};
               if(elements?.length!==(expected[c.visual]??c.rows.length) ||
                  ![...elements].every(el=>el.getBoundingClientRect().width>0))missing.push(c.title);
             });
@@ -356,15 +358,27 @@ async function review(browser, width) {
           }
           for(const panel of await page.locator('.mw-visual:has([data-yard-split])').all()){
             const toggle=panel.locator('[data-yard-split]'), pitch=panel.locator('.mw-pitch:visible');
+            const scale=()=>pitch.evaluate(svg=>{
+              if([...svg.querySelectorAll('.yd')].some(t=>t.getBBox().x+t.getBBox().width>svg.viewBox.baseVal.width))
+                throw new Error('Yard label outside chart');
+              return [...svg.querySelectorAll('.mark')].map(t=>t.textContent);
+            });
+            const marks=await scale();
             const count=await pitch.locator('circle').count();
             await toggle.click();
+            assert.deepEqual(await scale(),marks);
             assert(await pitch.locator('circle').count()>count);
             assert(await pitch.evaluate(svg=>svg.clientWidth>=svg.closest('.mw-visual').clientWidth*.95 &&
               [...svg.querySelectorAll('.yd')].every((label,i)=>label.getBBox().x>svg.querySelectorAll('circle')[i].cx.baseVal.value)));
             await toggle.click();
           }
           assert.deepEqual(await page.locator('.mw-columns > article .rubric').allTextContents(),
-            await page.evaluate(i=>MegaIssue.editionRubrics(weeklyArticle.issues.find(d=>d.week===i+1 && d.season===MEGA.weekly.seasonNumber).briefs),i));
+            await page.evaluate(i=>{
+              const {briefs}=weeklyArticle.issues.find(d=>d.week===i+1 && d.season===MEGA.weekly.seasonNumber);
+              const names=MegaIssue.editionRubrics(briefs);
+              if(briefs[2]?.featured)names.push(briefs[2].rubric);
+              return names;
+            },i));
           assert.equal(await page.locator('.front #mw-today').textContent(),'Сегодня в номере');
           assert(await page.evaluate(()=>document.querySelector('.mw-links').getBoundingClientRect().top >=
             document.querySelector('.mw-cover').getBoundingClientRect().bottom));
