@@ -17,7 +17,8 @@
       location.hash=anchor.hash;
     }
   });
-  let issue = editions.find(w=>String(w.weekIndex)===new URLSearchParams(location.search).get('week')) || editions.at(-1);
+  const proof=window.weeklyArticle.proof;
+  let issue = proof ? MEGA.power : editions.find(w=>String(w.weekIndex)===new URLSearchParams(location.search).get('week')) || editions.at(-1);
   const plural = new Intl.PluralRules('ru');
   const pointsWord = n => ({one:'очко',few:'очка',many:'очков'})[plural.select(n)];
   function headline(s) {
@@ -186,10 +187,11 @@
     const awards=awardsWeek?.rows||[];
     const fw=awardsWeek?.summary?.forceWinsExcluded||0;
     const edition=route('edition',team)+'&week='+index;
-    get('period').innerHTML=`<b>Сезон ${issue.seasonNumber} · Выпуск за неделю ${index+1}</b>
+    if(proof)get('period').innerHTML=`<b>Предпросмотр · Сезон ${period.seasonNumber} · Неделя ${index+1}</b><span>Игровые матчи завершены · ждём оформления форса</span><a class="archives" href="home.html?week=${MEGA.weekly.weekIndex}${MegaUI.context()}">Выпуск №${MEGA.weekly.weekIndex+1} ↗</a>`;
+    else get('period').innerHTML=`<b>Сезон ${issue.seasonNumber} · Выпуск за неделю ${index+1}</b>
       <span>${fw?`В статистике ${period.completedGames-fw} из ${period.completedGames} матчей · ${fw} FW`:`Итоги · ${period.completedGames} из ${period.scheduledGames} матчей`}</span>`+
       `<label class="archives">Архив выпусков ${select('issue','Выпуск',editions.map(w=>[w.weekIndex,'Неделя '+(w.weekIndex+1)]),index)}</label>`;
-    get('issue').dataset.pageControl='';
+    if(!proof)get('issue').dataset.pageControl='';
     const [title,lead]=s?headline(s):['Ждём первых результатов','Для сравнения нужны матчи с игровыми протоколами.'];
     const {lead:story,briefs,figures}=weeklyArticle(index,team,s?artwork(s,awards,true):'');
 
@@ -204,26 +206,26 @@
         ${logo(s.team)} ${s.team} <strong>${s.points} – ${s.against}</strong> ${s.opponent} ${logo(s.opponent)} <span>↗</span></a>`:''}</article>
       ${s?artwork(s,awards):''}</section>
     `;
-    main.innerHTML=`${index===MEGA.weekly.weekIndex?
+    main.innerHTML=`${proof?'':index===MEGA.weekly.weekIndex?
       `<div class="club-now"><a href="#live">${MEGA.power.period.partial?'Сейчас идёт неделя':'Итоги недели'} ${MEGA.power.weekIndex+1} ↓</a>${personal(team,index)}</div>`:
       `<a class="latest-issue" href="home.html?week=${MEGA.weekly.weekIndex}${MegaUI.context()}">К последнему выпуску →</a>`}
       ${story?`<div class="front" id="story">${story}${figures||numbers(awards,edition)}</div>`:fallback+numbers(awards,edition)}
       ${index===MEGA.weekly.weekIndex?'<a class="more" href="#live">Сейчас в лиге · плей-офф и предстоящие матчи ↓</a>':''}
       ${briefs||''}
-      <section id="cover"><div class="intro"><h2>Герои недели</h2><a href="${edition}">Рекорды и результаты →</a></div>
+      <section id="cover"><div class="intro"><h2>Герои недели</h2>${proof?'':`<a href="${edition}">Рекорды и результаты →</a>`}</div>
         ${weeklyHeroes(index)}</section>
+      ${figures?MegaIssue.results(index):''}
       <section id="power"><div class="intro"><h2>Power Rankings</h2><a href="${route('index',team)}#power">Текущий рейтинг →</a></div>
         <small class="method">Неделя ${index+1} · Места внутри AFC и NFC. Справа — изменение за неделю. Средняя разница очков даёт ${MEGA.power.weights.margin}% рейтинга, стартовый ELO — ${MEGA.power.weights.elo}%. В каждом матче учитываем до 28 очков разницы. У клуба без менеджера вклад ELO нейтральный. Force Win исключены.</small>
         <div id="ranking"></div></section>
       ${s?`<div id="distribution"><b class="rubric">График недели</b>${chart(s)}<p>${esc(lead)}</p><a class="more" href="${route('stats',team)}#topics">Библиотека графиков →</a></div>`:''}
-      ${index===MEGA.weekly.weekIndex?`<div class="live-strip" id="live"><b>${MEGA.power.period.partial?"Сейчас в лиге":"Итоги"} · неделя ${MEGA.power.weekIndex+1}</b>
+      ${proof||index===MEGA.weekly.weekIndex?`<div class="live-strip" id="live"><b>${MEGA.power.period.partial?"Сейчас в лиге":"Итоги"} · неделя ${MEGA.power.weekIndex+1}</b>
         <span>Сыграно ${MEGA.power.period.capturedGames} из ${MEGA.power.period.scheduledGames} матчей</span></div>
 
         <div class="intro race-entry"><h2>Гонка за плей-офф</h2><a href="${MegaUI.reportURL('playoff_race.html',team)}">Playoff Race →</a></div>
         ${shifts(index)}${oddsMap(team)}${figures?MegaIssue.prices():watch(team)}${rookiePicks(index,team)}`:''}
-      ${index<17?`<a class="calendar-link" href="${edition}#next">${index===MEGA.weekly.weekIndex?'Предстоящие матчи':'Матчи'} · неделя ${index+2} →</a>`:''}
-      ${figures?MegaIssue.results(index):''}
-      ${Discover.previews(index,team)}
+      ${!proof&&index<17?`<a class="calendar-link" href="${edition}#next">${index===MEGA.weekly.weekIndex?'Предстоящие матчи':'Матчи'} · неделя ${index+2} →</a>`:''}
+      ${proof?'':Discover.previews(index,team)}
       `;
     renderRanks();
   }

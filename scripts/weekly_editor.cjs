@@ -165,7 +165,7 @@ function readerCopy(d,data,issues=registered().issues) {
       data.weeklyHistory.some(w=>w.weekIndex===follow.previousWeek-1),'Нужны цитата прошлого выпуска и вердикт');
   }
   assert(numbers.length>=2 && numbers.length<=9 && numbers.every(n=>clubs.has(n.team)&&value(n.value)&&text(n.caption)),'Цифры недели');
-  assert(lead.coverTeams.length>=1 && lead.coverTeams.length<=3 && lead.coverTeams.every(t=>clubs.has(t)) && text(lead.coverCaption),'Обложка');
+  assert(lead.coverTeams.length>=1 && lead.coverTeams.length<=(lead.chart?.visual==='qb-impact'?5:3) && new Set(lead.coverTeams).size===lead.coverTeams.length && lead.coverTeams.every(t=>clubs.has(t)) && text(lead.coverCaption),'Обложка');
   if(lead.split)assert(lead.split.length===2 && lead.split.every(s=>text(s.label)&&value(s.value)&&text(s.caption)),'Две роли');
   else if(lead.chart?.visual!=='qb-impact' || lead.coverTeams.length===1)assert(value(lead.coverStat),'Число обложки');
   const games=eligible(data,week);
@@ -182,7 +182,9 @@ function readerCopy(d,data,issues=registered().issues) {
     assert([c.title,c.period,c.unit,c.note].every(text),'Подписи графика');
     visuals.add(c.visual);
     if(c.visual==='qb-impact'){
-      c.rows=qbImpact(data,week);
+      const omit=c.omitTeams??[];
+      assert(Array.isArray(omit) && omit.every(t=>clubs.has(t)),'Неизвестная защита');
+      c.rows=qbImpact(data,week).map((r,i)=>({...r,rank:i+1})).filter(r=>!omit.includes(r.team));
       const required=a===lead?[...lead.coverTeams,c.team]:[c.team];
       assert(required.every(t=>c.rows.some(r=>r.team===t)),'Недостаточно сравнений QB');
     }else if(c.visual==='calendar'){
@@ -250,6 +252,15 @@ function previewSource(issue){
   return `if(!window.weeklyArticle.hasIssue(${issue.season},${issue.week-1}))window.weeklyArticle.register(${JSON.stringify(issue)});\n`;
 }
 
+// Every playable game is in, but the official calendar still has an open FW.
+function pendingForce(data,{weekIndex,summary:s}){
+  const power=data.power;
+  const p=power?.period;
+  return !!(s.forceWinsExcluded && s.scheduledGames>0 && s.completedGames===s.scheduledGames &&
+    power?.weekIndex===weekIndex && p?.partial && p.scheduledGames===s.scheduledGames+s.forceWinsExcluded &&
+    p.capturedGames>=s.completedGames && p.capturedGames<p.scheduledGames);
+}
+
 function preview(data,draft,workspace=root){
   assert(['проба','выпуск'].includes(draft.mode),'Режим предпросмотра');
   const trial=draft.mode==='проба';
@@ -271,10 +282,11 @@ function preview(data,draft,workspace=root){
   const home='<script defer src="../../analytics_ui/home.js"></script>';
   const template=fs.readFileSync(path.join(root,'index.html'),'utf8');
   assert(template.includes(home) && template.includes('<base href="docs/weekly/">'),'Проверь шаблон главной');
+  const proof=trial && data.awards?.weeks.some(w=>pendingForce(data,w));
   const html=template.replace('<base href="docs/weekly/">',`<base href="${base}">`)
-    .replace(home,`<script defer src="${src}"></script>`+(trial?'':home))
+    .replace(home,`<script defer src="${src}"></script>`+(trial&&!proof?'':home))
     .replace('<title>', '<title>Черновик · ');
-  const source=trial?`
+  const source=proof?previewSource(issue)+'window.weeklyArticle.proof=true;':trial?`
     Magazine.renderHead();
     document.querySelector('#period').textContent='Пробный выпуск · Неделя ${week} · ${draft.played} из ${draft.scheduled} матчей';
     const preview=MegaIssue.render(${JSON.stringify(issue)},MegaUI.homeClub);
@@ -310,4 +322,4 @@ function install(data,workspace=root) {
   } finally { fs.rmSync(temp,{force:true}); }
   console.log('Выпуск добавлен в analytics_ui/article.js. Проверь сайт и обложку.');
 }
-module.exports={job,prepare,readerCopy,finalize,install,preview,checkPlan};
+module.exports={pendingForce,job,prepare,readerCopy,finalize,install,preview,checkPlan};

@@ -79,12 +79,18 @@ def make_export_zips(directory: Path):
 
 
 class ImportValidationTests(unittest.TestCase):
-    def test_confirmed_week_five_force_wins(self):
+    def test_confirmed_force_wins(self):
         titans = dict(id="45554641", seasonIndex="1", stageIndex="1", weekIndex="4",
                       homeTeam="Titans", awayTeam="Colts", homeScore="20", awayScore="35",
                       status="2", is_superseded="False", home_fw="False", away_fw="False")
         steelers = dict(titans, id="45554642", homeTeam="Steelers", awayTeam="Ravens",
                         homeScore="35", awayScore="11")
+        dolphins = dict(titans, id="45554606", weekIndex="2", awayTeam="Dolphins",
+                        homeScore="6", awayScore="47")
+        with self.assertRaisesRegex(ValueError, "Unexpected"):
+            apply_force_win_corrections([dict(dolphins, weekIndex="4")])
+        self.assertEqual(apply_force_win_corrections([dolphins]), {"45554606": "away_fw"})
+        self.assertEqual(dolphins["away_fw"], "True")
         rematch = dict(titans, id="other", weekIndex="10")
         old = dict(titans, is_superseded="True")
         rows = [titans, steelers, rematch, old]

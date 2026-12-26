@@ -1,12 +1,12 @@
 {
   "cycle": {
     "calendarYear": 2027,
-    "completedThroughWeek": 5,
+    "completedThroughWeek": 6,
     "csvSeasonIndex": 1,
     "displaySeason": 2,
     "edition": "Madden 27",
     "eloSourceWeek": 0,
-    "exportWeekIndex": 5
+    "exportWeekIndex": 6
   },
   "data": {
     "elo": "current_elo.csv",
@@ -28,5 +28,5 @@
     "trades": "../../output/traded_players_report.csv"
   },
   "schemaVersion": 1,
-  "snapshotId": "9356c3311f598a20"
+  "snapshotId": "6bcdb9d4c6638555"
 }

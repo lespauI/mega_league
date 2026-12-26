@@ -14,10 +14,10 @@ else window.MegaIssue = (() => {
   const link=a=>`<a class="more" href="${esc(a.href)}">${esc(a.linkLabel)} →</a>`;
   function cover({coverTeams,coverCaption,coverStat,split,chart}){
     if(chart.visual==='qb-impact' && coverTeams.length>1){
-      return `<div class="mw-cover mw-defenses"><b>${esc(coverCaption)}</b>${coverTeams.map(team=>{
+      return `<div class="mw-cover mw-defenses" style="--defenses:${coverTeams.length}"><b>${esc(coverCaption)}</b>${coverTeams.map(team=>{
         const i=chart.rows.findIndex(r=>r.team===team);
         return `<button data-defense="${i}" style="--club:${club(team).primary}" aria-label="Смотреть матчи ${esc(team)}">
-          <small>№ ${i+1}</small>${logo(team)}<span>${esc(team)}</span><strong>${MegaUI.num(chart.rows[i].value,1)}</strong></button>`;
+          <small>№ ${chart.rows[i].rank??i+1}</small>${logo(team)}<span>${esc(team)}</span><strong>${MegaUI.num(chart.rows[i].value,1)}</strong></button>`;
       }).join('')}<small>Выберите команду, чтобы увидеть матчи ↓</small></div>`;
     }
     if(chart.visual==='qb-impact'){
@@ -69,7 +69,7 @@ else window.MegaIssue = (() => {
     let content;
     if(c.visual==='qb-impact'){
       content=`<label class="mw-qb-pick">Защита <select data-qb="${esc(JSON.stringify(rows))}">
-        ${rows.map((r,i)=>`<option value="${i}" ${r.team===c.team?'selected':''}>${i+1}. ${esc(r.team)}</option>`).join('')}
+        ${rows.map((r,i)=>`<option value="${i}" ${r.team===c.team?'selected':''}>${r.rank??i+1}. ${esc(r.team)}</option>`).join('')}
         </select></label><div class="mw-qb" aria-live="polite">${qbPanel(rows.find(r=>r.team===c.team))}</div>`;
     }else if(c.visual==='calendar'){
       const weeks=Array.from({length:index+1},(_,i)=>i+1);
@@ -168,9 +168,8 @@ else window.MegaIssue = (() => {
     return `${title}<small>${esc(c.period)} · ${esc(c.unit)}</small>${content}<p>${esc(c.note)}</p>`;
   }
   function contents(stories,withPrices){
-    const sections=[['cover','Герои недели'],['power','Power Rankings']];
+    const sections=[['cover','Герои недели'],['scores','Результаты'],['power','Power Rankings']];
     if(withPrices)sections.push(['prices','Цена победы']);
-    sections.push(['scores','Результаты']);
     const href=id=>esc(location.href.split('#')[0]+'#'+id);
     return `<nav class="mw-links" aria-labelledby="mw-today">
       <b class="mw-label" id="mw-today">Сегодня в номере</b>
@@ -188,7 +187,7 @@ else window.MegaIssue = (() => {
     const index=week-1;
     const rubrics=editionRubrics(briefs);
     const stories=briefs.slice(0,briefs[2]?.featured?3:rubrics.length);
-    const withPrices=index===MEGA.weekly?.weekIndex && MEGA.rooting.games.length>0;
+    const withPrices=(window.weeklyArticle.proof || index===MEGA.weekly?.weekIndex) && MEGA.rooting.games.length>0;
     const lead=`<article class="week-column"><div class="lead-story">${heading(a,'h1')}${paragraphs(a.paragraphs.slice(0,2))}
       ${a.paragraphs.length>2?`<details class="read-on"><summary>${esc(a.more||'Читать дальше')}</summary>${paragraphs(a.paragraphs.slice(2))}${link(a)}</details>`:link(a)}</div>
       ${a.twitchClip?`<div data-replay="${esc(a.twitchClip)}">${cover(a)}</div>`:cover(a)}${contents(stories,withPrices)}<div class="column-chart mw-visual">${chart(a.chart,index,team)}</div></article>`;
