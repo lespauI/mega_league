@@ -16,6 +16,7 @@ window.MegaUI = (() => {
   };
   const pct = (value, digits = 1) => Number.isFinite(value) ? num(value * 100, digits) + '%' : '—';
   const tone = n => n > 0 ? 'up' : n < 0 ? 'down' : '';
+  const clubRecord = (odds,r) => odds?.currentRecord?.replace(/^(\d+)-(\d+)-0$/,'$1-$2').replaceAll('-','–') ?? record(r);
   const record = r => [r.wins, r.losses, ...(r.ties ? [r.ties] : [])].join('–');
   const select = (id, label, options, value) =>
     `<select id="${id}" aria-label="${esc(label)}">${options.map(([key, text]) =>
@@ -431,5 +432,5 @@ window.MegaUI = (() => {
   document.addEventListener('focusin',e=>{
     if(!e.target.closest('.pages,.menu-toggle'))closeMenus();
   });
-  return {charts,themes,themeKeys,pairs,searchIndex,matches,resultLinks,requireClub,pickClub,normalize,relevance,aliases,portal, wordmark, archiveLabel, playerURL, playerLink, teamLink, recommendations, selectClub, priceLabel, get homeClub(){return homeClub}, get favorite(){return favorite}, context, rookieURL, reportURL, route, pages, club, clubs, esc, src, logo, num, delta, pct, tone, record, select, intro, note, facts, versus};
+  return {clubRecord,charts,themes,themeKeys,pairs,searchIndex,matches,resultLinks,requireClub,pickClub,normalize,relevance,aliases,portal, wordmark, archiveLabel, playerURL, playerLink, teamLink, recommendations, selectClub, priceLabel, get homeClub(){return homeClub}, get favorite(){return favorite}, context, rookieURL, reportURL, route, pages, club, clubs, esc, src, logo, num, delta, pct, tone, record, select, intro, note, facts, versus};
 })();

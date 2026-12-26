@@ -14,22 +14,22 @@ window.MegaCharts = (() => {
 
   function ranks(width, weeks, rows, selected) {
     const small = width < 460;
-    const series = rows.map(({team, rankMovement}, i) => ({
+    const series = rows.filter(r=>r.rank!=null).map(({team, rankMovement}, i) => ({
       team, rankMovement, color:team===selected?'var(--blue)':colors[i%colors.length],
       values:weeks.map(w => w.rows.find(r => r.team === team)?.rank)
     }));
-    const ticks = Array.from({length:rows.length},(_,i)=>i+1);
+    const ticks = Array.from({length:series.length},(_,i)=>i+1);
     const step = small ? 30 : 34;
     const radius = small ? 10 : 11;
     const left = small ? 16 : 40;
     const right = width - (small ? 78 : 177);
     const x = i => weeks.length === 1 ? right : left + i * (right-left) / (weeks.length-1);
-    const y = v => (small ? 46 : 62) + step * ticks.indexOf(v);
-    const height = y(ticks.at(-1)) + radius + 9;
+    const y = v => (small ? 46 : 62) + step * (v-1);
+    const height = y(rows.length) + radius + 9;
     let grid = '', paths = '', labels = '';
     weeks.forEach((week, i) => {
       grid += label(x(i), 18, (small ? 'Н' : 'Неделя ') + (week.weekIndex + 1), small ? 13 : 16)
-        + line(x(i), 29, x(i), height-6);
+        + line(x(i), 29, x(i), y(ticks.length)+radius+3);
     });
     ticks.forEach(t => {
       if (!small) grid += label(12, y(t)+5, t, 16);
@@ -57,6 +57,12 @@ window.MegaCharts = (() => {
         tone(rankMovement) === 'up' ? 'var(--blue)' : rankMovement ? 'var(--red)' : '#777');
       labels += mark(team, team + ' · места по неделям ' + values.join(' → '), dots);
     }
+    rows.slice(ticks.length).forEach(({team, excludedForceWinGames},i)=>{
+      const v=y(ticks.length+i+1);
+      const note='Вне рейтинга'+(excludedForceWinGames?' · '+excludedForceWinGames+' FW':'');
+      labels+=mark(team,team+' · '+note,logo(16,v,team,24)+label(36,v+5,team,14,'start')
+        +label(width-3,v+5,note,13,'end','var(--muted)'));
+    });
     return svg(width, height, 'Места в рейтинге силы по неделям', grid + '<g fill="none">' + paths + '</g>' + labels);
   }
 
@@ -200,14 +206,14 @@ window.MegaCharts = (() => {
   function conferences(power, index, width, team) {
     const history = power.history.filter(w=>w.weekIndex<=index).slice(-4).map(week => {
       const counts = {AFC:0, NFC:0};
-      const rows = [...week.rows].sort((a,b)=>a.rank-b.rank)
-        .map(r=>({...r, rank:++counts[r.conference]}));
+      const rows = [...week.rows].sort((a,b)=>(a.rank??Infinity)-(b.rank??Infinity))
+        .map(r=>({...r, rank:r.rank==null?null:++counts[r.conference]}));
       return {...week, rows};
     });
     const current = history.at(-1).rows.map(r=>{
       const previous = fullWeek(index) && fullWeek(index-1) && history.at(-1).weekIndex===index
         && history.at(-2)?.weekIndex===index-1 && history.at(-2).rows.find(p=>p.team===r.team);
-      return {...r, rankMovement:previous ? previous.rank-r.rank : null};
+      return {...r, rankMovement:previous && previous.rank!=null && r.rank!=null ? previous.rank-r.rank : null};
     });
     const order=current.find(r=>r.team===team)?.conference==='NFC'?['NFC','AFC']:['AFC','NFC'];
     const charts = '<div class="conferences">' + order.map(conf =>

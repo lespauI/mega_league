@@ -36,6 +36,21 @@ class PowerRatingTests(unittest.TestCase):
         self.assertEqual(rows["B"]["score"],90)
         self.assertEqual(rows["A"]["pointDiffPerGame"],70)
 
+    def test_only_forces_place_both_sides_last_until_they_play(self):
+        league = teams("A", "B", "C", "D", "E")
+        events = [game(1, 0, "A", "B", 21, 14), game(2, 0, "C", "D", 59, 7, force_win=True),
+                  game(3, 1, "C", "A", 28, 0)]
+        def period(week):
+            return {r["team"]: r for r in power_period(league, events, week, dict.fromkeys(league, 1000), set())}
+        rows = period(0)
+        for team in ("C", "D"):
+            self.assertEqual(rows[team]["rank"], 3)
+            self.assertAlmostEqual(rows[team]["score"], rows["B"]["score"] - 0.01)
+            self.assertEqual(rows[team]["games"], 0)
+        self.assertIsNone(rows["E"]["rank"])
+        self.assertEqual(period(1)["C"]["rank"], 1)
+        self.assertEqual(period(1)["D"]["rank"], 4)
+
     def test_force_win_excludes_both_sides_and_tie_is_counted(self):
         league = teams("A", "B", "C")
         events = [

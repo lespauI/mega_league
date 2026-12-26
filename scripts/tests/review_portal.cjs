@@ -316,8 +316,9 @@ async function review(browser, width) {
           await check();
         }
         if(i!==latest)assert.equal(await page.locator('.watch,.odds-map,.rookie-picks,.my-club').count(),0);
-        const weeks=await page.evaluate(i=>MEGA.power.history.filter(w=>w.weekIndex<=i).slice(-4).length,i);
-        assert.equal(await page.locator('#ranking circle').count(),32*weeks);
+        const ranked=await page.evaluate(i=>MEGA.power.history.filter(w=>w.weekIndex<=i).slice(-4)
+          .flatMap(w=>w.rows).filter(r=>r.rank!=null).length,i);
+        assert.equal(await page.locator('#ranking circle').count(),ranked);
         const link=await page.locator('.key a').getAttribute('href');
         assert.equal(new URL(link,page.url()).searchParams.get('week'),String(i));
         await check();
