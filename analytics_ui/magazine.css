@@ -38,7 +38,7 @@ small {display:block;font-size:.81em;color:var(--muted);font-weight:bold;margin-
 .feature .match strong {font-size:min(2.8vw,46px);margin:0 .45vw}
 .feature .match img {width:3.9vw;height:3.9vw}
 .art {position:absolute;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(circle at 75% 53%,var(--red) 0 38%,transparent 38.1%);mask-image:linear-gradient(90deg,transparent 30%,black 60%)}
-.art img {position:absolute;right:-12%;height:100%;bottom:0;filter:grayscale(1) contrast(1.22)}
+.art img {position:absolute;right:-12%;height:100%;bottom:0}
 .art img.crest {right:-3%;width:57%;object-fit:contain;filter:drop-shadow(0 0 4px white)}
 .art:after,.art:before {content:'';position:absolute;inset:0}
 .art:after {background:radial-gradient(#0008 .65px,transparent 1px) 0 0/3px 3px;mix-blend-mode:overlay}
@@ -50,7 +50,7 @@ aside h2 {font-size:min(2.5vw,40px);margin:0 0 1.2vw;border-top:5px solid var(--
 .person strong {font-size:min(2.6vw,42px)}
 .person .logo {width:100%;height:auto}
 .face {position:relative;background:var(--club);border-radius:50%;aspect-ratio:1;display:block}
-.face img:first-child {width:100%;border-radius:50%;filter:grayscale(1);display:block}
+.face img:first-child {width:100%;border-radius:50%;display:block}
 .face img.logo {width:51%;position:absolute;bottom:-4%;right:-12%;filter:drop-shadow(0 0 2px white)}
 .person small {font-size:.7em}
 .award .person {font-size:1.05em;grid-template-columns:14% 1fr auto}
