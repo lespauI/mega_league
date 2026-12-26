@@ -67,7 +67,7 @@ figcaption{border-top:2px solid;padding-top:20px}
 .artwork:after {background:radial-gradient(#1b100d 21%,transparent 26%) 0 0/3px 3px;opacity:.34;mix-blend-mode:multiply}
 .artwork .logo {position:absolute;width:52%;height:68%;object-fit:contain;right:-4%;bottom:10%;opacity:.4;filter:grayscale(1);mix-blend-mode:multiply}
 .print-score {position:absolute;font:400 clamp(220px,25vw,380px)/1 Anton,sans-serif;letter-spacing:-.045em;top:50%;left:10%;transform:translateY(-47%) skew(-9deg);color:var(--paper)}
-.cutout {position:absolute;bottom:-2%;height:122%;right:-10%;filter:grayscale(1) contrast(1.12)}
+.cutout {position:absolute;bottom:-2%;height:122%;right:-10%}
 .byline {position:absolute;right:4%;bottom:6%;font:700 clamp(14px,1.36vw,22px)/1.15 Oswald,sans-serif;color:var(--paper);background:var(--ink);padding:.38em .8em;transform:skew(-8deg);text-transform:uppercase;z-index:1}
 .artwork.emblem .logo {width:57%;height:88%;bottom:9%;right:0;opacity:1;mix-blend-mode:normal;filter:drop-shadow(0 2px 0 white)}
 figure {margin:0 0 20px}
