@@ -45,16 +45,17 @@ def is_force_win(game):
 # Match the CSV id (not gameId), never a recurring matchup alone.
 def apply_force_win_corrections(rows):
     confirmed = {
-        "45554641": ("Titans", "Colts", "away_fw"),
-        "45554642": ("Steelers", "Ravens", "home_fw"),
+        "45554606": ("2", "Titans", "Dolphins", "away_fw"),
+        "45554641": ("4", "Titans", "Colts", "away_fw"),
+        "45554642": ("4", "Steelers", "Ravens", "home_fw"),
     }
     changed = {}
     for row in rows:
         key = row["id"]
         if key not in confirmed or flag(row["is_superseded"]) or row["status"] not in COMPLETED_STATUSES:
             continue
-        home, away, winner = confirmed[key]
-        if (row["seasonIndex"], row["stageIndex"], row["weekIndex"], row["homeTeam"], row["awayTeam"]) != ("1", "1", "4", home, away):
+        week, home, away, winner = confirmed[key]
+        if (row["seasonIndex"], row["stageIndex"], row["weekIndex"], row["homeTeam"], row["awayTeam"]) != ("1", "1", week, home, away):
             raise ValueError(f"Unexpected game for Force Win correction {key}")
         margin = int(row["homeScore"]) - int(row["awayScore"])
         loser = "away_fw" if winner == "home_fw" else "home_fw"

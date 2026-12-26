@@ -13,6 +13,7 @@ window.Correlations = (() => {
     ['Нападение','team_stats_explorer','qb_rating','win_pct','Как часто выигрывают команды с высоким Passer Rating?'],
     ['Нападение','team_stats_explorer','td_per_play','win_pct','Чаще заносишь TD — чаще побеждаешь?'],
     ['Нападение','team_stats_explorer','pass_yds_per_att','win_pct','Как связаны ярды за попытку паса и победы?'],
+    ['Нападение','team_stats_correlations','pass_yds_per_att','pass_td_pct','Чаще ли пасуют на TD команды с большим числом ярдов за попытку?'],
     ['Нападение','team_stats_correlations','rush_att_per_game','pass_ints_per_game','Кто чаще выносит и реже бросает INT?'],
     ['Нападение','team_stats_correlations','sack_rate','pass_comp_pct','Как меняется точность паса под давлением?'],
     ['Нападение','team_stats_correlations','yds_per_play','explosive_plays_per_game','Как связаны большие розыгрыши и средний набор ярдов?'],

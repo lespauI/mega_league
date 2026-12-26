@@ -334,17 +334,27 @@ async function review(browser, width) {
             charts.forEach((c,j)=>{
               const selector={
                 'non-qb':'.mw-passes td a',allplay:'.mw-grid a',kicks:'.kick-score strong',
+                backfield:'[data-pairs]:not([hidden]) > .mw-backs',
                 'qb-impact':'.mw-qb-line',calendar:'.mw-calendar td a',touches:'.mw-load',trend:'.mw-trend circle',jerseys:'.mw-shirts a svg',table:'.mw-row',
                 field:c.rows.some(r=>r.parts)?'[data-yard-split]':'.mw-field i'
               }[c.visual];
               const elements=selector && panels[j]?.querySelectorAll(c.visual==='touches'?':scope > .mw-load':selector);
-              const expected={'qb-impact':c.visual==='qb-impact'?c.rows.find(r=>r.team===c.team).games.length:0,touches:Math.min(3,c.rows.length),kicks:3,allplay:c.rows.length-1,field:c.rows.some(r=>r.parts)?1:c.rows.length};
+              const expected={backfield:c.teams?.length??1,'qb-impact':c.visual==='qb-impact'?c.rows.find(r=>r.team===c.team).games.length:0,touches:Math.min(3,c.rows.length),kicks:3,allplay:c.rows.length-1,field:c.rows.some(r=>r.parts)?1:c.rows.length};
               if(elements?.length!==(expected[c.visual]??c.rows.length) ||
                  ![...elements].every(el=>el.getBoundingClientRect().width>0))missing.push(c.title);
             });
             return missing;
           },i);
           assert.deepEqual(graphics,[],'Проверь графику выпуска '+(i+1)+' · '+graphics.join(', '));
+          for(const panel of await page.locator('.mw-visual:has([data-backs])').all()){
+            const pick=panel.locator('[data-backs]');
+            assert.equal(await pick.evaluate(el=>el.selectedIndex),0);
+            for(const index of [1,0]){
+              await pick.selectOption({index});
+              await panel.locator('[data-pairs]').nth(index).waitFor({state:'visible'});
+              assert.equal(await panel.locator('[data-pairs]:visible').count(),1);
+            }
+          }
           for(const panel of await page.locator('.mw-visual:has([data-kickers])').all()){
             const pick=panel.locator('[data-kickers]'), button=panel.locator('[data-kick-all]');
             const initial=await pick.inputValue();

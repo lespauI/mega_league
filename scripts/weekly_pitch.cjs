@@ -5,7 +5,9 @@ function issueState(data, meta, hasIssue) {
     if (!meta.snapshotId || section?.snapshotId !== meta.snapshotId)
       throw new Error('Снимки расходятся. Пересобери сайт после импорта.');
   }
-  const complete = awards.weeks.filter(({summary:s}) => s.scheduledGames>0 && s.completedGames===s.scheduledGames);
+  const {pendingForce}=require('./weekly_editor.cjs');
+  const complete = awards.weeks.filter(w=>w.summary.scheduledGames>0 &&
+    w.summary.completedGames===w.summary.scheduledGames && !pendingForce(data,w));
   if (!complete.length && !weekly) return 'waiting';
   if (!weekly || weekly.seasonNumber!==meta.seasonNumber || !weekly.period.complete ||
       !weekly.period.scheduledGames || weekly.period.completedGames!==weekly.period.scheduledGames ||
