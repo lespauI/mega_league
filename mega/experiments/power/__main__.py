@@ -111,6 +111,10 @@ const histories=report.history;
 function rating(rows,weightSet){
   const total=keys.reduce((n,k)=>n+Number(weightSet[k]||0),0);
   const list=rows.map(row=>({...row,liveScore:row.games?100+10*(total?keys.reduce((n,k)=>n+(Number(weightSet[k]||0)/total)*(row.componentZ[k]||0),0):0):null}));
+  const lowest=Math.min(...list.filter(r=>r.games).map(r=>r.liveScore));
+  if(Number.isFinite(lowest)){
+    for(const row of list)if(!row.games && row.excludedForceWinGames)row.liveScore=lowest-0.01;
+  }
   list.sort((a,b)=>a.liveScore===null?1:b.liveScore===null?-1:b.liveScore-a.liveScore||a.team.localeCompare(b.team,"ru"));
   let lastScore=null,lastRank=0;
   list.forEach((row,index)=>{if(row.liveScore===null)row.liveRank=null;else{if(lastScore===null||Math.abs(row.liveScore-lastScore)>1e-10){lastRank=index+1;lastScore=row.liveScore}row.liveRank=lastRank}});
@@ -164,6 +168,7 @@ function componentHTML(key,z){
   return '<div class="signal"><div class="signal-top"><span>'+esc(labels[key])+'</span><b>'+ (value==null?"нет данных":signed(value))+'</b></div><div class="signal-track" aria-label="'+esc(labels[key])+": "+(value==null?"нет данных":signed(value))+'"><i class="'+color+'" style="width:'+width+'%"></i></div></div>';
 }
 function reasonsFor(row,weightSet){
+  if(!row.games && row.excludedForceWinGames)return row.rankReasons.join(" ");
   const index=histories.length-1;
   if(index<1)return "первый доступный срез";
   const before=histories[index-1].rows.find(item=>item.id===row.id);
@@ -192,7 +197,7 @@ function renderCards(){
     const moveClass=change==null?"first":change>0?"up":change<0?"down":"same";
     const gap=row.eloRank-row.liveRank;
     const eloText=gap>0?"выше ELO на "+gap+" мест":gap<0?"ниже ELO на "+Math.abs(gap)+" мест":"равно ELO";
-    return '<article class="team-row"><div class="row-main"><div class="rank-num">#'+(row.liveRank??"—")+'</div><div class="club"><img src="'+logoURL(row.team)+'" alt="'+esc(row.team)+'" width="38" height="38"><div><div class="club-name">'+esc(row.team)+'</div><div class="record">'+esc(row.conference||"Лига")+" · "+row.wins+"–"+row.losses+"–"+row.ties+" · "+row.games+' игр<span class="move '+moveClass+'">'+rankMove(row,change)+'</span></div></div></div><div class="score">'+(row.liveScore==null?"—":row.liveScore.toFixed(1))+'<small>индекс силы</small></div><div class="elo"></div></div><div class="signals">'+keys.map(key=>componentHTML(key,row.componentZ[key])).join("")+'</div><div class="team-detail"><span class="reason"><b>Причины:</b> '+esc(reasonsFor(row,weights))+'</span><span class="elo">Стартовый ELO #'+row.eloRank+" · "+esc(eloText)+'</span></div></article>';
+    return '<article class="team-row"><div class="row-main"><div class="rank-num">#'+(row.liveRank??"—")+'</div><div class="club"><img src="'+logoURL(row.team)+'" alt="'+esc(row.team)+'" width="38" height="38"><div><div class="club-name">'+esc(row.team)+'</div><div class="record">'+esc(row.conference||"Лига")+" · "+row.wins+"–"+row.losses+"–"+row.ties+" · "+row.games+' игр<span class="move '+moveClass+'">'+rankMove(row,change)+'</span></div></div></div><div class="score">'+(row.liveScore==null?"—":row.liveScore.toFixed(2))+'<small>индекс силы</small></div><div class="elo"></div></div><div class="signals">'+keys.map(key=>componentHTML(key,row.componentZ[key])).join("")+'</div><div class="team-detail"><span class="reason"><b>Причины:</b> '+esc(reasonsFor(row,weights))+'</span><span class="elo">Стартовый ELO #'+row.eloRank+" · "+esc(eloText)+'</span></div></article>';
   }).join("");
 }
 function pointState(id,rank){

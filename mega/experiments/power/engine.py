@@ -375,6 +375,13 @@ def power_period(teams, events, week, ratings, vacant):
         if diff[t] is not None:
             row["weightedScore"] = sum(row["componentZ"][k]*w/100 for k,w in POWER_WEIGHTS.items())
             row["score"] = 100 + 10*row["weightedScore"]
+    # Only forced results: share a provisional last place until the first played game.
+    lowest = min((r["score"] for r in rows if r["games"]), default=None)
+    if lowest is not None:
+        for row in rows:
+            if not row["games"] and row["excludedForceWinGames"]:
+                row["score"] = lowest - 0.01
+                row["weightedScore"] = (row["score"] - 100) / 10
     rows.sort(key=lambda r: (r["score"] is None, -(r["score"] or 0), r["team"]))
     for i,r in enumerate(rows):
         if r["score"] is not None:
@@ -434,7 +441,9 @@ def build_report(root: Path) -> dict[str, Any]:
                 delta = (new_z - old_z) * POWER_WEIGHTS[key] / 100
                 reasons.append((abs(delta), f"{label.lower()}: {delta:+.2f} вклада"))
         row["rankReasons"] = [reason for _magnitude, reason in sorted(reasons, reverse=True)[:2]]
-        if not previous:
+        if not row["games"] and row["rank"] is not None:
+            row["rankReasons"] = ["Только Force Win. До первого игрового матча — на 0,01 ниже последней команды с игровыми матчами."]
+        elif not previous:
             row["rankReasons"] = ["Первый доступный срез сезона"]
 
     week_index = current_period["weekIndex"]

@@ -1,7 +1,7 @@
 (() => {
   if (!window.MEGA) return;
   const {power, gm, luck, allplay, form, dna, teams} = MEGA;
-  const {club, logo, num, delta, pct, tone, record, select, intro, facts, versus} = MegaUI;
+  const {club, logo, num, delta, pct, tone, clubRecord, select, intro, facts, versus} = MegaUI;
   const chapters = {power:'Сила', results:'Матчи', gm:'GM', luck:'Удача', allplay:'All-Play', form:'Форма', dna:'Стиль'};
   const el = id => document.getElementById(id);
   const title = document.querySelector('.mast');
@@ -51,7 +51,7 @@
     const rank=MEGA.rosterRanks?.[team]?.overall_rank;
     const metrics=[
       [MegaUI.reportURL('playoff_race.html',team),'Плей-офф',pct(odds?.playoffProbability),'Таблица и шансы'],
-      ['#power','Сила игры','№ '+r.rank,'Power Ranking · лига'],
+      ['#power','Сила игры',r.rank?'№ '+r.rank:'Вне рейтинга','Power Ranking · лига'],
       [MegaUI.reportURL('power_rankings_roster.html',team),'Сила состава',rank?'№ '+rank:'—','Оценка '+num(g.overallScore)],
       [MegaUI.route('scout',team),'Следующий матч',next?logo(next.opponent)+next.opponent:'Сравнить',next?'Неделя '+(next.weekIndex+1):'Выбрать соперника']
     ];
@@ -63,7 +63,7 @@
       ['allplay','All-Play',pct(wins/count)]
     ];
     el('profile').innerHTML=`<div class="identity">${logo(team)}
-      <div><h1>${team}</h1><b>${row(dna).division}　/　${record(r)}</b><a class="score-link" href="#results">Матчи и результаты ↓</a></div></div>
+      <div><h1>${team}</h1><b>${row(dna).division}　/　${clubRecord(odds,r)}</b><a class="score-link" href="#results">Матчи и результаты ↓</a></div></div>
       <div class="summary">${metrics.map(([url,label,value,caption])=>
         `<a href="${url}">${label} ↗<strong>${value}</strong><small>${caption}</small></a>`).join('')}</div>
       <div class="club-details">${details.map(([key,label,value])=>`<a href="#${key}">${label} <b>${value}</b></a>`).join('')}</div>`;
@@ -81,10 +81,11 @@
   function powerSection() {
     const {current, charts} = MegaCharts.conferences(power, power.weekIndex, width(), team);
     const a = row(power), selected = current.find(r=>r.team===team);
-    const headline = `Сила игры · ${team} № ${a.rank} в лиге`;
-    el('power').innerHTML = intro(headline, `Power Ranking по результатам матчей · № ${selected.rank} в ${a.conference}. Справа — изменение места за неделю в конференции.`)
+    const headline = `Сила игры · ${team} ${a.rank?'№ '+a.rank+' в лиге':'вне рейтинга'}`;
+    el('power').innerHTML = intro(headline, selected.rank ? `Power Ranking по результатам матчей · № ${selected.rank} в ${a.conference}. ${a.games?'Справа — изменение места за неделю в конференции.':'Все матчи — Force Win. До первой игры без форса рейтинг на 0,01 ниже минимума лиги.'}` :
+      `Пока нет матчей без Force Win. Исключено из рейтинга — ${a.excludedForceWinGames}. В турнирной таблице эти результаты учтены.`)
       + charts
-      + facts([['Рейтинг '+team,num(a.score)],['По ELO','№ '+a.eloRank],
+      + facts([['Рейтинг '+team,num(a.score,2)],['По ELO','№ '+a.eloRank],
         ['Победы соперников',pct(a.opponentWinPct)],['Разница очков за игру',delta(a.pointDiffPerGame)],
         ['Разница ярдов за игру',delta(a.yardageDiffPerGame)],['Форма · очки',delta(a.formPointDiffPerGame)]])
       + note('power','75% — средняя разница очков с лимитом ±28 за матч, 25% — стартовый ELO. Для свободного клуба ELO нейтральный. Очки и ярды — средняя разница за матч. Форма — последние три игры.','Веса и все места');

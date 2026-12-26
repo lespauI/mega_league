@@ -171,8 +171,8 @@
     const odds=MEGA.rooting.teams.find(x=>x.team===team);
     const next=MEGA.scout.rows.find(r=>r.team===team)?.nextOpponent;
     if(!r||!odds)return '';
-    return `<div class="my-club">${picker}<a href="${route('index',team)}">${logo(team)} ${MegaUI.record(r)} · Профиль и состав →</a>
-      <a href="${route('index',team)}#power">Сила игры · № ${r.rank} ${MegaCharts.fullWeek(MEGA.power.weekIndex)&&MegaCharts.fullWeek(MEGA.power.weekIndex-1)&&r.rankMovement?(r.rankMovement>0?'↑':'↓')+Math.abs(r.rankMovement):''}</a>
+    return `<div class="my-club">${picker}<a href="${route('index',team)}">${logo(team)} ${MegaUI.clubRecord(odds,r)} · Профиль и состав →</a>
+      <a href="${route('index',team)}#power">Сила игры · ${r.rank?'№ '+r.rank:'Вне рейтинга'} ${MegaCharts.fullWeek(MEGA.power.weekIndex)&&MegaCharts.fullWeek(MEGA.power.weekIndex-1)&&r.rankMovement?(r.rankMovement>0?'↑':'↓')+Math.abs(r.rankMovement):''}</a>
       <a href="${MegaUI.reportURL('playoff_race.html',team)}">Плей-офф · ${pct(odds.playoffProbability)}</a>
       ${next?`<a href="${route('scout',team)}">Далее ${logo(next.opponent)} ${next.opponent}</a>`:''}</div>`;
   }
@@ -216,7 +216,7 @@
         ${weeklyHeroes(index)}</section>
       ${figures?MegaIssue.results(index):''}
       <section id="power"><div class="intro"><h2>Power Rankings</h2><a href="${route('index',team)}#power">Текущий рейтинг →</a></div>
-        <small class="method">Неделя ${index+1} · Места внутри AFC и NFC. Справа — изменение за неделю. Средняя разница очков даёт ${MEGA.power.weights.margin}% рейтинга, стартовый ELO — ${MEGA.power.weights.elo}%. В каждом матче учитываем до 28 очков разницы. У клуба без менеджера вклад ELO нейтральный. Force Win исключены.</small>
+        <small class="method">Неделя ${index+1} · Места внутри AFC и NFC. Справа — изменение за неделю. Средняя разница очков даёт ${MEGA.power.weights.margin}% рейтинга, стартовый ELO — ${MEGA.power.weights.elo}%. В каждом матче учитываем до 28 очков разницы. У клуба без менеджера вклад ELO нейтральный. Force Win (FW) исключены. Если у команды только FW, её рейтинг на 0,01 ниже минимума среди сыгравших команд.</small>
         <div id="ranking"></div></section>
       ${s?`<div id="distribution"><b class="rubric">График недели</b>${chart(s)}<p>${esc(lead)}</p><a class="more" href="${route('stats',team)}#topics">Библиотека графиков →</a></div>`:''}
       ${proof||index===MEGA.weekly.weekIndex?`<div class="live-strip" id="live"><b>${MEGA.power.period.partial?"Сейчас в лиге":"Итоги"} · неделя ${MEGA.power.weekIndex+1}</b>
