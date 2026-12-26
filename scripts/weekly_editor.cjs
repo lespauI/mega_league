@@ -67,6 +67,84 @@ function passingRows(data,week){
   return rows;
 }
 
+function qbImpact(data,week){
+  // Same passer rating as mega.stats.performance.aggregate, using pooled attempts.
+  function rating(lines){
+    const sum=k=>lines.reduce((n,l)=>n+l[k],0);
+    const a=sum('passAtt');
+    return [(sum('passComp')/a-.3)*5,(sum('passYds')/a-3)/4,
+      sum('passTDs')/a*20,2.375-sum('passInts')/a*25]
+      .reduce((n,x)=>n+Math.min(2.375,Math.max(0,x)),0)*100/6;
+  }
+  const players=new Map(), defenses=new Map();
+  for(let w=1;w<=week;w++){
+    const games=new Map(eligible(data,w).map(g=>[g.gameId,g]));
+    if(!games.size)continue;
+    const box=data.performances[w-1];
+    for(const p of box.appearances){
+      const g=games.get(p.game.id), line=box.lines[p.id];
+      if(!g || p.position!=='QB' || !(line.passAtt>0))continue;
+      const defense=p.team===g.team?g.opponent:g.team;
+      if(!players.has(p.playerId))players.set(p.playerId,[]);
+      players.get(p.playerId).push({defense,line,gameId:g.gameId,team:p.team,label:p.name,week:w});
+    }
+  }
+  for(const games of players.values()){
+    for(const {defense,line,...game} of games){
+      if(line.passAtt<10)continue;
+      const rest=games.filter(g=>g.defense!==defense).map(g=>g.line);
+      if(rest.reduce((n,l)=>n+l.passAtt,0)<40)continue;
+      const value=rating([line]), baseline=rating(rest);
+      assert(Number.isFinite(value+baseline),'Неполная статистика QB');
+      if(!defenses.has(defense))defenses.set(defense,[]);
+      defenses.get(defense).push({...game,value,baseline});
+    }
+  }
+  return [...defenses].filter(([,games])=>games.length>=4).map(([team,games])=>({
+    team,games:games.sort((a,b)=>a.week-b.week),
+    value:games.reduce((s,g)=>s+g.value-g.baseline,0)/games.length
+  })).sort((a,b)=>a.value-b.value);
+}
+
+function backfieldRows(data,week,backs,start=1){
+  const teams=new Map();
+  for(let w=start;w<=week;w++){
+    const games=new Set(eligible(data,w).map(g=>g.gameId));
+    if(!games.size)continue;
+    const box=data.performances[w-1];
+    for(const p of box.appearances){
+      if(!games.has(p.game.id))continue;
+      const line=box.lines[p.id];
+      if(backs && p.position!=='HB')continue;
+      const count=(line.rushAtt||0)+(backs?0:line.recCatches||0);
+      if(!count)continue;
+      if(!teams.has(p.team))teams.set(p.team,new Map());
+      const roster=teams.get(p.team);
+      const player=roster.get(p.playerId)||{team:p.team,id:p.playerId,label:p.name,count:0};
+      player.count+=count;
+      if(backs){
+        (player.weeks??=[]).push(w);
+        player.yards=(player.yards||0)+(line.rushYds||0);
+      }
+      roster.set(p.playerId,player);
+    }
+  }
+  return [...teams.values()].map(roster=>{
+    const players=[...roster.values()].sort((a,b)=>b.count-a.count);
+    const total=players.reduce((s,p)=>s+p.count,0);
+    if(backs){
+      const [first,second]=players;
+      const shared=first.weeks.filter(w=>second?.weeks.includes(w)).length;
+      return {team:first.team,players:players.slice(0,2).map(({weeks,...p})=>p),shared,total,value:100*(second?.count||0)/total};
+    }
+    return {...players[0],total,value:100*players[0].count/total};
+  }).sort((a,b)=>{
+    const threshold=Math.min(3,week-start+1);
+    if(backs && (a.shared>=threshold)!==(b.shared>=threshold))return b.shared-a.shared;
+    return b.value-a.value;
+  });
+}
+
 function readerCopy(d,data,issues=registered().issues) {
   const {season,week,snapshotId,lead,briefs,numbers}=d;
   const clubs=new Set(data.teams.map(t=>t.names[0]));
@@ -76,6 +154,7 @@ function readerCopy(d,data,issues=registered().issues) {
   assert(briefs.length>=2 && briefs.length<=rubrics.length+5,'Нужны две рубрики и до пяти дополнительных заметок');
   assert.deepEqual(briefs.slice(0,2).map(b=>b.rubric),editionRubrics());
   for(const [i,b] of briefs.entries()){
+    if(b.featured)assert(i===2 && rubrics.length===2 && b.chart && b.teaser && b.teaserTeam,'Проверь третью статью оглавления');
     if(i>=rubrics.length)assert(![...rubrics,'Переобуваемся'].includes(b.rubric),'Нарушен порядок рубрик');
     if(i!==2 || rubrics.length===2)assert(!b.quote && !b.previousWeek,'Цитата прошлого номера только в «Переобуваемся»');
   }
@@ -85,10 +164,10 @@ function readerCopy(d,data,issues=registered().issues) {
     assert(text(follow.verdict) && text(follow.quote) && follow.previousWeek<week &&
       data.weeklyHistory.some(w=>w.weekIndex===follow.previousWeek-1),'Нужны цитата прошлого выпуска и вердикт');
   }
-  assert(numbers.length>=2 && numbers.length<=3 && numbers.every(n=>clubs.has(n.team)&&value(n.value)&&text(n.caption)),'Цифры недели');
-  assert(lead.coverTeams.length>=1 && lead.coverTeams.length<=2 && lead.coverTeams.every(t=>clubs.has(t)) && text(lead.coverCaption),'Обложка');
+  assert(numbers.length>=2 && numbers.length<=9 && numbers.every(n=>clubs.has(n.team)&&value(n.value)&&text(n.caption)),'Цифры недели');
+  assert(lead.coverTeams.length>=1 && lead.coverTeams.length<=3 && lead.coverTeams.every(t=>clubs.has(t)) && text(lead.coverCaption),'Обложка');
   if(lead.split)assert(lead.split.length===2 && lead.split.every(s=>text(s.label)&&value(s.value)&&text(s.caption)),'Две роли');
-  else assert(value(lead.coverStat),'Число обложки');
+  else if(lead.chart?.visual!=='qb-impact' || lead.coverTeams.length===1)assert(value(lead.coverStat),'Число обложки');
   const games=eligible(data,week);
   const visuals=new Set();
   for(const a of [lead,...briefs]){
@@ -102,7 +181,27 @@ function readerCopy(d,data,issues=registered().issues) {
     const c=a.chart;
     assert([c.title,c.period,c.unit,c.note].every(text),'Подписи графика');
     visuals.add(c.visual);
-    if(c.visual==='non-qb'){
+    if(c.visual==='qb-impact'){
+      c.rows=qbImpact(data,week);
+      const required=a===lead?[...lead.coverTeams,c.team]:[c.team];
+      assert(required.every(t=>c.rows.some(r=>r.team===t)),'Недостаточно сравнений QB');
+    }else if(c.visual==='calendar'){
+      assert(c.teams?.length>=2 && c.teams.every(t=>clubs.has(t)),'Клубы календаря');
+      c.rows=Array.from({length:week},(_,i)=>eligible(data,i+1)).flat()
+        .filter(g=>c.teams.includes(g.team))
+        .map(({weekIndex,gameId,team,opponent,teamScore,opponentScore})=>
+          ({week:weekIndex+1,gameId,team,opponent,teamScore,opponentScore,value:teamScore-opponentScore}));
+      assert(c.teams.every(t=>c.rows.some(r=>r.team===t)),'Нет матчей для календаря');
+    }else if(c.visual==='touches'||c.visual==='backfield'){
+      c.rows=backfieldRows(data,week,c.visual==='backfield');
+      if(c.visual==='backfield'){
+        const teams=c.teams??[c.team];
+        assert(Array.isArray(teams) && teams.length && new Set(teams).size===teams.length &&
+          teams.every(team=>c.rows.some(r=>r.team===team)),'Проверь команды в сравнении HB');
+        c.recent=week>2?backfieldRows(data,week,true,week-1):[];
+      }
+      assert(c.rows.length>=2,'Нет данных о касаниях');
+    }else if(c.visual==='non-qb'){
       c.rows=passingRows(data,week);
     }else if(['kicks','allplay'].includes(c.visual)){
       c.rows=leagueRows(data,week,c.visual);

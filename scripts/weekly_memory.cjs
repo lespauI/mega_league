@@ -5,13 +5,16 @@ const legacy=[
   [1,'Ноль очков у Packers','Vikings, Packers','shutout','score','Vikings выиграли 10:0.'],
   [2,'34 очка и поражение Broncos','Broncos, Raiders','allplay','allplay','25 из 31 соперников набрали меньше Broncos.'],
   [3,'Dolphins выиграли с разницей в 41 очко','Dolphins, Titans','blowout','score','Самая крупная разница недели — 47:6.'],
-  [4,'29 очков хватило бы против 20 команд из 31','Rams, Steelers','allplay','allplay','Steelers победили с 22 очками, Rams проиграли с 29.'],
+  [4,'29 очков принесли бы Rams 19 побед из 29','Rams, Steelers','allplay','allplay','Steelers победили с 22 очками, Rams проиграли с 29.'],
   [4,'184 ярда по земле, один по воздуху','Saquon Barkley','role-split','bars','Баркли поймал единственный точный пас Eagles.'],
   [4,'Сэков больше, чем точных передач','Browns, Joe Fagnano','pressure','bars','Девять сэков против шести точных передач.'],
   [4,'Что скрывает среднее у 171-го пика?','Thurman Blackshear','outlier','bars','117 из 190 ярдов пришлись на один матч.','Удастся ли новичку снова стать одной из главных целей?']
 ].map(([week,title,heroes,mechanism,visual,conclusion,question])=>({season:2,week,title,heroes,mechanism,visual,conclusion,question}));
 
 const mechanisms={
+  'rb-committee':'распределение выносов внутри пары раннинбеков',
+  'qb-impact':'рейтинг QB против защиты относительно других соперников',
+  'home-field':'результаты хозяев и гостей','division-race':'динамика внутри дивизиона',
   allplay:'очки против всех соперников',shutout:'сухой матч',blowout:'масштаб разгрома',
   'role-split':'распределение нагрузки по ролям',pressure:'давление на QB',outlier:'перекос среднего одной игрой',
   'dual-role':'необычное совмещение позиций','yards-score':'ярды против счёта','kick-value':'стоимость точных ударов',
