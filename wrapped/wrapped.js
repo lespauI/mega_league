@@ -420,7 +420,7 @@ async function render(t){
   text(sub,x+185,y+109,33,'#285573',294,'Golos')
  })
  }
- rect(0,0,1080,100,ink);text('MEGA WRAPPED',50,70,53,paper,330,'Anton');text(o.code+'  /  '+(topic==='Итоги'&&distinction?distinction:league)+'  /  2026',595,65,35,gold,480,'Oswald','center');text(pageNo(i)+'   /   '+order.length,1028,65,37,paper,205,'Oswald','right')
+ rect(0,0,1080,100,ink);text('MEGA WRAPPED',50,70,53,paper,330,'Anton');text(o.code+'  /  '+(topic==='Итоги'&&distinction?distinction:league)+'  /  2026',630,65,35,gold,448,'Oswald','center');text(pageNo(i)+'   /   '+order.length,1028,65,37,paper,205,'Oswald','right')
  return note
  }
  paused=false
