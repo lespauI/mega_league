@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEGA Wrapped 2026</title>
+<link rel="icon" type="image/png" href="../analytics_ui/mega-league.png">
+<meta name="description" content="Ваш год в MEGA за 12 карточек. Выберите команду, вспомните лучшие матчи и сохраните постер.">
+<link rel="stylesheet" href="../analytics_ui/press-fonts.css">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#09162b;--gold:#ffd050;--paper:#f8f4e9;--line:#d6d1c5;background:var(--paper);color:var(--ink);font:16px/1.45 Golos,Arial,sans-serif}
+body,h1,h2,p{margin:0}
+button,a{color:inherit;cursor:pointer;font:inherit;touch-action:manipulation}
+button{appearance:none;border:0;background:none;padding:0}
+a{text-decoration:none}
+button:focus-visible,a:focus-visible,summary:focus-visible,canvas:focus-visible{outline:3px solid #2892ed;outline-offset:3px}
+svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.width{width:min(92%,1140px);margin:auto}
+header{background:var(--ink);color:var(--paper);border-bottom:5px solid var(--gold);overflow:hidden}
+header .width{position:relative;isolation:isolate;padding:clamp(16px,3vh,36px) 0 clamp(25px,4vh,48px)}
+.back,#save{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:bold;min-height:40px}
+.back:hover{color:var(--gold)}
+h1{font:400 clamp(44px,7vw,91px)/1.08 Anton,sans-serif;margin:12px 0 0;text-transform:uppercase;letter-spacing:-.02em}
+h1 em,.wordmark em{color:var(--gold);font-style:normal}
+h1 span{display:inline-block;background:var(--gold);color:var(--ink);font:400 .4em/1 Anton;padding:.16em .28em;letter-spacing:0;transform:rotate(-7deg);vertical-align:top;margin:.14em 0 0 .24em}
+.lineup{position:absolute;z-index:-1;inset:0 -4% 0 auto;width:44%;pointer-events:none}
+.lineup:before{content:"";position:absolute;inset:0 -50vw 0 0;transform:skewX(-23deg);background:repeating-linear-gradient(90deg,transparent 0 7px,#fff2 7px 8px),linear-gradient(90deg,#15395d 0 6%,var(--ink) 6% 7%,#c02a35 7% 25%,var(--gold) 25% 27%,#123456 27%)}
+.lineup img{position:absolute;max-width:51%;object-fit:contain;object-position:bottom;bottom:-12%;height:111%;left:50%;transform:translateX(-50%);filter:drop-shadow(3px 1px 5px #06101f55)}
+.lineup img:first-child{left:23%;height:103%}
+.lineup img:nth-child(2){left:77%;height:105%}
+.lineup i{position:absolute;top:17%;left:4%;font:30px/1 Arial;color:var(--gold)}
+.lineup i:last-child{top:16%;left:92%;font-size:21px;color:white}
+.prompt,.toolbar,.controls{display:flex;align-items:center;justify-content:space-between}
+.prompt{padding:clamp(14px,2.7vh,32px) 0 12px;gap:8px;border-bottom:3px solid}
+h2{font:700 clamp(24px,2.5vw,36px)/1.15 Oswald,sans-serif;letter-spacing:-.025em}
+.prompt p{font-size:15px;color:#575246}
+#clubs{display:grid;grid-template-columns:repeat(8,1fr)}
+#clubs button{display:grid;justify-items:center;align-content:center;position:relative;min-width:0;gap:3px;font:700 clamp(15px,1.42vw,19px)/1.2 Oswald,sans-serif;height:clamp(94px,14.4vh,143px);border-bottom:1px solid var(--line)}
+#clubs button:not(:nth-child(8n)):after{content:"";position:absolute;right:0;top:15%;bottom:15%;border-right:1px solid var(--line)}
+#clubs img{width:76%;height:clamp(54px,8.5vh,84px);object-fit:contain;transition:transform .16s}
+#clubs .favorite{background:#ffdf8550}
+#clubs .favorite:before{content:"★";position:absolute;right:9%;top:6%;color:#925600;font:15px Arial}
+#clubs button:is(:hover,:focus-visible){background:var(--gold);z-index:1}
+#clubs button:is(:hover,:focus-visible) img{transform:scale(1.09)}
+details{font-size:14px;color:#56534b;margin:18px 0 24px}
+summary{cursor:pointer;width:fit-content;font-weight:bold}
+details p{max-width:76ch;margin-top:8px}
+#error{color:#af2026}
+body:has(#story:not([hidden])){background:var(--ink);color:var(--paper)}
+#story{min-height:100dvh;display:grid;align-content:center;max-width:1040px;padding:12px 0 20px}
+.toolbar,.actions{gap:10px}
+.actions,#sound{display:inline-flex;align-items:center}
+#sound{height:40px;min-width:40px;justify-content:center;gap:7px;color:var(--gold);font-size:15px;font-weight:bold}
+#sound[aria-pressed=false]{color:var(--paper)}
+#sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on{display:none}
+#sound:hover{background:#ffffff19}
+.wordmark{font:22px Anton;text-transform:uppercase}
+#save{background:var(--gold);color:var(--ink);padding:0 16px}
+#save:hover{background:var(--paper)}
+#tracks{display:flex;gap:6px;margin:6px 0 14px}
+#tracks button{flex:1;padding:11px 0}
+#tracks span{background:#ffffff42;display:block;overflow:hidden}
+#tracks i{display:block;height:5px;transform:scaleX(0);transform-origin:left;background:var(--gold)}
+#tracks .past i{transform:none}
+#tracks button:hover span{background:#fff9}
+.stage{display:grid;grid-template-columns:min(50%,max(300px,80dvh - 112px)) 1fr;align-items:center;gap:6%}
+#post{display:block;width:100%;height:auto;touch-action:pan-y pinch-zoom;cursor:pointer;box-shadow:0 12px 40px #0005,0 0 0 1px #ffffff38}
+.notes{min-width:0}
+.tag{color:var(--gold);text-transform:uppercase;font:700 16px Oswald;letter-spacing:.08em}
+#wrapText h2{margin:10px 0 16px;font-size:clamp(32px,3.8vw,52px);text-wrap:balance}
+#wrapText p{font-size:clamp(16px,1.55vw,20px);line-height:1.48}
+.inlineClub{white-space:nowrap}
+.inlineClub img{width:1.25em;height:1.05em;object-fit:contain;vertical-align:-.16em;margin-left:.2em;filter:drop-shadow(0 0 1px white)}
+.inlineClub:hover{text-decoration:underline}
+.seasonRows{margin-top:24px;font-size:clamp(14px,1.22vw,17px)}
+.seasonRows div{border-top:1px solid #ffffff3d;padding:11px 0}
+.seasonRows strong{color:var(--gold);margin-right:7px}
+.controls{margin-top:30px;justify-content:start;gap:12px}
+.controls button{display:flex;align-items:center;justify-content:center;gap:9px;height:48px;min-width:48px;border:1px solid #ffffff70;font-weight:bold}
+.controls button:hover:enabled{background:var(--paper);color:var(--ink)}
+.controls button:disabled{opacity:.35;cursor:default}
+#play{width:160px;background:var(--gold);color:var(--ink);border:0}
+#play svg{width:18px;fill:currentColor;stroke:none}
+#play svg:last-of-type{fill:none;stroke:currentColor}
+@media(min-width:741px){
+ .notes{display:flex;flex-direction:column;align-self:stretch}
+ #wrapText{margin:auto 0}
+ .controls{margin:18px 0 clamp(0px,20dvh - 130px,50px)}
+}
+@media(max-width:740px){
+ #clubs{grid-template-columns:repeat(4,1fr)}
+ #clubs button{height:clamp(70px,9.3svh,105px)}
+ #clubs img{height:clamp(39px,5.7svh,60px)}
+ #clubs button:nth-child(4n):after{display:none}
+ .stage{gap:4%}
+ header .width{padding:8px 0 18px}
+ h1{position:relative;font-size:10vw;margin-top:3px;width:50%}
+ h1 em{display:block}
+ h1 span{position:absolute;left:4.9em;top:.23em;font-size:.44em;margin:0}
+ .lineup{width:52%}
+ .lineup img{max-width:83%}
+ .lineup img:first-child{left:18%}
+ .lineup img:nth-child(2){left:80%}
+ .lineup i{left:1%;top:12%;font-size:18px}
+ .lineup i:last-child{display:none}
+ .prompt{padding:15px 0 11px}
+ .prompt p{font-size:13px}
+ #clubs button{font-size:clamp(12px,3.55vw,16px)}
+ #clubs .favorite:before{font-size:12px}
+ #story{max-width:500px;align-content:start;padding:6px 0 24px}
+ .back,#save{font-size:14px;gap:6px}
+ #save{padding:0 12px}
+ .wordmark,#story #sound span{display:none}
+ #tracks{margin:0 0 5px;gap:3px}
+ .stage{display:block}
+ #post{width:min(100%,max(195px,80dvh - 132px));margin:auto}
+ .notes{display:flex;flex-direction:column-reverse}
+ .controls{justify-content:center;margin:14px 0 18px}
+ #wrapText h2{font-size:30px;margin:5px 0 12px}
+ .seasonRows{margin-top:14px}
+ .tag{font-size:14px}
+}
+@media(min-width:900px){.wordmark{position:absolute;left:50%;transform:translateX(-50%)}}
+@media(max-width:420px){.prompt h2{font-size:21px}.prompt p{font-size:12px}}
+@media(max-width:365px){.prompt p{max-width:95px;text-align:right}.controls{gap:8px}#save span,.lineup i{display:none}}
+@media(prefers-reduced-motion:reduce){#clubs img{transition:none}}
+</style>
+<body>
+<audio id="music" loop preload="none" src="kickoff.mp3"></audio>
+<main id="picker">
+  <header><div class="width">
+    <button id="sound" aria-label="Музыка" aria-pressed="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="on" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg>
+      <span>Музыка</span>
+    </button>
+    <h1>MEGA <em>Wrapped</em> <span>2026</span></h1>
+    <div class="lineup" aria-hidden="true"><img alt="" data-team="49ers"><img alt="" data-team="Chargers"><img alt="" data-team="Browns"><i>✦</i><i>✦</i></div>
+  </div></header>
+  <div class="width">
+    <div class="prompt"><h2>Выберите команду</h2><p>12 карточек по 15 секунд</p></div>
+    <p id="error" role="alert"></p>
+    <div id="clubs"></div>
+    <details><summary>Как считали итоги</summary>
+      <p>Учитываем 346 матчей. В первом сезоне сыграли 243 матча регулярки и 13 матчей плей-офф, включая Супербоул. Во втором учли 90 матчей, включая 4 из 13 игр седьмой недели. Исключили 29 форсов в первом сезоне и 8 во втором.</p>
+      <p>Учитываем игры клуба при всех менеджерах. В общем балансе и итогах первого сезона учтён плей-офф. На первой карточке его баланс показан отдельно. Серии идут по порядку игр, от первой регулярки через плей-офф до второй регулярки.</p>
+      <p>Лидера по касаниям определяем за весь период. Касания — выносы и пойманные пасы. В сериях учитываем только сыгранные матчи. Счёт всегда дан со стороны выбранного клуба. При переходе игрока его прежние цифры остаются у прежнего клуба. В одно владение — матчи с разницей до восьми очков. По пропущенным очкам и сэкам выше ставим тех, кто пропустил меньше.</p>
+    </details>
+  </div>
+</main>
+<main id="story" class="width" hidden>
+  <div class="toolbar">
+    <button class="back" id="choose">← Все команды</button>
+    <div class="wordmark">MEGA <em>Wrapped</em> 2026</div>
+    <div class="actions">
+      <button id="save" aria-label="Сохранить PNG"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Сохранить</span> PNG</button>
+    </div>
+  </div>
+  <nav id="tracks" aria-label="Карточки"></nav>
+  <div class="stage">
+    <canvas id="post" width="1080" height="1350" role="img" tabindex="0"></canvas>
+    <div class="notes">
+      <article id="wrapText" aria-live="polite" aria-atomic="true"></article>
+      <div class="controls">
+        <button id="backSlide" aria-label="Предыдущая карточка"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+        <button id="play">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h3.5v12H3zm6.5 0H13v12H9.5z"/></svg>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1v14l11-7z"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg>
+          <span>Пауза</span>
+        </button>
+        <button id="forthSlide" aria-label="Следующая карточка"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="season.js"></script>
+<script src="wrapped.js"></script>
+</body>
+</html>
