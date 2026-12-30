@@ -138,8 +138,14 @@ window.Magazine = (() => {
       const current = [...main.querySelectorAll('section')].reverse()
         .find(s=>s.id && s.getBoundingClientRect().top<=document.querySelector('header').offsetHeight+30);
       const old = current?.getBoundingClientRect().top;
-      if (page!=='home' && page!=='edition') get('period').innerHTML = `<span>Сезон ${p.seasonNumber}　/　Неделя ${power.weekIndex+1}</span>
-        <span>Сыграно ${p.capturedGames} из ${p.scheduledGames}${p.partial?' · Итоги предварительные':''}</span>`;
+      const forecast = page==='playoffs' ? MEGA.rooting : page==='scout' ? MEGA.scout : null;
+      if (forecast?.weekIndex > power.weekIndex) {
+        get('period').innerHTML = `<span>Сезон ${p.seasonNumber}　/　Прогноз на неделю ${forecast.weekIndex+1}</span>
+          <span>Неделя ${power.weekIndex+1} · сыграно ${p.capturedGames} из ${p.scheduledGames}</span>`;
+      } else if (page!=='home' && page!=='edition') {
+        get('period').innerHTML = `<span>Сезон ${p.seasonNumber}　/　Неделя ${power.weekIndex+1}</span>
+          <span>Сыграно ${p.capturedGames} из ${p.scheduledGames}${p.partial?' · Итоги предварительные':''}</span>`;
+      }
       main.querySelector('.read-next')?.remove();
       draw(name);
       const latest=MEGA.weekly?.weekIndex;
