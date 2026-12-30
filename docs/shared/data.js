@@ -4,7 +4,7 @@
 
   const KNOWN_DATA_KEYS = new Set([
     'teams', 'players', 'games', 'team_stats', 'player_usage', 'rankings_stats',
-    'stints', 'trades', 'roster_rankings', 'rankings_sos', 'elo', 'elo_sos',
+    'stints', 'trades', 'player_moves', 'roster_rankings', 'rankings_sos', 'elo', 'elo_sos',
     'schedules', 'playoffs',
     'performance_teams', 'performance_games', 'performance_provenance',
   ]);

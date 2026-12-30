@@ -2,6 +2,7 @@
 import json
 import re
 import shutil
+import subprocess
 
 
 def render_page(source):
@@ -18,11 +19,17 @@ def publish_weekly(root, modules):
     payload = (portal / "data.js").read_text()
     issue = json.loads(payload.removeprefix("window.MEGA=").rstrip(";\n"))["weekly"]
     meta = json.loads((root / "docs/data/import_metadata.json").read_text())
+    newyear = (meta["game"] == "Madden 27" and meta["seasonIndex"] == 1
+               and meta["exportStageIndex"] == 1 and meta["exportWeekIndex"] >= 6)
+    if newyear:
+        payload += "window.MEGA.newYear=true;\n"
     for page in (root / "analytics_ui").glob("*.html"):
         html = render_page(page.read_text()).replace("Для просмотра нужны данные локальной сборки MEGA.", "Загружаем статистику…")
         if page.name == "home.html":
             title = f"MEGA Weekly · Сезон {meta['seasonNumber']}"
-            if issue:
+            if newyear and issue and issue["weekIndex"] <= 6:
+                title += " · Новогодний выпуск №7"
+            elif issue:
                 title += f" · Неделя {issue['weekIndex'] + 1}"
             html = html.replace("Газета · MEGA Weekly", title)
         (site / page.name).write_text(html)
@@ -46,6 +53,8 @@ def publish_weekly(root, modules):
 
     reports = site / "reports"
     reports.mkdir(exist_ok=True)
+    if newyear:
+        subprocess.run(["node", "scripts/weekly_editor.cjs"], cwd=root, check=True)
     photos = set(re.findall(r'portraits/([a-f0-9]{24}\.(?:png|jpg))', data))
     for path in (portal / "reports").iterdir():
         if path.suffix not in (".html", ".js"):

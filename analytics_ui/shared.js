@@ -156,6 +156,7 @@ window.MegaUI = (() => {
     'index#gm':'работа GM к составу',
     'scout':'мой соперник следующий матч',
     'stats#quadrants':'сравнение команд',
+    'stats#scorigami':'скоригами счёт счет результаты матчей уникальные счета',
     'stats#quad-play':'соотношение паса выноса доля паса баланс розыгрышей run pass',
     'stats#quad-pressure':'давление на квотербека',
     'stats#quad-points':'очки за матч',
@@ -241,6 +242,7 @@ window.MegaUI = (() => {
     const entries=[...destinations,...pairs(activeTeam)];
     for(const t of MEGA.teams)entries.push({label:t.names[0],keys:t.names.join(' ')+' '+t.code,group:'Команды',href:route('index',t.names[0]),team:t.names[0]});
     for(const p of MEGA.players?.rows||[])if(club(p.team))entries.push({label:p.name,keys:p.position,group:'Игроки',detail:p.team+' · '+p.position,team:p.team,href:playerURL(p.id,p.team)});
+    if(MEGA.newYear)entries.push({label:'Новогодний выпуск №7',keys:'архив неделя 7 итоги года',group:'Выпуски',href:'newyear.html'});
     for(const w of MEGA.weeklyHistory||[])entries.push({label:'Выпуск недели '+(w.weekIndex+1),keys:'архив неделя '+(w.weekIndex+1),group:'Выпуски',href:'home.html?week='+w.weekIndex+(homeClub?'&team='+club(homeClub).code:'')});
     return entries;
   }
@@ -307,10 +309,10 @@ window.MegaUI = (() => {
         [MEGA.rooting?.games.length && 'playoffs#leverage','Шансы на плей-офф'],['playoffs#rooting','За кого болеть'],
         ['playoffs#conference','Гонка в конференции'],['playoffs#schedule','Календарь','Сезон'],
         ['sos_graphs.html','Сила расписания'],['league-power','Power Rankings'],['scout#leaders','Лидеры сезона'],
-        ['playoffs#picks','Гонка за первый пик'],['trade_dashboard.html','Трейды']]],
+        ['playoffs#picks','Гонка за первый пик'],['trade_dashboard.html','Трейды и FA']]],
       ['Игроки', [['players','Гонка за MVP','Игроки'],['players#club','Поиск игроков'],['team_player_usage.html','Роли игроков'],
         ['rookies','Новички на поле','Драфт'],['players#draft','Рост OVR'],[draft,'Анализ драфта']]],
-      ['Аналитика', [['stats','Обзор графиков','Графики'],['stats#quadrants','Квадранты'],['stats#pairs','Корреляции'],['stats#topics','Библиотека графиков'],
+      ['Аналитика', [['stats','Обзор графиков','Графики'],['stats#quadrants','Квадранты'],['stats#scorigami','Scorigami'],['stats#pairs','Корреляции'],['stats#topics','Библиотека графиков'],
         ['team_stats_explorer.html','Статистика команд','Отчёты'],['rankings_explorer.html','Рейтинги команд'],['team_elo_correlations.html','Сравнение с ELO']]]
     ].map(([label,links])=>[label,links.filter(([id])=>id && (!id.endsWith('.html') || catalog.some(x=>x.path===id)))]);
     const key=report || (current==='player'?'players':current);

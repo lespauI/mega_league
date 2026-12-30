@@ -298,6 +298,7 @@ class ImportValidationTests(unittest.TestCase):
                 "player_team_stints.csv", "traded_players_report.csv", "power_rankings_roster.csv",
             ):
                 (output / name).write_text("team\nAlpha\n", encoding="utf-8")
+            (output / "player_moves.json").write_text("{}", encoding="utf-8")
             (output / "playoff_probabilities.json").write_text("{}", encoding="utf-8")
             sos_dir = output / "sos"
             sos_dir.mkdir()

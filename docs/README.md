@@ -70,7 +70,7 @@ The Roster Cap Tool and Depth Chart were retired on December 19, 2026. Their sou
 |-------------------------------|-----------------------------------------------------------|-----------------------------------------------------------------------------------|
 | `draft_class_2027.html` | Madden 27 Season 1 draft, class of 2027 | Separate snapshot from `scripts/generate_draft_class_analytics.py`. The weekly runner preserves it. |
 | `matchup_gameplan.html`      | Matchup/gameplan helper page                              | Reads rankings, team stats, usage and performance games through the browser manifest      |
-| `trade_dashboard.html`       | Trades & multi‑team player dashboard                      | Reads `output/traded_players_report.csv` via the `trades` key. Shows multi-team production across stints. |
+| `trade_dashboard.html`       | Trades & multi‑team player dashboard                      | Reads `output/player_moves.json` via `player_moves`. Includes trades, FA signings and regular-season stats by club. |
 | `tools_guide.html`           | Human‑authored guide linking to key tools and dashboards  | Static; kept in sync with `index.html` and this README manually                  |
 
 If you add a new dashboard under `docs/`, consider:

@@ -25,6 +25,7 @@ except ImportError:
 
 
 from mega.inputs.performance import load_csv
+from mega.stats.player_moves import build_report
 
 StatFieldMap = Dict[str, str]
 
@@ -319,6 +320,7 @@ def main() -> None:
         )
         sys.exit(1)
 
+    build_report(BASE_PATH)
     print(
         "\n✓ Trade stats verification completed successfully.\n"
         f"  Multi-team players reported: {multi_team_player_count}\n"

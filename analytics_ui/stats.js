@@ -107,10 +107,11 @@
       e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));
     }
   });
-  let entries;
+  let entries, selectScoreTeam;
   function draw(team) {
     const pairs=main.querySelector('#pairs');
     if(quad.isConnected){
+      selectScoreTeam(team);
       const focused=document.activeElement.closest('#quadrants article');
       drawQuadrant(team);
       if(focused)focused.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
@@ -135,7 +136,7 @@
     }
     function original(item) {
       const draft=item.path.startsWith('draft_class_');
-      const labels={'sos_graphs.html':'Сила расписания','trade_dashboard.html':'Трейды',
+      const labels={'sos_graphs.html':'Сила расписания','trade_dashboard.html':'Трейды и FA',
         'playoff_race.html':'Таблица и плей-офф','matchup_gameplan.html':'Следующий соперник'};
       const label=draft?'Анализ драфта':labels[item.path]||item.title;
       const description=item.path==='playoff_race.html'?'Playoff Race · шансы команд и места в дивизионах':item.description;
@@ -155,12 +156,16 @@
     if (window.d3 && window.weeklyFiles) Correlations.show(document.getElementById('feed'),team,league);
     else document.getElementById('feed').textContent='Графики не загрузились. Ниже доступен каталог отчётов.';
     const feed=document.getElementById('feed');
-    feed.querySelector('.feed-jumps')?.insertAdjacentHTML('afterbegin','<a href="#quadrants">Квадранты ↓</a>');
+    feed.querySelector('.feed-jumps')?.insertAdjacentHTML('afterbegin','<a href="#quadrants">Квадранты ↓</a><a href="#scorigami">Scorigami ↓</a>');
     const directory=document.getElementById('topics');
-    feed.before(quad,directory);
+    const scoreSection=document.createElement('section');
+    scoreSection.id='scorigami';
+    feed.before(quad,scoreSection,directory);
+    const meetings=(MEGA.rivals?.rows || []).filter(r=>r.type==='team_pair' && r.period==='all').flatMap(r=>r.timeline);
+    selectScoreTeam=mountScorigami(scoreSection,meetings,logo,team,scorigami26);
     directory.insertAdjacentHTML('beforeend',`<div class="theme-index">${themes.map(([label,id,question],i)=>
       `<div><a href="#quad-${id}"><b>0${i+1}</b><div><h3>${label} ↗</h3><span>${question}</span></div></a><button type="button" data-theme="${label}">Вся тема →</button></div>`).join('')}</div>
-      <div class="theme-links"><a href="#quadrants">Все 10 квадрантов →</a><a href="#topics">Все графики и отчёты →</a></div>`);
+      <div class="theme-links"><a href="#quadrants">Все 10 квадрантов →</a><a href="#scorigami">Scorigami →</a><a href="#topics">Все графики и отчёты →</a></div>`);
     drawQuadrant(team);
     const input=document.getElementById('find-chart');
     const kind=document.getElementById('kind');
