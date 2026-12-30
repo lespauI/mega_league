@@ -102,34 +102,6 @@ def read_standings(season_index=0):
     
     return afc_divs, nfc_divs
 
-def calculate_playoff_chances(team, all_contenders, cutoff_position):
-    base_wins = team['W']
-    remaining = team['remaining_games']
-    max_wins = base_wins + remaining
-    team_sos = team['remaining_sos']
-    
-    contenders_at_cutoff = [t for t in all_contenders if all_contenders.index(t) <= cutoff_position + 3]
-    avg_sos = sum(t['remaining_sos'] for t in contenders_at_cutoff) / len(contenders_at_cutoff) if contenders_at_cutoff else 0.5
-    
-    sos_advantage = (avg_sos - team_sos) * 100
-    
-    current_position = all_contenders.index(team)
-    position_factor = max(0, (cutoff_position + 4 - current_position) * 8)
-    
-    expected_wins_from_remaining = remaining * (1.0 - team_sos)
-    projected_total_wins = base_wins + expected_wins_from_remaining
-    
-    wins_above_bubble = (projected_total_wins - (cutoff_position * 0.7 + 6)) * 10
-    
-    base_chance = min(95, max(5, 50 + position_factor + sos_advantage + wins_above_bubble))
-    
-    if current_position < cutoff_position:
-        base_chance = min(95, base_chance + 15)
-    elif current_position == cutoff_position:
-        base_chance = min(85, base_chance + 10)
-    
-    return round(base_chance, 1)
-
 def get_rank_class(rank):
     if rank <= 10:
         return 'rank-elite'

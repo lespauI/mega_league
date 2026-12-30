@@ -51,7 +51,7 @@ Use `--validate-only` on a runner to check a staged build without updating publi
 python3 scripts/check.py --build --site
 ```
 
-`--allow-known-cap-failures` is deprecated and has no effect. Archived cap-tool checks are not part of the active suite.
+Archived cap-tool checks are not part of the active suite.
 
 For browser smoke checks after building:
 

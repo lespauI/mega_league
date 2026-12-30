@@ -161,7 +161,7 @@ separate, user-authorized workflow.
 
 ## Validation
 
-Run `python3 scripts/check.py --build --site` and the current-cycle browser smoke suite after a full build. The `--allow-known-cap-failures` option is deprecated and has no effect; archived roster-editor checks are excluded from active checks. `tests/test_performance.py` uses only
+Run `python3 scripts/check.py --build --site` and the current-cycle browser smoke suite after a full build. Archived roster-editor checks are excluded from active checks. `tests/test_performance.py` uses only
 temporary fixture directories and checks exclusion for both teams, unchanged raw
 results, participation/maxima rebuilding, duplicate attribution, and stale/missing
 source rejection. Browser tests check the public eligible-game inventory and policy
