@@ -8,6 +8,7 @@ __pycache__/
 dist/
 build/
 .cache/
+.mega-rollback-*/
 data/.performance-api-*/
 data/performance_evidence/games/
 data/performance_evidence/histories/

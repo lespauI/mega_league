@@ -8,6 +8,7 @@ from pathlib import Path
 import tempfile
 import zipfile
 import unittest
+from unittest.mock import patch
 
 from scripts.validate_import import BASIC_FILES, STATS_FILES, activate_snapshot, main, validate_snapshot
 from scripts.cycle_context import CycleContext
@@ -79,6 +80,52 @@ def make_export_zips(directory: Path):
 
 
 class ImportValidationTests(unittest.TestCase):
+    def test_invalid_regular_season_games_are_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            args = make_export_zips(Path(temp))
+            with zipfile.ZipFile(args[0]) as archive:
+                files = {name: archive.read(name) for name in archive.namelist()}
+            name = "export/MEGA_games.csv"
+            game = next(csv.DictReader(io.StringIO(files[name].decode())))
+            for changes, error in [
+                ({"homeScore": ""}, "homeScore"),
+                ({"awayScore": "-1"}, "awayScore"),
+                ({"status": "99"}, "status"),
+                ({"gameId": "g2"}, "Duplicate NeonSportz game id"),
+                ({"awayTeam": "Alpha"}, "identical teams"),
+                ({"away_fw": "True"}, "Force Win"),
+                ({"home_fw": "True", "awayScore": "10"}, "Force Win"),
+            ]:
+                with self.subTest(changes=changes):
+                    rows = [dict(game, **changes)]
+                    if "gameId" in changes:
+                        rows.insert(0, game)
+                    files[name] = csv_bytes(list(game), rows)
+                    with zipfile.ZipFile(args[0], "w") as archive:
+                        for path, data in files.items():
+                            archive.writestr(path, data)
+                    with self.assertRaisesRegex(ValueError, error):
+                        validate_snapshot(*args, season_index=0, elo_source_week=8)
+
+    def test_interrupt_during_activation_restores_old_files(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            working, metadata = validate_snapshot(*make_export_zips(root), season_index=0, elo_source_week=8)
+            old = root / "MEGA_teams.csv"
+            old.write_bytes(b"old")
+            replace = os.replace
+
+            def interrupt(source, target):
+                replace(source, target)
+                if target.name == "MEGA_games.csv":
+                    raise KeyboardInterrupt
+
+            with patch("os.replace", interrupt), self.assertRaises(KeyboardInterrupt):
+                activate_snapshot(root, working, metadata)
+            self.assertEqual(old.read_bytes(), b"old")
+            self.assertFalse((root / "MEGA_games.csv").exists())
+            self.assertFalse(list(root.glob(".mega-rollback-*")))
+
     def test_confirmed_force_wins(self):
         titans = dict(id="45554641", seasonIndex="1", stageIndex="1", weekIndex="4",
                       homeTeam="Titans", awayTeam="Colts", homeScore="20", awayScore="35",

@@ -15,9 +15,10 @@ def analytics_path(path):
     path = Path(path)
     root = path.parent
     if path.name.startswith("MEGA_") and enabled(root):
+        rebuild = "Run python3 scripts/build_performance.py from the repository root"
         manifest = root / "output" / "performance" / "manifest.json"
         if not manifest.is_file():
-            raise ValueError("Performance inputs are missing; run the performance pipeline stage first")
+            raise ValueError(f"Performance inputs are missing. {rebuild}")
         metadata = json.loads(manifest.read_text())
         if metadata.get("complete") is not True:
             raise ValueError("Performance inputs are incomplete")
@@ -31,8 +32,8 @@ def analytics_path(path):
                 raise ValueError(f"Performance inputs are stale for {name}; rebuild performance inputs")
         path = root / ".cache" / "performance" / "inputs" / path.name
         relative = path.relative_to(root).as_posix()
-        if hashlib.sha256(path.read_bytes()).hexdigest() != metadata["outputHashes"][relative]:
-            raise ValueError("Adjusted performance input hash mismatch")
+        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != metadata["outputHashes"].get(relative):
+            raise ValueError(f"Missing or stale adjusted input {relative}. {rebuild}")
     return path
 
 
