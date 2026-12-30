@@ -185,6 +185,10 @@
   function draw(team) {
     issue=editions.find(w=>w.weekIndex===Number(get('issue')?.value))||issue;
     const index=issue.weekIndex, period=issue.period, s=MEGA.stories[index];
+    if(!proof && MEGA.newYear && index===6){
+      location.assign(new URL('newyear.html?week=6'+MegaUI.context(),document.baseURI));
+      return;
+    }
     const url=new URL(location.href);
     if(!proof && MEGA.published)document.title=`MEGA Weekly · Сезон ${issue.seasonNumber} · Неделя ${index+1}`;
     url.searchParams.set('week',index);

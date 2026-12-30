@@ -18,6 +18,7 @@ async function main(){
   require('../analytics_ui/article.js');
   const data=window.MEGA;
   const state=issueState(data,meta,window.weeklyArticle.hasIssue);
+  if(state==='special') return console.log('Новогодний №7 уже опубликован в NeonSportz. Повторный анонс не нужен.');
   if(state==='waiting') return console.log('Нет полной недели.');
   assert.equal(state,'ready','Сначала подготовь статьи.');
   const {seasonNumber,weekIndex}=data.weekly;

@@ -14,6 +14,11 @@ data.weekly={...meta,weekIndex:0,period:{complete:true,completedGames:14,schedul
   rows:Array.from({length:14},()=>({kind:'result'}))};
 assert.equal(issueState(data,meta,written),'ready');
 assert.equal(issueState(data,meta,()=>false),'write');
+const holiday={...data,newYear:true,weekly:{...data.weekly,weekIndex:6},
+  awards:{...meta,weeks:[summary(6,14)]}};
+assert.equal(issueState(holiday,meta,()=>false),'special');
+assert.equal(issueState({...holiday,newYear:false},meta,()=>false),'write');
+assert.equal(issueState({...data,newYear:true},meta,()=>false),'write');
 assert.throws(()=>issueState(data,{...meta,snapshotId:'other'},written));
 assert.throws(()=>issueState(data,{...meta,seasonNumber:3},written));
 data.power={weekIndex:1,period:{partial:true,scheduledGames:16,capturedGames:15}};
