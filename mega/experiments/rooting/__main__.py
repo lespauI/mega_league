@@ -13,7 +13,7 @@ import shutil
 from pathlib import Path
 from typing import Any
 
-from mega.experiments import ASSET_DIR, forecast_week
+from mega.experiments import ASSET_DIR
 from mega.inputs.cycle import CycleContext
 from mega.inputs.games import is_active_regular_season_game
 from mega.inputs.performance import excluded_game
@@ -441,7 +441,7 @@ def build_report(root: Path, simulations: int = DEFAULT_SIMULATIONS, seed: int =
     context = CycleContext.from_file(root / "docs/data/import_metadata.json", root)
     manifests = validate_snapshot(root, context)
     teams_info, games, sos, stats, rankings = load_model_inputs(root, context)
-    scheduled_index = forecast_week(context) - 1
+    scheduled_index = context.next_scheduled_week - 1
     upcoming = [game for game in games if not game["completed"] and not game["performance_excluded"]
                 and game["week"] == scheduled_index
                 and game["home"] in teams_info and game["away"] in teams_info]
@@ -501,7 +501,7 @@ def build_report(root: Path, simulations: int = DEFAULT_SIMULATIONS, seed: int =
     report["seasonNumber"] = context.display_season
     report["calendarYear"] = context.calendar_year
     report["completedThroughWeek"] = context.completed_through_week
-    report["nextScheduledWeek"] = forecast_week(context)
+    report["nextScheduledWeek"] = context.next_scheduled_week
     return report
 
 

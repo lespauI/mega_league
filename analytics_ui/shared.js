@@ -243,7 +243,7 @@ window.MegaUI = (() => {
     for(const t of MEGA.teams)entries.push({label:t.names[0],keys:t.names.join(' ')+' '+t.code,group:'Команды',href:route('index',t.names[0]),team:t.names[0]});
     for(const p of MEGA.players?.rows||[])if(club(p.team))entries.push({label:p.name,keys:p.position,group:'Игроки',detail:p.team+' · '+p.position,team:p.team,href:playerURL(p.id,p.team)});
     if(MEGA.newYear)entries.push({label:'Новогодний выпуск №7',keys:'архив неделя 7 итоги года',group:'Выпуски',href:'newyear.html'});
-    for(const w of MEGA.weeklyHistory||[])entries.push({label:'Выпуск недели '+(w.weekIndex+1),keys:'архив неделя '+(w.weekIndex+1),group:'Выпуски',href:'home.html?week='+w.weekIndex+(homeClub?'&team='+club(homeClub).code:'')});
+    for(const w of MEGA.weeklyHistory||[])if(!MEGA.newYear || w.weekIndex!==6)entries.push({label:'Выпуск недели '+(w.weekIndex+1),keys:'архив неделя '+(w.weekIndex+1),group:'Выпуски',href:'home.html?week='+w.weekIndex+(homeClub?'&team='+club(homeClub).code:'')});
     return entries;
   }
   function matches(entries,q,kind=''){

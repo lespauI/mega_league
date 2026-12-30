@@ -1,4 +1,7 @@
 Magazine.renderHead()
+if(MEGA.weeklyHistory.some(w=>w.weekIndex===6 && w.period.complete)){
+ document.getElementById('annualPeriod').innerHTML='<a href="edition.html?week=6#scores">Неделя 7 · все 13 матчей ↗</a>'
+}
 document.addEventListener('click',event=>{
  const link=event.target.closest('#annual a[href^="#"]')
  if(!link||event.ctrlKey||event.metaKey||event.shiftKey)return

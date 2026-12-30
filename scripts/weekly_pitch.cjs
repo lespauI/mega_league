@@ -14,6 +14,7 @@ function issueState(data, meta, hasIssue) {
       weekly.weekIndex!==Math.max(...complete.map(w=>w.weekIndex)) ||
       weekly.rows.filter(r=>r.kind==='result').length!==weekly.period.scheduledGames)
     throw new Error('Выпуск не совпадает с последней полной неделей. Проверь расписание и результаты.');
+  if (data.newYear && weekly.seasonNumber===2 && weekly.weekIndex===6) return 'special';
   return hasIssue(weekly.seasonNumber,weekly.weekIndex) ? 'ready' : 'write';
 }
 
@@ -79,6 +80,7 @@ function main() {
   if (state==='waiting') return console.log('Ждём первую полную неделю. Обнови только текущие данные.');
   const {seasonNumber,weekIndex}=data.weekly;
   console.log(`Снимок ${meta.snapshotId} · сезон ${seasonNumber} · выпуск № ${weekIndex+1} · ключ ${seasonNumber}/${weekIndex}`);
+  if (state==='special') return console.log('Новогодний №7 уже опубликован. Обновлены результаты тура, повторный выпуск не нужен.');
   if (state==='ready') console.log('Выпуск уже написан. Сохрани статьи и проверь актуальные данные.');
   else {
     console.log('Нужны статьи. Выполни редакционный этап из analytics_ui/ARTICLE.md.');

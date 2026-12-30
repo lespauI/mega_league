@@ -1,18 +1,9 @@
 import unittest
-from types import SimpleNamespace
-
-from mega.experiments import forecast_week
 
 from mega.experiments.rooting.__main__ import build_report_data
 
 
 class RootingReportTests(unittest.TestCase):
-    def test_new_year_forecast_only_advances_on_the_approved_snapshot(self):
-        cycle = SimpleNamespace(snapshot_id="98174b9f3f29e383", export_week_index=6, next_scheduled_week=7)
-        self.assertEqual(forecast_week(cycle), 8)
-        cycle.snapshot_id = "another-export"
-        self.assertEqual(forecast_week(cycle), 7)
-
     def setUp(self):
         self.teams = {
             "A": {"conference": "AFC", "division": "AFC East", "currentRecord": "2-1-0"},

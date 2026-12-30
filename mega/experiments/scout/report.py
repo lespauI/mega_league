@@ -10,7 +10,6 @@ from pathlib import Path
 from typing import Any
 
 from mega.inputs.csv import load_csv
-from mega.experiments import forecast_week
 from mega.inputs.cycle import CycleContext
 from mega.inputs.evidence_bundle import evidence_source
 from mega.inputs.games import flag, is_active_regular_season_game, is_force_win, is_regular_season_game
@@ -566,7 +565,7 @@ def build_report(root: Path) -> dict[str, Any]:
     for profile in profiles.values():
         profile["strengths"], profile["risks"] = _findings(profile["metrics"])
 
-    schedule = _schedule(games, team_names, forecast_week(context) - 1)
+    schedule = _schedule(games, team_names, context.next_scheduled_week - 1)
     rows = []
     for team in sorted(team_names, key=str.casefold):
         profile = profiles[team]
@@ -612,11 +611,11 @@ def build_report(root: Path) -> dict[str, Any]:
         "schemaVersion": 1,
         "snapshotId": context.snapshot_id,
         "seasonIndex": context.csv_season_index,
-        "weekIndex": forecast_week(context) - 1,
+        "weekIndex": context.next_scheduled_week - 1,
         "edition": context.edition,
         "seasonNumber": context.display_season,
         "calendarYear": context.calendar_year,
-        "nextScheduledWeek": forecast_week(context),
+        "nextScheduledWeek": context.next_scheduled_week,
         "coverage": {
             "completedProtocolGames": len(captures),
             "completedGames": len(completed_games),
