@@ -516,18 +516,6 @@ def build_calibration_table(records: list[dict], key: str) -> str:
     return "\n".join(lines)
 
 
-def score_group(records: list[dict], field: str) -> list[tuple[float, int]]:
-    return metric_rows_from_records(records, field)
-
-
-def grouped_records(records: list[dict], predicate) -> dict[tuple, list[dict]]:
-    groups: dict[tuple, list[dict]] = defaultdict(list)
-    for record in records:
-        if predicate(record):
-            groups[record["group_key"]].append(record)
-    return groups
-
-
 def create_candidates(
     snapshots: list[str], final_games: dict[str, dict[tuple, dict]],
 ) -> tuple[dict[tuple, dict], Counter, Counter, dict[str, int]]:

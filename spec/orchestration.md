@@ -9,7 +9,7 @@ Current implementation: `mega/pipeline/execution.py`; compatible API: `scripts/p
 - `python3 scripts/run_all_stats.py`: stats task selection after a successful full build for the same input snapshot.
 - `python3 scripts/run_all_playoff_analysis.py`: playoff task selection with the same prerequisite.
 - `python3 scripts/verify_site.py --root PATH`: read-only validation of an assembled publication root.
-- `python3 scripts/check.py --build --site`: recommended active gate for fixture/Node checks, a full staged build, and assembled-site validation. Add `--browser` for the current-cycle browser smoke test. `--allow-known-cap-failures` is deprecated and has no effect; archived roster-editor checks are excluded.
+- `python3 scripts/check.py --build --site`: recommended active gate for fixture/Node checks, a full staged build, and assembled-site validation. Add `--browser` for the current-cycle browser smoke test. Archived roster-editor checks are excluded.
 
 The runners default to the [active import](../docs/data/import_metadata.json). An explicit season override on the full or playoff runner uses the zero-based CSV season index. ELO artifact names use the one-based display season, derived from validated cycle metadata. The active export week and ELO source week remain separate.
 

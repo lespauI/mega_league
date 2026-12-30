@@ -7,6 +7,7 @@ test.describe('Current-cycle publication', () => {
     const meta = await (await request.get('/docs/data/import_metadata.json')).json();
     test.skip(!meta.completedThroughWeek, 'Weekly is published once games are played');
     await page.goto('/docs/weekly/roster.html');
+    await page.getByRole('dialog').getByRole('button', {name: 'Bears', exact: true}).click();
     await expect(page.locator('#league a')).toHaveCount(32);
     const history = await page.evaluate(() => {
       const points = (window as any).rosterHistory.points;
@@ -125,7 +126,13 @@ test.describe('Current-cycle publication', () => {
         await expect(page.locator('h1')).toContainText('Ждём завершения');
         await page.goto('/catalog.html');
       } else {
-        await expect(page.locator('#issue')).toHaveValue(String(latest));
+        const special = new URL(page.url()).pathname.endsWith('/newyear.html');
+        if (special) {
+          await expect(page.locator('#annualPeriod a')).toHaveAttribute('href', `edition.html?week=${latest}#scores`);
+          // The special edition links to the previous regular issue for the league chart.
+          await page.locator(`#annual a[href="home.html?week=${latest - 1}"]`).first().click();
+        }
+        await expect(page.locator('#issue')).toHaveValue(String(special ? latest - 1 : latest));
         await expect(page.locator('#ranking g[data-team]')).toHaveCount(32);
         expect(await page.evaluate(() => (window as any).MEGA.weekly.snapshotId)).toBe(metadata.snapshotId);
         await page.locator('footer a[href$="catalog.html"]').click();

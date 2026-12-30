@@ -16,8 +16,6 @@ def main(argv=None):
     parser.add_argument("--build", action="store_true", help="Also run a full staged build without publishing")
     parser.add_argument("--site", action="store_true", help="Also validate the existing published site")
     parser.add_argument("--browser", action="store_true", help="Also run current-cycle browser smoke tests (requires npm ci and Playwright)")
-    # Compatibility with existing weekly commands. All active failures are fatal.
-    parser.add_argument("--allow-known-cap-failures", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     commands = [
         ("Python fixture suite", [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"]),

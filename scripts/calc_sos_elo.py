@@ -143,14 +143,6 @@ def build_schedules(
     return schedules
 
 
-def _parse_decimal_comma(val: str) -> float:
-    if val is None:
-        raise ValueError("Missing numeric value")
-    s = str(val).strip().replace(" ", "")
-    s = s.replace(",", ".")
-    return float(s)
-
-
 def compute_sos_elo(
     schedules: Dict[str, Dict[str, Any]],
     elo_map: Dict[str, float],

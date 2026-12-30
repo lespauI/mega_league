@@ -44,14 +44,6 @@ def _completed(game: dict[str, Any]) -> bool:
     return str(game.get("status", "")).strip() in COMPLETED_STATUSES
 
 
-def _side_score(game: dict[str, Any], team: str) -> int:
-    if team == game["homeTeam"]:
-        return int(game["homeScore"])
-    if team == game["awayTeam"]:
-        return int(game["awayScore"])
-    raise ValueError(f"{team!r} is not a participant in game {game.get('id', '?')}")
-
-
 def _record(home_score: int, away_score: int, *, home: bool) -> tuple[int, int, int]:
     own, other = (home_score, away_score) if home else (away_score, home_score)
     if own > other:

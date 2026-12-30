@@ -73,7 +73,7 @@ python3 scripts/generate_index.py
 
 ## Verifiers
 
-Run `python3 scripts/check.py` for the Python/Node suite; `--build`, `--site`, and `--browser` add staged-build, assembled-publication, and current-cycle browser checks. The recommended active gate is `python3 scripts/check.py --build --site`. `--allow-known-cap-failures` is deprecated and has no effect; retired cap-tool tests are excluded.
+Run `python3 scripts/check.py` for the Python/Node suite; `--build`, `--site`, and `--browser` add staged-build, assembled-publication, and current-cycle browser checks. The recommended active gate is `python3 scripts/check.py --build --site`. Retired cap-tool tests are excluded.
 
 `python3 scripts/verify_site.py [--root PATH]` is a read-only assembled-site gate. It checks active snapshot hashes, enabled pages and their data requirements, local assets, and nested JS module imports.
 
