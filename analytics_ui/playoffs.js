@@ -46,7 +46,10 @@
     const schedule=MEGA.schedules[team].schedule;
     const scores=new Map(MEGA.allplay.rows.filter(g=>g.team===team&&Number.isFinite(g.teamScore)&&Number.isFinite(g.opponentScore))
       .map(g=>[g.weekIndex,' · '+g.teamScore+'–'+g.opponentScore+(g.forceWin?' FW':'')]));
-    const bye=schedule.length===17?Array.from({length:18},(_,i)=>i).find(i=>!schedule.some(g=>g.weekIndex===i)):undefined;
+    // SoS excludes force wins, but they still occupy a week on the calendar.
+    const occupied=new Set(schedule.map(g=>g.weekIndex));
+    for(const g of MEGA.allplay.rows)if(g.team===team && g.forceWin)occupied.add(g.weekIndex);
+    const bye=occupied.size===17?Array.from({length:18},(_,i)=>i).find(i=>!occupied.has(i)):undefined;
     const maxElo=Math.max(...schedule.map(g=>g.oppElo));
     const scenarios=t.recordScenarios.filter(x=>x.reliable).sort((a,b)=>b.sampleSize-a.sampleSize).slice(0,6);
     main.innerHTML=`<div class="jump"><a href="#odds">Цена матча</a>${games.length?'<a href="#leverage">Шансы на плей-офф</a>':''}<a href="#rooting">За кого болеть</a><a href="#conference">Сценарии</a><a href="#schedule">Календарь</a><a href="#picks">Первый пик</a></div><section id="odds">
@@ -54,7 +57,7 @@
       ${facts([['Победа в дивизионе',num(s.division_win_probability)+'%'],['Выход сразу в дивизионный раунд',num(s.bye_probability)+'%'],['Осталось игр',s.remaining_games],['Оставшийся SoS',num(s.remaining_sos,3)]])}
       <div class="intro sheet"><div><h2>Цена матча</h2><p>Неделя ${r.weekIndex+1} · как исход меняет шансы ${MegaUI.teamLink(team)}</p></div>
       ${games.length?select('game','Игра',choices,chosen?.id??''):''}</div>
-      ${ownGame?'':`<p>На этой неделе у ${team} нет оставшихся матчей. ${next?`<a href="${MegaUI.route('scout',team)}">Следующий соперник — ${next.opponent}, неделя ${next.weekIndex+1} →</a>`:''}</p>`}
+      ${ownGame?'':`<p>У ${team} на неделе ${r.weekIndex+1} ${bye===r.weekIndex?'bye':'нет оставшихся матчей'}. ${next?`<a href="${MegaUI.route('scout',team)}">Следующий соперник — ${next.opponent}, неделя ${next.weekIndex+1} →</a>`:''}</p>`}
       ${chosen?`<div class="pair"><div>${logo(chosen.home)}<h3>${chosen.home}</h3></div><strong>VS</strong><div>${logo(chosen.away)}<h3>${chosen.away}</h3></div></div>
       ${impact(chosen)}`:games.length?'Выберите игру, чтобы увидеть её влияние на шансы '+team+'.':'Нет матчей для расчёта'}
       <div class="note">База модели · ${pct(t.playoffProbability)} по ${textNum(t.sampleSize)} симуляциям. Порог для исхода · ${r.simulation.minimumReliableSamples}. ${link('rooting','Все расчёты и погрешность')}</div></section>
