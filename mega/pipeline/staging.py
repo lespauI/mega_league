@@ -70,7 +70,7 @@ def create_staging_workspace(repository_root: Path) -> tuple[Path, Path, dict[st
     def ignore(directory: str, names: list[str]) -> set[str]:
         return {
             name for name in names
-            if name in excluded or name.startswith((".mega-build-", ".mega-import-", ".performance-api-"))
+            if name in excluded or name.startswith((".mega-build-", ".mega-import-", ".mega-rollback-", ".performance-api-"))
         }
 
     shutil.copytree(repository_root, workspace, ignore=ignore)

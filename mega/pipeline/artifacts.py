@@ -144,6 +144,18 @@ def task_output_paths(task_id: str, display_season: int, *, has_regular_season_r
     return tuple(path.format(season=display_season) for path in paths)
 
 
+def task_regenerates_path(relative: str, task_ids: list[str], display_season: int) -> bool:
+    path = Path(relative).as_posix()
+    for task_id in task_ids:
+        if path in task_output_paths(task_id, display_season):
+            return True
+        if task_id == "weekly" and path.startswith("docs/weekly/"):
+            return True
+        if task_id == "roster_rankings" and path.startswith("output/team_rosters/"):
+            return True
+    return False
+
+
 def is_owned_artifact(relative: str | Path) -> bool:
     """Return true only for paths in the explicit generated artifact registry."""
     rel = Path(relative).as_posix()

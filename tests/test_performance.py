@@ -6,6 +6,7 @@ import tempfile
 import unittest
 
 from mega.inputs.performance import analytics_path
+from mega.pipeline.publication import publish_staged_changes
 from mega.inputs.games import flag, is_force_win
 from mega.stats.performance import (
     COUNTS, MAXIMA, aggregate, build_performance, digest, load_evidence,
@@ -77,6 +78,29 @@ class PerformanceTests(unittest.TestCase):
         (source / 'manifest.json').write_text(json.dumps(manifest))
         return source
 
+    def test_publication_refreshes_and_verifies_private_cache(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            stage = root / "stage"
+            self.fixture(stage)
+            performance = build_performance(stage)
+            manifest = "output/performance/manifest.json"
+            build = {"schemaVersion": 2, "complete": True, "artifacts": {manifest: digest(stage / manifest)}}
+            for path in ("output/build_manifest.json", "docs/data/build_manifest.json"):
+                (stage / path).parent.mkdir(parents=True, exist_ok=True)
+                (stage / path).write_text(json.dumps(build))
+            cache = ".cache/performance/inputs/MEGA_teams.csv"
+            (root / cache).parent.mkdir(parents=True)
+            (root / cache).write_text("stale")
+            publish_staged_changes(stage, root, root / "tmp", "full")
+            for path, expected in performance["outputHashes"].items():
+                if path.startswith(".cache/"):
+                    self.assertEqual(digest(root / path), expected)
+            (stage / cache).write_text("damaged")
+            with self.assertRaisesRegex(ValueError, "Stale staged"):
+                publish_staged_changes(stage, root, root / "tmp", "full")
+            self.assertEqual(digest(root / cache), performance["outputHashes"][cache])
+
     def test_full_rebuild_excludes_both_sides_and_preserves_official_bytes(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -133,7 +157,7 @@ class PerformanceTests(unittest.TestCase):
             self.assertFalse((root / 'output/performance/manifest.json').exists())
 
     def test_routing_rejects_stale_raw_and_changed_adjusted_files(self):
-        for damage in ('raw', 'adjusted', 'policy'):
+        for damage in ('raw', 'adjusted', 'missing', 'policy'):
             with self.subTest(damage=damage), tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary)
                 self.fixture(root)
@@ -144,8 +168,12 @@ class PerformanceTests(unittest.TestCase):
                     p = root / 'spec/performance_policy.json'
                 else:
                     p = root / '.cache/performance/inputs/MEGA_passing.csv'
-                p.write_text(p.read_text() + '\n')
-                with self.assertRaises(ValueError):
+                if damage == 'missing':
+                    p.unlink()
+                else:
+                    p.write_text(p.read_text() + '\n')
+                message = 'build_performance.py' if damage in ('adjusted', 'missing') else 'stale|changed'
+                with self.assertRaisesRegex(ValueError, message):
                     analytics_path(root / 'MEGA_passing.csv')
 
     def test_duplicate_stat_identity_requires_history_and_preserves_original_team(self):

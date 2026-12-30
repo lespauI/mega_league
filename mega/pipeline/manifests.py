@@ -8,7 +8,7 @@ from pathlib import Path
 
 from mega.inputs.cycle import CycleContext
 
-from .artifacts import BROWSER_DATA, EARLY_BROWSER_DATA, is_owned_artifact, task_output_paths
+from .artifacts import BROWSER_DATA, EARLY_BROWSER_DATA, is_owned_artifact, task_regenerates_path
 from .staging import normalize_owned_text_artifacts, protected_hashes, sha256_file
 
 
@@ -119,18 +119,6 @@ def _read_build_manifest(root: Path) -> dict | None:
     return value if isinstance(value, dict) else None
 
 
-def _task_regenerates_path(relative: str, task_ids: list[str], display_season: int) -> bool:
-    path = Path(relative).as_posix()
-    for task_id in task_ids:
-        if path in task_output_paths(task_id, display_season):
-            return True
-        if task_id == "weekly" and path.startswith("docs/weekly/"):
-            return True
-        if task_id == "roster_rankings" and path.startswith("output/team_rosters/"):
-            return True
-    return False
-
-
 def write_build_manifest(
     workspace: Path,
     repository_root: Path,
@@ -164,7 +152,7 @@ def write_build_manifest(
             path = workspace / relative
             if path.is_file() and sha256_file(path) == digest:
                 artifacts[relative] = digest
-            elif not _task_regenerates_path(relative, task_ids, context.display_season):
+            elif not task_regenerates_path(relative, task_ids, context.display_season):
                 raise ValueError(f"Subset build lost a required same-snapshot artifact: {relative}")
 
     # Verify carried-forward files against their previous raw hashes first,
@@ -174,13 +162,14 @@ def write_build_manifest(
     normalize_owned_text_artifacts(workspace)
 
     output_root = workspace / "output"
+    protected = protected_hashes(workspace)
     for path in output_root.rglob("*"):
         if not path.is_file():
             continue
         relative = path.relative_to(workspace).as_posix()
         if relative == "output/build_manifest.json":
             continue
-        if relative in protected_hashes(workspace):
+        if relative in protected:
             continue
         if not is_owned_artifact(relative):
             raise ValueError(f"Staged build produced an artifact without an owner: {relative}")

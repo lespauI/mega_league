@@ -23,6 +23,7 @@ from .artifacts import (
     clear_owned_artifacts,
     is_owned_artifact,
     task_output_paths,
+    task_regenerates_path,
 )
 from .manifests import _read_build_manifest, performance_identity, validate_browser_data, write_build_manifest
 from .publication import publish_staged_changes
@@ -99,18 +100,6 @@ def validate_task_result(result: ScriptResult, workspace: Path, task_id: str, di
         result.returncode,
         error="producer did not create required outputs: " + ", ".join(missing),
     )
-
-
-def task_regenerates_path(relative: str, task_ids: list[str], display_season: int) -> bool:
-    path = Path(relative).as_posix()
-    for task_id in task_ids:
-        if path in task_output_paths(task_id, display_season):
-            return True
-        if task_id == "weekly" and path.startswith("docs/weekly/"):
-            return True
-        if task_id == "roster_rankings" and path.startswith("output/team_rosters/"):
-            return True
-    return False
 
 
 def task_arguments(task_id: str, season_index: int, context: CycleContext) -> list[str]:

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 import csv
-import math
 import os
 from collections import defaultdict
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from mega.inputs.performance import analytics_path, excluded_game
+from mega.inputs.cycle import CycleContext
+from mega.inputs.performance import analytics_path
+from scripts.calc_sos_by_rankings import read_games_split
 
 
 def read_teams(teams_csv_path):
@@ -55,29 +56,6 @@ def read_teams(teams_csv_path):
                 "win_pct": win_pct_val,
             }
     return teams
-
-
-def read_games_split(games_csv_path):
-    remaining = []
-    past = []
-    with open(games_csv_path, newline="", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            status = (row.get("status") or "").strip()
-            home = (row.get("homeTeam") or "").strip()
-            away = (row.get("awayTeam") or "").strip()
-            if not home or not away:
-                continue
-            if excluded_game(row):
-                continue
-            if status == "1":
-                remaining.append((home, away))
-            elif status in {"2", "3", "4"}:  # treat these as completed games
-                past.append((home, away))
-            else:
-                # ignore blanks or unknown statuses
-                pass
-    return remaining, past
 
 
 def compute_sos(teams, remaining_games, past_games):
@@ -177,8 +155,9 @@ def main():
     games_csv = os.path.join(base_dir, "MEGA_games.csv")
     output_csv = os.path.join(base_dir, "output", "remaining_sos_by_conference.csv")
 
+    cycle = CycleContext.from_file(Path(base_dir) / "docs/data/import_metadata.json")
     teams = read_teams(teams_csv)
-    remaining_games, past_games = read_games_split(games_csv)
+    remaining_games, past_games = read_games_split(games_csv, cycle.csv_season_index)
     results = compute_sos(teams, remaining_games, past_games)
     write_output(results, output_csv)
 

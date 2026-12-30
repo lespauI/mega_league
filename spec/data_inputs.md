@@ -27,6 +27,9 @@ MEGA_games.csv (required columns)
 
 NeonSportz uses `stageIndex=1` for regular-season and playoff games. Regular-season
 calculations use `weekIndex` 0–17. Wild Card starts at `weekIndex=18`.
+Within the selected regular season, each `id` and each `gameId` must be unique.
+The two teams must be distinct. Completed, non-superseded games require
+nonnegative integer scores. A Force Win flag must identify the winning side.
 
 Before the first completed regular-season game, the NeonSportz Stats ZIP may
 contain no CSVs. The importer accepts it only alongside a Basic Info export with

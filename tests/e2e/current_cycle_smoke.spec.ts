@@ -53,10 +53,15 @@ test.describe('Current-cycle publication', () => {
     await expect(strength).toHaveText(history.relative);
   });
 
-  test('weekly playoff chart anchors logos and outcomes to the same probability scale', async ({ page }) => {
+  test('weekly navigation opens the playoff chart', async ({ page }) => {
     await page.goto('/index.html');
     const active = await page.evaluate(() => (window as any).MEGA?.rooting.games.length);
-    test.skip(!active || !await page.locator('#issue').count(), 'No upcoming games or completed issue');
+    test.skip(!active, 'No upcoming games');
+    if (new URL(page.url()).pathname.endsWith('/newyear.html')) {
+      await page.goto('/index.html#leverage');
+      await expect(page).toHaveURL(/playoffs\.html.*#leverage$/);
+      return;
+    }
     await expect(page.locator('#leverage')).toHaveCount(0);
     const featured = await page.evaluate(() => !!(window as any).MEGA.watch);
     await expect(page.locator('.swing-row')).toHaveCount(featured ? 2 : 0);
@@ -66,6 +71,13 @@ test.describe('Current-cycle publication', () => {
       await page.goto('/docs/weekly/playoffs.html#leverage');
     }
     await expect(page).toHaveURL(/playoffs\.html.*#leverage$/);
+  });
+
+  test('weekly playoff chart anchors logos and outcomes to the same probability scale', async ({ page, request }) => {
+    const meta = await (await request.get('/docs/data/import_metadata.json')).json();
+    test.skip(!meta.completedThroughWeek, 'Weekly is published once games are played');
+    await page.goto('/docs/weekly/playoffs.html?team=CHI#leverage');
+    test.skip(!await page.evaluate(() => (window as any).MEGA.rooting.games.length), 'No upcoming games');
     await expect(page.locator('.rail a[href="#leverage"]')).toHaveAttribute('aria-current', 'location');
     const chart = page.locator('#leverage');
     await expect(chart.locator('.swing-row')).toHaveCount(32);
@@ -76,7 +88,7 @@ test.describe('Current-cycle publication', () => {
         const {rooting, teams, playoffProbabilities} = (window as any).MEGA;
         return rooting.teams.flatMap(({team, playoffProbability}: any) => {
           const code = teams.find((t: any) => t.names[0] === team).code;
-          const row = figure.querySelector<HTMLAnchorElement>(`a[href*="?team=${code}&"]`)!;
+          const row = figure.querySelector<HTMLAnchorElement>(`a.swing-row[href*="?team=${code}"]`)!;
           const bounds = row.getBoundingClientRect();
           const logo = row.querySelector('img')!.getBoundingClientRect();
           const x = (logo.left + logo.width / 2 - bounds.left) / bounds.width;

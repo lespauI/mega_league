@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 from pathlib import Path
@@ -9,6 +10,7 @@ from typing import Callable
 
 from .artifacts import is_owned_artifact, task_output_paths
 from .manifests import BUILD_MANIFEST_SCHEMA_VERSION, _read_build_manifest
+from .rollback import file_rollback
 from .staging import sha256_file
 
 
@@ -65,24 +67,25 @@ def publish_staged_changes(
     if (workspace / "index.html").is_file():
         candidates.add(Path("index.html"))
 
-    backups: dict[Path, Path | None] = {}
-    replaced: list[Path] = []
+    # Standalone readers verify the private CSVs against the public manifest.
+    performance = Path("output/performance/manifest.json")
+    if performance in candidates:
+        hashes = json.loads((workspace / performance).read_text())["outputHashes"]
+        for name in ("teams", "rankings", "passing", "rushing", "receiving", "defense", "kicking", "punting"):
+            path = Path(f".cache/performance/inputs/MEGA_{name}.csv")
+            if sha256_file(workspace / path) != hashes.get(path.as_posix()):
+                raise ValueError(f"Stale staged performance input: {path}")
+            candidates.add(path)
+
     replace = replace_func or os.replace
-    try:
+    with file_rollback(repository_root) as backup:
         for index, relative in enumerate(sorted(candidates | obsolete, key=lambda item: item.as_posix())):
             if "archive" in relative.parts or relative.is_absolute() or ".." in relative.parts:
                 raise ValueError(f"Refusing to publish a protected path: {relative}")
             target = repository_root / relative
-            if target.exists():
-                backup = temporary_root / "backup" / str(index)
-                backup.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(target, backup)
-                backups[target] = backup
-            else:
-                backups[target] = None
+            backup(target)
             if relative in obsolete:
                 target.unlink(missing_ok=True)
-                replaced.append(target)
                 continue
             source = workspace / relative
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -90,17 +93,5 @@ def publish_staged_changes(
             staged_copy.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, staged_copy)
             replace(staged_copy, target)
-            replaced.append(target)
-    except Exception:
-        for target in reversed(replaced):
-            backup = backups[target]
-            if backup is None:
-                target.unlink(missing_ok=True)
-            else:
-                rollback = temporary_root / "rollback" / str(len(replaced))
-                rollback.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(backup, rollback)
-                replace(rollback, target)
-        raise
     published = candidates | obsolete
     return [path.as_posix() for path in sorted(published, key=lambda item: item.as_posix())]

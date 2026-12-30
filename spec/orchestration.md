@@ -46,3 +46,10 @@ Only registry-owned files can be published or removed. On a publication error, a
 Keep publication manifests and required generated files together in Git for the current repository-root hosting setup. External deployment, changing hosting configuration, and Git publication require their own authorization.
 
 The Roster Cap Tool and Depth Chart are retired from the active publication. Their source snapshot is `archive/madden-27/roster-tools-2026-12-19/source.zip`; roster rankings and charts remain active.
+
+## Recovery after an interrupted write
+
+CSV activation and staged publication roll back file changes on errors and Ctrl+C.
+If a restore fails, the error lists the affected paths and the recovery directory.
+Keep that `.mega-rollback-*` directory until the original files have been restored
+to the matching relative paths. Recheck the snapshot before rebuilding.

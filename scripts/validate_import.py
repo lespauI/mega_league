@@ -30,7 +30,8 @@ except ImportError:  # package imports used by unit tests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import normalize_team_name  # noqa: E402
-from mega.inputs.games import apply_force_win_corrections, flag, is_regular_season_week  # noqa: E402
+from mega.pipeline.rollback import file_rollback
+from mega.inputs.games import COMPLETED_STATUSES, apply_force_win_corrections, flag, is_regular_season_week  # noqa: E402
 from cycle_context import CycleContext, HASH_CONTRACT_VERSION, canonical_input_sha256  # noqa: E402
 
 
@@ -200,6 +201,7 @@ def validate_snapshot(
                       if row.get("seasonIndex", "").strip() == str(season_index)
                       and row.get("stageIndex", "").strip() == "1"]
     ids: set[str] = set()
+    neon_ids: set[str] = set()
     max_completed_display_week = 0
     scheduled_display_weeks: list[int] = []
     for row in selected_games:
@@ -209,7 +211,10 @@ def validate_snapshot(
             raise ValueError(f"Game {row['id']} has invalid weekIndex") from exc
         if not is_regular_season_week(week_index):
             continue
-        _required(row.get('id', ''), 'NeonSportz game id')
+        neon_id = _required(row.get("id", ""), "NeonSportz game id")
+        if neon_id in neon_ids:
+            raise ValueError(f"Duplicate NeonSportz game id: {neon_id}")
+        neon_ids.add(neon_id)
         for field in ('home_fw', 'away_fw', 'is_superseded'):
             try:
                 flag(row[field])
@@ -219,17 +224,26 @@ def validate_snapshot(
         if game_id in ids:
             raise ValueError(f"Duplicate gameId in target regular season: {game_id}")
         ids.add(game_id)
+        participants = set()
         for field in ("homeTeam", "awayTeam"):
             key = normalize_team_name(normalize_team_display(row.get(field, "")))
             if key not in teams_by_key:
                 raise ValueError(f"Game {game_id} has unknown {field} team {row.get(field)!r}")
-        try:
-            status = int(row.get("status", ""))
-        except (TypeError, ValueError) as exc:
-            raise ValueError(f"Game {game_id} has invalid status") from exc
-        if flag(row['is_superseded']):
+            participants.add(key)
+        if len(participants) != 2:
+            raise ValueError(f"Game {game_id} has identical teams")
+        status = row["status"]
+        if status != "1" and status not in COMPLETED_STATUSES:
+            raise ValueError(f"Game {game_id} has invalid status: {status!r}")
+        if flag(row["is_superseded"]):
             continue
-        if status in (2, 3, 4):
+        if status in COMPLETED_STATUSES:
+            for field in ("homeScore", "awayScore"):
+                if not row[field].isascii() or not row[field].isdigit():
+                    raise ValueError(f"Game {game_id} has invalid {field}")
+            margin = int(row["homeScore"]) - int(row["awayScore"])
+            if (flag(row["home_fw"]) and margin <= 0) or (flag(row["away_fw"]) and margin >= 0):
+                raise ValueError(f"Game {game_id} has conflicting Force Win flags")
             max_completed_display_week = max(max_completed_display_week, week_index + 1)
         else:
             scheduled_display_weeks.append(week_index + 1)
@@ -370,8 +384,6 @@ def activate_snapshot(root: Path, working: dict[str, bytes], metadata: dict[str,
         targets[root / name] = None
     targets[root / metadata_path] = (json.dumps(metadata, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
     staged = Path(tempfile.mkdtemp(prefix=".mega-import-", dir=root))
-    backups: dict[Path, Path | None] = {}
-    replaced: list[Path] = []
     try:
         staged_targets = {}
         for index, (target, content) in enumerate(targets.items()):
@@ -380,28 +392,14 @@ def activate_snapshot(root: Path, working: dict[str, bytes], metadata: dict[str,
             if content is not None:
                 staged_path.write_bytes(content)
                 staged_targets[target] = staged_path
-            if target.exists():
-                backup = staged / "backup" / str(index)
-                backup.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(target, backup)
-                backups[target] = backup
-            else:
-                backups[target] = None
-        for target in targets:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            if target in staged_targets:
-                os.replace(staged_targets[target], target)
-            else:
-                target.unlink(missing_ok=True)
-            replaced.append(target)
-    except Exception:
-        for target in reversed(replaced):
-            backup = backups[target]
-            if backup is None:
-                target.unlink(missing_ok=True)
-            else:
-                os.replace(backup, target)
-        raise
+        with file_rollback(root) as backup:
+            for target in targets:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                backup(target)
+                if target in staged_targets:
+                    os.replace(staged_targets[target], target)
+                else:
+                    target.unlink(missing_ok=True)
     finally:
         shutil.rmtree(staged, ignore_errors=True)
 

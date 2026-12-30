@@ -92,7 +92,7 @@ The fetch command seals hashes and runs the full performance reconciliation befo
 installing evidence. The regular pipeline rebuilds from that evidence offline;
 network acquisition is never an implicit build dependency. For offline validation without publication use
 `python3 scripts/run_all.py --validate-only`. To rebuild just the local performance files,
-pass the active CSV `seasonIndex` explicitly to `scripts/build_performance.py --season-index N`. The manual
+run `python3 scripts/build_performance.py`. It reads the validated import by default and accepts an explicit CSV `--season-index N`. The manual
 `seal_performance_evidence.py` compatibility helper performs offline validation
 and rebinding; it fails if new API data is required.
 
@@ -130,7 +130,7 @@ records, including both sides of the Skattebo/Achane trade.
 `performance` is the first pipeline task. `mega/stats/performance.py` rebuilds the
 six positional-stat CSVs, team performance records and weekly performance rankings
 under `.cache/performance/inputs/`. These internal files are recreated in every
-clean staged build. The existing aggregation formulas consume them through
+clean staged build. Publication installs the verified local cache alongside the matching manifest. Validation-only builds leave the local cache untouched. The existing aggregation formulas consume them through
 `mega/inputs/performance.py`, which checks input/policy/evidence/cache hashes.
 Official-result readers continue to use the raw CSVs. Legacy trade scaling is
 bypassed for already reconciled performance inputs.

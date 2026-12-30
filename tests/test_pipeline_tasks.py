@@ -6,6 +6,9 @@ from pathlib import Path
 import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
+
+from mega.pipeline.rollback import file_rollback
 
 from scripts.cycle_context import CycleContext
 from scripts.pipeline_tasks import (
@@ -238,6 +241,18 @@ class PipelineStagingTests(unittest.TestCase):
                 import shutil
                 shutil.rmtree(temporary_root, ignore_errors=True)
 
+    def test_failed_restore_keeps_recoverable_backup(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            target = root / "MEGA_teams.csv"
+            target.write_bytes(b"original")
+            with self.assertRaisesRegex(OSError, "Recovery directory"), patch("os.replace", side_effect=OSError("busy")):
+                with file_rollback(root) as backup:
+                    backup(target)
+                    target.write_bytes(b"new")
+                    raise KeyboardInterrupt
+            self.assertEqual(next(root.glob(".mega-rollback-*/MEGA_teams.csv")).read_bytes(), b"original")
+
     def test_injected_publish_failure_rolls_back_prior_replacements(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp) / "repo"
@@ -265,18 +280,17 @@ class PipelineStagingTests(unittest.TestCase):
             import os
             real_replace = os.replace
 
-            def fail_on_second_publish(source, target):
-                source_path = Path(source)
-                target_path = Path(target)
-                if target_path == root / "output" / "team_aggregated_stats.csv" and "publish" in source_path.parts:
-                    raise OSError("injected replace failure")
-                return real_replace(source, target)
+            for failure in (OSError, KeyboardInterrupt):
+                def fail_on_second_publish(source, target):
+                    real_replace(source, target)
+                    if target.name == "team_aggregated_stats.csv":
+                        raise failure("injected replace failure")
 
-            with self.assertRaisesRegex(OSError, "injected"):
-                publish_staged_changes(workspace, root, temporary_root, "full", replace_func=fail_on_second_publish)
-
-            self.assertEqual((root / "output" / "player_team_stints.csv").read_text(encoding="utf-8"), "old A")
-            self.assertEqual((root / "output" / "team_aggregated_stats.csv").read_text(encoding="utf-8"), "old Z")
+                with self.subTest(failure=failure), self.assertRaisesRegex(failure, "injected"):
+                    publish_staged_changes(workspace, root, temporary_root, "full", replace_func=fail_on_second_publish)
+                self.assertEqual((root / "output/player_team_stints.csv").read_text(), "old A")
+                self.assertEqual((root / "output/team_aggregated_stats.csv").read_text(), "old Z")
+                self.assertFalse((root / "output/build_manifest.json").exists())
 
 
 if __name__ == "__main__":
