@@ -12,17 +12,17 @@
     "unavailableMetrics": "blank_with_reason"
   },
   "policyHash": "d057a0c6dd3bdb0fd17c3f2bb9c148231c466c110a5b11e86b7afd0d933c4213",
-  "evidenceManifestHash": "cf89178ae7b0e23cbecba53fbeaeaaf2d589192a93eed07bcafdc2de380ff708",
+  "evidenceManifestHash": "ef155a1537ac2a7fcf53a87a3b3897c399242970581ea2e88031de0769a4496f",
   "inputHashes": {
-    "MEGA_games.csv": "9e1c507bb27e8759ba0ec3737d5f9b35eba5f826bafbd3beac69b890e67601c3",
-    "MEGA_teams.csv": "6c17b0ef08480a6fd7f4129dd22f314ac0263201bda03aeccda399d73eb12059",
-    "MEGA_passing.csv": "ada4c25d63307aab225e04707d866048581f806900db69152d00183289604ed6",
-    "MEGA_rushing.csv": "58fba2d76e792d60542c874640be7925231c6d709176e260baa6f02406917038",
-    "MEGA_receiving.csv": "c9c699d038d006b6cf79e4220924870af1ec16e0c6dfd8267b2faf061f282b8d",
-    "MEGA_defense.csv": "cf13e8d90eed9fff6378dfffb08c6305e1fa93537e6f5c67fa3e5780480e94fc",
-    "MEGA_kicking.csv": "7306b62f24012ebf0f55cf634df8a8f45f8df31e540cca3eb86dae12dc58b9d4",
-    "MEGA_punting.csv": "be7377f566e02cffc9b2522c610f9d66dbf4daffeeef26b43302ec89ecc6e7fc",
-    "docs/data/import_metadata.json": "1048a1e9fb57ac8c5179222de675c6dc5ec2d2c9cc4e2c59c6d5b29488ae0770"
+    "MEGA_games.csv": "64a6f3694348679ffb881803ebc5ac5a0681ab30f5f8e5be38f0c96f73a60dbc",
+    "MEGA_teams.csv": "2eebe315fd642151ced2da5f15af43e546b5c6ad5e5c721d68285a43abd5c50d",
+    "MEGA_passing.csv": "c48fabf6407c2f9cb5b4c5bf1d889b93daf554c7898440f4185e2461792221b7",
+    "MEGA_rushing.csv": "d0fed84c1bebf5ec313cd5d3eabb88d182e96301daaadd85fec6d702b6569726",
+    "MEGA_receiving.csv": "3e95769cf70f7dede576a11049bd2541f85fe8c7f76872b554e3db94151f2e99",
+    "MEGA_defense.csv": "79ce1e7447a8256517b984507eac80244d645c32dc4c36705ccca53e6992b925",
+    "MEGA_kicking.csv": "a3cedc6b5ef08da9ee08f5c285e4a582f8af27585e6b22fae7add67713165e32",
+    "MEGA_punting.csv": "1bb2ee0e84a03b158d516100edb249a75522cd9682b1f1715528a45238c8553d",
+    "docs/data/import_metadata.json": "f2b73b3d37f76f8f3d66fbba3b2cedc402c0a66d83711e9b1b3808e8fb86f9e2"
   },
   "evidenceHashes": {
     "games/45554571.json": "cc53eed280497944d021fa68f929354edfa8cd65e3b0eeb34140d60100b43db2",
@@ -119,9 +119,21 @@
     "games/45554662.json": "a8e304cbb6700d86ffc556e8eacacacca804b2cc47c26d2a09fd6ed1b17278cb",
     "games/45554663.json": "b453496d315207debf773e24ddc6d329d21e4a458dda116a6a869b5125c3edb0",
     "games/45554664.json": "bec504ad9702729bd0563af2015a19343d9dbfcb0632a6176d334862c860d698",
-    "histories/555223586.json": "5b0c673967d849cd22a8769b6c75c0cb9fb0325dd1c2678e847551fe51116bc9"
+    "games/45554665.json": "02eaf822591a2db62c539855503c29c58f38c1de18edf7fe8702074111eaf89c",
+    "games/45554666.json": "aff4d2fb92b9863670dfca7322bdbb0946d008a3324edf6dc6330d95d732db95",
+    "games/45554667.json": "9023432ad3a4e8aa22092abbd1afc9e85978046250ab888b5a32b4f1491f3d0d",
+    "games/45554668.json": "843039a7db360e69fbaeb1fb96544b5830cff17e2ff3fab96a27a5f0986a95d6",
+    "games/45554669.json": "b3043a1e05c81374284eb9f9ef1a85c8ee00c58cd24cfb487293cb6f00b438ca",
+    "games/45554670.json": "9614ff578bda663519a8f5a2f238c3b60494299f06aa64db46f994a806ac9f79",
+    "games/45554671.json": "c9cd0ee7cb7f27a2cafae4d897b35d58c95d405898d61117bde4d4235d2e04c8",
+    "games/45554672.json": "d1a9f3b077b27fd8b4a4481bf471b856b835ab9e9ecbc6428f8274362e1523ec",
+    "games/45554673.json": "f3fb9cad18a1b5fb2937761034afd7594c9d66f25b68698fbd6b2fbd47a41aa2",
+    "games/45554675.json": "0cb519df309d3e665d825b96dffc4b7eac24ed4515103e516d0369438402d7f0",
+    "games/45554676.json": "73a4afe3a0724c22549f235cdc594ee6475be5ab4f7b06e7be2adf630db3e5d3",
+    "games/45554677.json": "d106204283805a20d6a42f5034fd9fcb33d4a6740f0266fc038bc4f818111ea7",
+    "histories/555223586.json": "798092bcf76f54474630b0c8ec1c0198960f1747591610be0e1d45ca1ed3d158"
   },
-  "completedGames": 94,
+  "completedGames": 106,
   "excludedGames": 8,
   "tradeCorrections": [
     {
@@ -137,19 +149,19 @@
   "unavailableFields": [],
   "sourceReconciliationNotes": [
     {
-      "gameId": "45554581",
-      "team": "Ravens",
-      "comparison": "receiving_vs_player_passing",
-      "playerTotal": 172.0,
-      "referenceTotal": 178.0,
-      "treatment": "preserve_independently_reconciled_source_totals"
-    },
-    {
       "gameId": "45554580",
       "team": "Browns",
       "comparison": "receiving_vs_player_passing",
       "playerTotal": 216.0,
       "referenceTotal": 220.0,
+      "treatment": "preserve_independently_reconciled_source_totals"
+    },
+    {
+      "gameId": "45554581",
+      "team": "Ravens",
+      "comparison": "receiving_vs_player_passing",
+      "playerTotal": 172.0,
+      "referenceTotal": 178.0,
       "treatment": "preserve_independently_reconciled_source_totals"
     },
     {
@@ -169,11 +181,11 @@
       "treatment": "preserve_independently_reconciled_source_totals"
     },
     {
-      "gameId": "45554636",
-      "team": "Browns",
-      "comparison": "player_rushing_vs_team_rushing",
-      "playerTotal": 101.0,
-      "referenceTotal": 105.0,
+      "gameId": "45554635",
+      "team": "Saints",
+      "comparison": "receiving_vs_player_passing",
+      "playerTotal": 212.0,
+      "referenceTotal": 211.0,
       "treatment": "preserve_independently_reconciled_source_totals"
     },
     {
@@ -185,11 +197,11 @@
       "treatment": "preserve_independently_reconciled_source_totals"
     },
     {
-      "gameId": "45554635",
-      "team": "Saints",
-      "comparison": "receiving_vs_player_passing",
-      "playerTotal": 212.0,
-      "referenceTotal": 211.0,
+      "gameId": "45554636",
+      "team": "Browns",
+      "comparison": "player_rushing_vs_team_rushing",
+      "playerTotal": 101.0,
+      "referenceTotal": 105.0,
       "treatment": "preserve_independently_reconciled_source_totals"
     },
     {
@@ -199,18 +211,26 @@
       "playerTotal": 186.0,
       "referenceTotal": 188.0,
       "treatment": "preserve_independently_reconciled_source_totals"
+    },
+    {
+      "gameId": "45554666",
+      "team": "Jaguars",
+      "comparison": "receiving_vs_player_passing",
+      "playerTotal": 278.0,
+      "referenceTotal": 298.0,
+      "treatment": "preserve_independently_reconciled_source_totals"
     }
   ],
   "outputHashes": {
-    ".cache/performance/inputs/MEGA_defense.csv": "b25c40819765aecaf59be2cd8eb271808c958a5611aa386fde12bf2bb4604329",
-    ".cache/performance/inputs/MEGA_kicking.csv": "b2c90610466c674505743359b620ccb1c71a7676ff6b2884dafc3ec070a1c9e4",
-    ".cache/performance/inputs/MEGA_passing.csv": "a549cc5d3ee06738ab6e0a966fda46ce3dda0d2105d923e1961033cce82a0b75",
-    ".cache/performance/inputs/MEGA_punting.csv": "70ef286e927a12ea9ba050f3b06a313128b58d40cf259a2432eb3d5af9663dae",
-    ".cache/performance/inputs/MEGA_rankings.csv": "a99fc62f86166c699d4fa200d1f97e02969f0b6268264417b3af2e3574ae6cb4",
-    ".cache/performance/inputs/MEGA_receiving.csv": "879bc9639e59757ef6e4d77ad9c2074ec5767911a911f2ebdf4eafa7af42b9d8",
-    ".cache/performance/inputs/MEGA_rushing.csv": "be3234753ab6cc8aa38a827141b0a2919e9a1b0d45c50e46abce1b9492a88ca8",
-    ".cache/performance/inputs/MEGA_teams.csv": "43302b5cb39cda1c80f8981fe5deb09511697e64fc9e8852c8264f10abea5c6a",
-    "output/performance/games.csv": "58d8500799ade0750da6ecdbd82baa86ed9dc1d3cfd72ed1464b824720598c98",
-    "output/performance/teams.csv": "43302b5cb39cda1c80f8981fe5deb09511697e64fc9e8852c8264f10abea5c6a"
+    ".cache/performance/inputs/MEGA_defense.csv": "7321c68cc0ff4452b84005f7a2b3e13b175ec1f8c069fe539c17eb8af19cd5da",
+    ".cache/performance/inputs/MEGA_kicking.csv": "65a070c1d12c1ff023ddacbb96474f69e2b07fd5ed71128a10fd3dedb829d8c4",
+    ".cache/performance/inputs/MEGA_passing.csv": "b8e5d991dd62b2dd51cea0f6ded6af6cba0c49289a064451061ace807c4b7057",
+    ".cache/performance/inputs/MEGA_punting.csv": "1b76d50c5c914cb41c042e790c1c7f60ba17062a6c8d749a18747c796985d875",
+    ".cache/performance/inputs/MEGA_rankings.csv": "229e50b2ff0dd82e9e6cf1c529018654c9c2e907e3e8c61d242213ec335fe388",
+    ".cache/performance/inputs/MEGA_receiving.csv": "e99bcc3d551d3fd603735d20b4b5008c7d39ad58f29b892e4a8379783fcac369",
+    ".cache/performance/inputs/MEGA_rushing.csv": "23bca561fafb5b4538622a879dfa381a13e1302e04e2ac41eb2ea1e7d57782d0",
+    ".cache/performance/inputs/MEGA_teams.csv": "06047aec4f79cec4b0253275f0b0eeef6d464a4e11ff0cff318768f72e434418",
+    "output/performance/games.csv": "77c76f88210ea27a3f54603bc66b7c1aeaca5b25f24550d6bfabd3ca3a5cecd6",
+    "output/performance/teams.csv": "06047aec4f79cec4b0253275f0b0eeef6d464a4e11ff0cff318768f72e434418"
   }
 }

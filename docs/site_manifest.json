@@ -26,7 +26,7 @@
     {"path": "team_stats_correlations.html", "requiresRegularSeasonResults": true, "kind": "source", "requires": ["output/team_aggregated_stats.csv"], "requiresData": ["team_stats", "performance_provenance"], "section": "Анализ команд", "order": 5, "title": "Связи между показателями", "description": "Сравните пары показателей команд."},
     {"path": "team_stats_explorer.html", "requiresRegularSeasonResults": true, "kind": "source", "requires": ["output/team_aggregated_stats.csv"], "requiresData": ["team_stats", "performance_provenance"], "section": "Анализ команд", "order": 3, "title": "Статистика команд", "description": "Сравните результативность и эффективность с процентом побед."},
     {"path": "tools_guide.html", "kind": "source", "section": "Справка", "order": 1, "title": "Как читать отчёты", "description": "Где искать показатели и как их понимать."},
-    {"path": "trade_dashboard.html", "requiresRegularSeasonResults": true, "kind": "source", "requires": ["output/player_team_stints.csv", "output/traded_players_report.csv"], "requiresData": ["trades"], "section": "Составы и драфт", "order": 4, "title": "Игроки нескольких команд", "description": "Как распределились результаты игрока между командами."},
+    {"path": "trade_dashboard.html", "requiresRegularSeasonResults": true, "kind": "source", "requires": ["output/player_moves.json"], "requiresData": ["player_moves"], "section": "Составы и драфт", "order": 4, "title": "Переходы игроков", "description": "Трейды и подписания через FA за два сезона."},
     {"path": "nfl_playoff_tie.txt", "kind": "reference", "section": "Справка", "order": 2, "title": "Правила тай-брейка", "description": "Как определяют места при равном балансе."}
   ]
 }

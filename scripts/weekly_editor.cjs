@@ -220,7 +220,7 @@ function readerCopy(d,data,issues=registered().issues) {
   }
   assert(visuals.size>=3,'Нужны три разных вида графики');
   reviewStories(d,issues,rubrics.length);
-  return {season,week,snapshotId,lead,briefs,numbers,...(d.radio?{radio:d.radio}:{})};
+  return {season,week,snapshotId,teamMarks:true,lead,briefs,numbers,...(d.radio?{radio:d.radio}:{})};
 }
 
 function finalize(d,data,issues=registered().issues){
@@ -261,6 +261,43 @@ function pendingForce(data,{weekIndex,summary:s}){
     p.capturedGames>=s.completedGames && p.capturedGames<p.scheduledGames);
 }
 
+const home='<script defer src="../../analytics_ui/home.js"></script>';
+
+function renderSpecial(template,dir,name,base,src,draft){
+  const folder=path.join(root,'analytics_ui/specials/newyear-2026');
+  const read=file=>fs.readFileSync(path.join(folder,file),'utf8');
+  assert.deepEqual(draft,JSON.parse(read('issue.json')),'Проверь снимок спецвыпуска');
+  const page=template.replace('<base href="docs/weekly/">',`<base href="${base}">`)
+    .replace(/<title>.*?<\/title>/,()=>`<title>${base?'Черновик · ':''}${draft.title}</title>`)
+    .replace(/  <link rel="stylesheet" href="(.*?)">/g,'  <style>@import url("$1") layer(portal);</style>')
+    .replace(home,`<script defer src="../../analytics_ui/scorigami-26.js"></script>
+<script defer src="../../analytics_ui/scorigami.js"></script>
+<script defer src="${src}"></script>`)
+    .replace('</head>',()=>`<style>
+      @layer reset {
+        :where(#annual,#annual *:not(svg *)), #annual *::before, #annual *::after { all:revert }
+      }
+      @scope (#annual) {
+        ${fs.readFileSync(path.join(root,'analytics_ui/scorigami.css'),'utf8')}
+        ${read('issue.css')}
+      }
+    </style></head>`)
+    .replace(/<div class="strip" id="period"><\/div>\s*<main>.*?<\/main>/,()=>'<main id="annual">'+read('body.inc')+'</main>');
+  assert(page.includes('<main id="annual">'),'Изменился шаблон главной');
+  const file=path.join(dir,name+'.html');
+  fs.writeFileSync(path.join(dir,base?name+'.js':src),`(()=>{\nconst snapshot=${read('snapshot.json')};\n${read('issue.js')}\n})();`);
+  fs.writeFileSync(file,page);
+  console.log(file);
+  return file;
+}
+
+if(require.main===module){
+  const dir=path.join(root,'docs/weekly');
+  const draft=require('../analytics_ui/specials/newyear-2026/issue.json');
+  assert.equal(draft.snapshotId,'98174b9f3f29e383');
+  renderSpecial(fs.readFileSync(path.join(dir,'home.html'),'utf8'),dir,'newyear','','reports/newyear.js',draft);
+}
+
 function preview(data,draft,workspace=root){
   assert(['проба','выпуск'].includes(draft.mode),'Режим предпросмотра');
   const trial=draft.mode==='проба';
@@ -273,15 +310,20 @@ function preview(data,draft,workspace=root){
   assert.equal(draft.week,week);
   assert.equal(draft.played,trial?period.capturedGames:period.completedGames);
   assert.equal(draft.scheduled,period.scheduledGames);
-  const issue=readerCopy(draft,data);
   const dir=path.join(workspace,'.cache/weekly-editor',`s${season}-w${week}-${snapshotId}`);
   fs.mkdirSync(dir,{recursive:true});
   const base=path.relative(dir,path.join(workspace,'docs/weekly')).split(path.sep).join('/')+'/';
-  const name=trial?'trial':'preview';
+  const special=draft.special==='newyear-2026';
+  const name=special?'newyear-weekly':trial?'trial':'preview';
   const src=path.relative(path.join(workspace,'docs/weekly'),dir).split(path.sep).join('/')+'/'+name+'.js';
-  const home='<script defer src="../../analytics_ui/home.js"></script>';
+
   const template=fs.readFileSync(path.join(root,'index.html'),'utf8');
   assert(template.includes(home) && template.includes('<base href="docs/weekly/">'),'Проверь шаблон главной');
+  if(special){
+    assert(trial,'Для предпросмотра спецвыпуска нужен режим пробы');
+    return renderSpecial(template,dir,name,base,src,draft);
+  }
+  const issue=readerCopy(draft,data);
   const proof=trial && data.awards?.weeks.some(w=>pendingForce(data,w));
   const html=template.replace('<base href="docs/weekly/">',`<base href="${base}">`)
     .replace(home,`<script defer src="${src}"></script>`+(trial&&!proof?'':home))

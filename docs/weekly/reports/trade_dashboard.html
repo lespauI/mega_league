@@ -1,449 +1,138 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Обмены и игроки, сменившие команду</title>
-  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
-  <script src="../../../docs/shared/data.js"></script><script src="datasets.js"></script><script src="../../../analytics_ui/report-data.js"></script>
-  <link rel="stylesheet" href="../../../docs/shared/league.css">
-  <style>
-    :root {
-      --red: #ef4444;
-      --blue: #0ea5e9;
-      --grid: #e8eaed;
-      --axis: #9aa0a6;
-      --text: #222;
-    }
-    body {
-      margin: 16px;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
-      color: var(--text);
-      background: #f7f7f7;
-    }
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      background: #fff;
-      border: 1px solid #e5e5e5;
-      border-radius: 10px;
-      padding: 12px 16px 22px;
-      box-shadow: 0 1px 3px rgba(0,0,0,.06);
-    }
-    h1 { margin: 0 0 8px; font-size: 22px; }
-    .subtitle { color: #666; font-size: 13px; margin: 4px 0 12px; }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px 18px;
-      align-items: center;
-      margin: 8px 0 10px;
-      font-size: 13px;
-    }
-    .controls label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    select, input[type="text"] {
-      font-size: 13px;
-      padding: 4px 6px;
-      border-radius: 6px;
-      border: 1px solid #cbd5e1;
-    }
-    .info {
-      background: #f3f6fa;
-      border: 1px solid #e1e7ef;
-      border-radius: 8px;
-      padding: 10px 14px;
-      color: #243246;
-      font-size: 13px;
-      margin: 4px 0 10px;
-    }
-    .info strong { font-weight: 600; }
-    .panel {
-      margin: 12px 0 14px;
-      border: 1px solid #e5e5e5;
-      border-radius: 10px;
-      overflow: hidden;
-      background: #fff;
-    }
-    .panel > summary {
-      padding: 9px 14px;
-      background: #f5f7fa;
-      border-bottom: 1px solid #ebeff5;
-      font-weight: 600;
-      cursor: pointer;
-      user-select: none;
-      list-style: none;
-      font-size: 13px;
-    }
-    .panel[open] > summary { border-bottom-color: #e6eaf0; }
-    .panel-body { padding: 8px 12px 10px; font-size: 13px; }
-    .team-table, .stint-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 4px 0 2px;
-      font-size: 12px;
-    }
-    .team-table th, .team-table td,
-    .stint-table th, .stint-table td {
-      padding: 4px 6px;
-      border-bottom: 1px solid #e5e7eb;
-      text-align: right;
-      white-space: nowrap;
-    }
-    .team-table th:first-child,
-    .team-table td:first-child,
-    .stint-table th:first-child,
-    .stint-table td:first-child {
-      text-align: left;
-    }
-    .team-table thead tr,
-    .stint-table thead tr {
-      background: #f8fafc;
-    }
-    .team-table tbody tr:nth-child(even),
-    .stint-table tbody tr:nth-child(even) {
-      background: #f9fafb;
-    }
-    .pill {
-      display: inline-block;
-      padding: 1px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      background: #eef2ff;
-      color: #3730a3;
-      margin-left: 6px;
-    }
-    .pill.small { padding: 0 6px; font-size: 10px; }
-    .badge {
-      display: inline-block;
-      padding: 1px 6px;
-      border-radius: 999px;
-      font-size: 10px;
-      background: #fee2e2;
-      color: #b91c1c;
-      margin-left: 6px;
-    }
-    .badge.qb { background: #dcfce7; color: #166534; }
-    .metric-note {
-      color: #6b7280;
-      font-size: 11px;
-      margin-top: 4px;
-    }
-    .empty-state {
-      font-size: 13px;
-      color: #6b7280;
-      padding: 8px 0 4px;
-    }
-    .panel-body { overflow-x:auto }
-  </style>
-<script defer src="../../../analytics_ui/report-nav.js"></script><link rel="stylesheet" href="../../../analytics_ui/reports.css"></head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Трейды и FA · MEGA Weekly</title>
+<script src="../../../docs/shared/data.js"></script><script src="datasets.js"></script><script src="../../../analytics_ui/report-data.js"></script>
+<link rel="stylesheet" href="../../../docs/shared/league.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1400px;padding:20px;background:#f8f4e9;color:#1b1916;font:16px/1.45 Arial,sans-serif}
+h1{margin:0}
+form,.counts,.path,.club{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+form{margin:18px 0}
+form>*{flex:1;min-width:145px;padding:9px}
+.counts{gap:10px 24px;border-block:2px solid;padding:14px 0;font-weight:bold}
+.counts b{font:700 29px/1 Oswald,sans-serif;vertical-align:middle;margin-right:6px}
+summary,button,select{cursor:pointer}
+details{border-bottom:1px solid #c9c4b8}
+summary{padding:14px 0;font-weight:bold}
+summary:hover,.trade{color:#145e9e}
+.fa{color:#a72425}
+#players-root summary{display:grid;grid-template-columns:30% 1fr 18px;gap:12px;align-items:center}
+#players-root summary::after{content:'+';font-size:20px}
+#players-root details[open] summary::after{content:'−'}
+.name{overflow-wrap:anywhere}
+small,.hint{color:#655f55;font-weight:400;font-size:14px}
+.path{gap:8px;font-size:14px}
+.path time{min-width:54px;font-weight:400}
+.path strong{width:56px}
+.club{display:inline-flex;flex-wrap:nowrap;gap:4px}
+.club img{width:30px;height:30px;object-fit:contain}
+.scroll{overflow-x:auto;margin-bottom:12px}
+table{width:100%;font-size:14px;border-collapse:collapse;white-space:nowrap}
+td,th{padding:6px;text-align:right;border-top:1px solid #c9c4b8}
+td:first-child,th:first-child{text-align:left}
+#more{margin:18px auto;padding:10px 18px}
+@media(max-width:700px){
+ #players-root summary{grid-template-columns:1fr 14px;gap:5px}
+ #players-root summary::after{grid-column:2;grid-row:1}
+ .paths{grid-column:1/-1}
+ .path{font-size:12px;gap:5px}
+ .path time{min-width:40px}
+ .path strong{width:43px}
+ .counts{gap:12px;font-size:13px}
+ .counts b{display:block;font-size:24px}
+ form>*{min-width:120px;width:45%}
+ form{gap:6px}
+}
+</style>
 <body>
 
-  <div class="container">
-    <h1>Обмены и игроки, сменившие команду</h1>
-    <p class="subtitle">
-      Сравните статистику игрока в разных командах за один сезон.
-    </p>
-
-    <div class="controls">
-      <label>
-        Сезон
-        <select id="season-select"></select>
-      </label>
-      <label>
-        Поиск игрока
-        <input type="text" id="player-filter" placeholder="Например, Jackson или Mayfield" />
-      </label>
-      <span style="font-size:12px; color:#6b7280;">
-        В отчёт входят игроки со статистикой за несколько команд в выбранном сезоне.
-      </span>
-    </div>
-
-    <div class="info">
-      В первой таблице собрана статистика таких игроков по командам. В карточке игрока видно, сколько ярдов и TD он набрал за каждую команду.
-    </div>
-
-    <details class="panel" open>
-      <summary>Вклад игроков, сменивших команду</summary>
-      <div class="panel-body">
-        <div id="team-impact"></div>
-        <div class="metric-note">
-          Ярды в таблице — сумма ярдов на пасе, выносе и приёме за каждую команду. Доля показывает, какая часть ярдов всех игроков, сменивших команду в лиге, пришлась на эту команду.
-        </div>
-      </div>
-    </details>
-
-    <div id="players-root"></div>
-  </div>
-
-  <script>
-    function tryCsv(key) { return MegaData.loadCsv(key, text => d3.csvParse(text, d3.autoType)); }
-
-    function fmt0(x) { return d3.format('.0f')(x || 0); }
-    function fmt1(x) { return d3.format('.1f')(x || 0); }
-    function toPct1(x) { return d3.format('.1%')(x || 0); }
-
-    async function loadData() {
-      const traded = await tryCsv('trades');
-      return traded;
+<h1>Трейды и FA</h1>
+<p>Кто сменил команду за два сезона Madden 27? Нажмите на игрока, чтобы сравнить его статистику по клубам.</p>
+<form onsubmit="return false">
+<select id="period" aria-label="Период"><option value="">Все периоды</option><option value="s1">Сезон 1</option><option value="off">Межсезонье</option><option value="s2">Сезон 2</option></select>
+<select id="kind" aria-label="Тип перехода"><option value="">Смена клуба</option><option value="trade">Трейды</option><option value="fa">FA со сменой клуба</option><option value="sign">Все подписания FA</option></select>
+<select id="club" aria-label="Команда"><option value="">Все команды</option></select>
+<input type="search" id="search" placeholder="Игрок или позиция" aria-label="Игрок или позиция">
+</form>
+<div class="counts" aria-live="polite" id="counts">Загружаем переходы…</div>
+<details><summary>Как считаем переходы</summary>
+<p>Считаем игроков по ID, сделки с несколькими игроками — по каждому участнику. Трейд берём из Transactions NeonSportz. Для FA ищем клуб, который отпустил игрока перед подписанием. Возврат после игры за другой клуб — ещё один переход.</p>
+<p>«Все подписания FA» включает и возвраты в тот же клуб, и подписания без известного предыдущего клуба. Драфт и продления контракта исключены.</p>
+<p>Периоды по датам Neon. Межсезонье — с 29 ноября по 8 декабря 2026 года включительно. Статистика в таблицах — за обе регулярки без форсов, независимо от даты перехода. Матчи — число протоколов со статистикой игрока. Отсутствие записи не означает, что он не выходил на поле.</p></details>
+<details><summary>Вклад выбранных игроков по командам</summary><div id="impact"></div></details>
+<div id="players-root"></div>
+<button id="more" hidden>Ещё 30 игроков ↓</button>
+<script>
+const el=id=>document.getElementById(id)
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const logos=new URL('../weekly/teams/',document.querySelector('script[src$="shared/data.js"]').src)
+const sum=(a,b)=>a.reduce((s,r)=>s+(r[b]||0),0)
+const number=n=>n.toLocaleString('ru-RU')
+MegaData.loadJson('player_moves').then(({events,stats,positions,codes})=>{
+  const club=t=>t?'<span class="club"><img alt="" src="'+logos+codes[t].toLowerCase()+'.png">'+esc(t)+'</span>':'<small>нет данных</small>'
+  for(const name of Object.keys(codes).sort())el('club').add(new Option(name,name))
+  const moves=events.reverse().filter(e=>e.origin && e.origin!==e.team)
+  function path(e){
+    return '<span class="path"><time>'+e.date.slice(5).split('-').reverse().join('.')+'</time><strong class="'+e.kind+'">'+(e.kind==='fa'?'FA':'Трейд')+'</strong>'+club(e.origin)+' → '+club(e.team)+'</span>'
+  }
+  function table(rows,group){
+    if(!rows.length)return '<p class="hint">В протоколах регулярки нет индивидуальной статистики.</p>'
+    const groups=new Map()
+    for(const row of rows){
+      const key=group?row.team:row.season+row.team
+      if(!groups.has(key))groups.set(key,[])
+      groups.get(key).push(row)
     }
-
-    function buildTeamImpact(rows, holder) {
-      holder.html('');
-      if (!rows.length) {
-        holder.append('div').attr('class', 'empty-state')
-          .text('В этом сезоне нет игроков со статистикой за несколько команд.');
-        return;
-      }
-
-      const teamMap = new Map();
-      for (const r of rows) {
-        const key = r.team || '';
-        if (!key) continue;
-        let agg = teamMap.get(key);
-        if (!agg) {
-          agg = {
-            team: key,
-            team_abbrev: r.team_abbrev || '',
-            totalYds: 0,
-            passYds: 0,
-            rushYds: 0,
-            recYds: 0,
-            offTDs: 0,
-            players: new Set()
-          };
-          teamMap.set(key, agg);
-        }
-        const passYds = +r.passTotalYds || 0;
-        const rushYds = +r.rushTotalYds || 0;
-        const recYds = +r.recTotalYds || 0;
-        const offTDs = (+r.passTotalTDs || 0) + (+r.rushTotalTDs || 0) + (+r.recTotalTDs || 0);
-
-        agg.passYds += passYds;
-        agg.rushYds += rushYds;
-        agg.recYds += recYds;
-        agg.totalYds += passYds + rushYds + recYds;
-        agg.offTDs += offTDs;
-        agg.players.add(String(r.player__rosterId || ''));
-      }
-
-      const rowsArr = Array.from(teamMap.values())
-        .map(d => ({ ...d, playerCount: d.players.size }))
-        .sort((a, b) => d3.descending(a.totalYds, b.totalYds));
-
-      const leagueTotal = d3.sum(rowsArr, d => d.totalYds);
-
-      const table = holder.append('table').attr('class', 'team-table');
-      const thead = table.append('thead').append('tr');
-      thead.selectAll('th').data([
-        'Команда',
-        'Игроки, сменившие команду',
-        'Всего ярдов',
-        'Ярды на пасе',
-        'Ярды на выносе',
-        'Ярды на приёме',
-        'TD в атаке',
-        'Доля ярдов по лиге'
-      ]).enter().append('th').text(d => d);
-
-      const tbody = table.append('tbody');
-      const tr = tbody.selectAll('tr').data(rowsArr).enter().append('tr');
-      tr.append('td').text(d => d.team_abbrev ? `${d.team} (${d.team_abbrev})` : d.team);
-      tr.append('td').text(d => d.playerCount);
-      tr.append('td').text(d => fmt0(d.totalYds));
-      tr.append('td').text(d => fmt0(d.passYds));
-      tr.append('td').text(d => fmt0(d.rushYds));
-      tr.append('td').text(d => fmt0(d.recYds));
-      tr.append('td').text(d => fmt0(d.offTDs));
-      tr.append('td').text(d => leagueTotal > 0 ? toPct1(d.totalYds / leagueTotal) : '0.0%');
+    const yards=a=>sum(a,'passYds')+sum(a,'rushYds')+sum(a,'recYds')
+    const total=yards(rows)
+    const parts=[...groups.values()]
+    if(group)parts.sort((a,b)=>yards(b)-yards(a))
+    return '<div class="scroll"><table><thead><tr><th>Команда</th><th>'+(group?'Игроки':'Матчи')+'</th><th>Пас</th><th>Вынос</th><th>Приём</th><th>Ярды</th><th>Доля</th><th>TD пас / вын / пр</th><th>TKL</th><th>INT</th><th>SACK</th><th>FG</th><th>Панты</th></tr></thead><tbody>'+parts.map(a=>{
+      const r=a[0]
+      const values=[group?new Set(a.map(x=>x.id)).size:r.games,...['passYds','rushYds','recYds'].map(k=>sum(a,k)),yards(a),
+        total?number(Math.round(1000*yards(a)/total)/10)+'%':'—',['passTDs','rushTDs','recTDs'].map(k=>sum(a,k)).join(' / '),
+        ...['defTotalTackles','defInts','defSacks','fGMade','puntAtt'].map(k=>sum(a,k))]
+      return '<tr><td>'+(group?'':'С'+r.season+' · ')+club(r.team)+'</td>'+values.map(v=>'<td>'+number(v)+'</td>').join('')+'</tr>'
+    }).join('')+'</tbody></table></div><p class="hint">Ярды — сумма паса, выноса и приёма. Доля от суммы по таблице. Один розыгрыш может учитываться у пасующего и принимающего.</p>'
+  }
+  let pending=[]
+  function more(){
+    for(const list of pending.splice(0,30)){
+      const {id,name}=list[0],player=document.createElement('details')
+      player.innerHTML='<summary><span class="name">'+esc(name)+' <small>'+esc(positions[id])+'</small></span><span class="paths">'+list.slice().reverse().map(path).join('')+'</span></summary>'
+      player.addEventListener('toggle',()=>{
+        if(!player.open||player.children.length>1)return
+        const history=events.filter(e=>e.id===id).reverse()
+        if(history.length>list.length)player.insertAdjacentHTML('beforeend','<p>Все переходы и подписания</p>'+history.map(path).join(''))
+        player.insertAdjacentHTML('beforeend',table(stats[id]||[],false))
+      })
+      el('players-root').append(player)
     }
-
-    function buildPlayerPanels(rows, holder, filterText) {
-      holder.html('');
-      if (!rows.length) {
-        holder.append('div').attr('class', 'empty-state')
-          .text('В этом сезоне нет игроков со статистикой за несколько команд.');
-        return;
-      }
-
-      const groups = d3.group(rows, d => String(d.player__rosterId || ''));
-      let players = [];
-      for (const [rosterId, stintRows] of groups) {
-        const first = stintRows[0];
-        const fullName = first.player__fullName || `Игрок ${rosterId}`;
-        const pos = first.player__position || '';
-        const teams = (first.multi_team_teams || '').split('|').filter(Boolean);
-
-        const totals = stintRows.reduce((acc, r) => {
-          const passYds = +r.passTotalYds || 0;
-          const rushYds = +r.rushTotalYds || 0;
-          const recYds = +r.recTotalYds || 0;
-          const offTDs = (+r.passTotalTDs || 0) + (+r.rushTotalTDs || 0) + (+r.recTotalTDs || 0);
-          acc.passYds += passYds;
-          acc.rushYds += rushYds;
-          acc.recYds += recYds;
-          acc.totalYds += passYds + rushYds + recYds;
-          acc.offTDs += offTDs;
-          acc.games = Math.max(
-            acc.games,
-            +r.gamesPlayed_passing || 0,
-            +r.gamesPlayed_rushing || 0,
-            +r.gamesPlayed_receiving || 0,
-            +r.gamesPlayed_defense || 0
-          );
-          return acc;
-        }, { passYds: 0, rushYds: 0, recYds: 0, totalYds: 0, offTDs: 0, games: 0 });
-
-        players.push({
-          rosterId,
-          rows: stintRows,
-          fullName,
-          pos,
-          teams,
-          totals
-        });
-      }
-
-      if (filterText) {
-        const q = filterText.toLowerCase();
-        players = players.filter(p =>
-          p.fullName.toLowerCase().includes(q) ||
-          p.pos.toLowerCase().includes(q) ||
-          p.teams.some(t => t.toLowerCase().includes(q))
-        );
-      }
-
-      players.sort((a, b) => d3.descending(a.totals.totalYds, b.totals.totalYds));
-
-      if (!players.length) {
-        holder.append('div').attr('class', 'empty-state')
-          .text('По этому запросу игроки не найдены.');
-        return;
-      }
-
-      const root = holder;
-      players.forEach((p, idx) => {
-        const panel = root.append('details')
-          .attr('class', 'panel')
-          .attr('open', idx < 5);
-
-        const summary = panel.append('summary');
-        summary.text(`${p.fullName} (${p.pos || 'Позиция неизвестна'}) — ${p.teams.join(' / ')}`);
-        summary.append('span')
-          .attr('class', 'pill')
-          .text(`${fmt0(p.totals.totalYds)} ярдов · TD: ${fmt0(p.totals.offTDs)} · Матчи: ${fmt1(p.totals.games)}`);
-        if (p.pos === 'QB') {
-          summary.append('span').attr('class', 'badge qb').text('QB');
-        }
-
-        const body = panel.append('div').attr('class', 'panel-body');
-        const table = body.append('table').attr('class', 'stint-table');
-        const thead = table.append('thead').append('tr');
-        thead.selectAll('th').data([
-          'Команда',
-          'Матчи',
-          'Ярды на пасе',
-          'Ярды на выносе',
-          'Ярды на приёме',
-          'Всего ярдов',
-          'TD на пасе',
-          'TD на выносе',
-          'TD на приёме',
-          'Доля ярдов игрока'
-        ]).enter().append('th').text(d => d);
-
-        const tbody = table.append('tbody');
-        const stintRows = [...p.rows].slice().sort((a, b) =>
-          d3.descending((+a.passTotalYds || 0) + (+a.rushTotalYds || 0) + (+a.recTotalYds || 0),
-                        (+b.passTotalYds || 0) + (+b.rushTotalYds || 0) + (+b.recTotalYds || 0))
-        );
-
-        stintRows.forEach(r => {
-          const passYds = +r.passTotalYds || 0;
-          const rushYds = +r.rushTotalYds || 0;
-          const recYds = +r.recTotalYds || 0;
-          const totalYds = passYds + rushYds + recYds;
-          const passTDs = +r.passTotalTDs || 0;
-          const rushTDs = +r.rushTotalTDs || 0;
-          const recTDs = +r.recTotalTDs || 0;
-          const games = Math.max(
-            +r.gamesPlayed_passing || 0,
-            +r.gamesPlayed_rushing || 0,
-            +r.gamesPlayed_receiving || 0,
-            +r.gamesPlayed_defense || 0
-          );
-          const share = p.totals.totalYds > 0 ? totalYds / p.totals.totalYds : 0;
-
-          const tr = tbody.append('tr');
-          tr.append('td').text(r.team || '');
-          tr.append('td').text(fmt1(games));
-          tr.append('td').text(fmt0(passYds));
-          tr.append('td').text(fmt0(rushYds));
-          tr.append('td').text(fmt0(recYds));
-          tr.append('td').text(fmt0(totalYds));
-          tr.append('td').text(fmt0(passTDs));
-          tr.append('td').text(fmt0(rushTDs));
-          tr.append('td').text(fmt0(recTDs));
-          tr.append('td').text(toPct1(share));
-        });
-
-        body.append('div')
-          .attr('class', 'metric-note')
-          .text('Число матчей за команду — максимум по четырём категориям: пас, вынос, приём и защита. '
-            + 'В итогах учтены матчи каждой команды, включённые в статистику. Игрок мог перейти и как свободный агент.');
-      });
+    el('more').hidden=!pending.length
+  }
+  function update(){
+    const type=el('kind').value,period=el('period').value,team=el('club').value,q=el('search').value.trim().toLowerCase()
+    const rows=(type==='sign'?events:moves).filter(e=>
+      (!type||e.kind===(type==='sign'?'fa':type))&&(!period||period===e.period)&&
+      (!team||e.team===team||e.origin===team)&&(!q||[e.name,positions[e.id],e.origin,e.team].join(' ').toLowerCase().includes(q)))
+    const groups=new Map()
+    for(const e of rows){
+      if(!groups.has(e.id))groups.set(e.id,[])
+      groups.get(e.id).push(e)
     }
-
-    function render() {
-      loadData().then(traded => {
-        const seasons = Array.from(new Set(traded.map(d => d.seasonIndex)))
-          .filter(d => d !== undefined && d !== null && d !== '')
-          .sort((a, b) => d3.ascending(+a, +b));
-
-        const seasonSelect = d3.select('#season-select');
-        seasonSelect.selectAll('option').data(seasons).enter()
-          .append('option')
-          .attr('value', d => d)
-          .text(d => `Сезон ${Number(d) + 1}`);
-
-        const defaultSeason = seasons.length ? seasons[seasons.length - 1] : null;
-        if (defaultSeason != null) {
-          seasonSelect.property('value', defaultSeason);
-        }
-
-        const playerFilter = d3.select('#player-filter');
-        const teamImpactHolder = d3.select('#team-impact');
-        const playersRoot = d3.select('#players-root');
-
-        function update() {
-          const season = seasonSelect.property('value');
-          const filterText = playerFilter.property('value') || '';
-          const seasonRows = traded.filter(d => String(d.seasonIndex) === String(season));
-          buildTeamImpact(seasonRows, teamImpactHolder);
-          buildPlayerPanels(seasonRows, playersRoot, filterText.trim());
-        }
-
-        seasonSelect.on('change', update);
-        playerFilter.on('input', () => {
-          // Debounce is overkill here; dataset is small
-          update();
-        });
-
-        update();
-      }).catch(err => {
-        console.error(err);
-        d3.select('#team-impact').html('');
-        d3.select('#players-root')
-          .append('div')
-          .attr('class', 'empty-state')
-          .text('Не удалось загрузить статистику сменивших команду игроков. Проверьте, что scripts/run_all_stats.py и scripts/verify_trade_stats.py выполнены.');
-      });
-    }
-
-    document.addEventListener('DOMContentLoaded', render);
-  </script>
-</body>
-</html>
+    const trades=rows.filter(e=>e.kind==='trade').length
+    el('counts').innerHTML=[[groups.size,'Игроки'],[rows.length,type==='sign'?'Подписания':'Переходы'],[trades,'По обмену'],[rows.length-trades,'Через FA']].map(([n,label])=>'<span><b>'+n+'</b>'+label+'</span>').join('')
+    el('impact').innerHTML=table([...groups.keys()].flatMap(id=>(stats[id]||[]).map(r=>({...r,id}))),true)
+    el('players-root').textContent=groups.size?'':'По этому запросу переходов нет.'
+    pending=[...groups.values()]
+    more()
+  }
+  el('more').onclick=more
+  document.querySelector('form').oninput=update
+  update()
+}).catch(error=>{console.error(error);el('counts').textContent='Не удалось загрузить журнал переходов.'})
+</script>
+</body></html>

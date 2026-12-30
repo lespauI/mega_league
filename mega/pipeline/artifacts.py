@@ -35,7 +35,7 @@ TASK_OUTPUTS: dict[str, tuple[str, ...]] = {
     "team_stats": ("output/team_aggregated_stats.csv",),
     "usage": ("output/team_player_usage.csv",),
     "rankings_stats": ("output/team_rankings_stats.csv",),
-    "trade_verify": ("output/traded_players_report.csv",),
+    "trade_verify": ("output/traded_players_report.csv", "output/player_moves.json"),
     "sos_elo": (
         "output/sos/season{season}_elo.csv",
         "output/sos/season{season}_elo.json",
@@ -94,6 +94,7 @@ BROWSER_DATA: dict[str, BrowserDataArtifact] = {
     "player_usage": BrowserDataArtifact("output/team_player_usage.csv", "../../output/team_player_usage.csv"),
     "rankings_stats": BrowserDataArtifact("output/team_rankings_stats.csv", "../../output/team_rankings_stats.csv"),
     "stints": BrowserDataArtifact("output/player_team_stints.csv", "../../output/player_team_stints.csv"),
+    "player_moves": BrowserDataArtifact("output/player_moves.json", "../../output/player_moves.json"),
     "trades": BrowserDataArtifact("output/traded_players_report.csv", "../../output/traded_players_report.csv"),
     "roster_rankings": BrowserDataArtifact("output/power_rankings_roster.csv", "../../output/power_rankings_roster.csv"),
     "rankings_sos": BrowserDataArtifact("output/ranked_sos_by_conference.csv", "../../output/ranked_sos_by_conference.csv"),

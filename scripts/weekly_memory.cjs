@@ -12,6 +12,9 @@ const legacy=[
 ].map(([week,title,heroes,mechanism,visual,conclusion,question])=>({season:2,week,title,heroes,mechanism,visual,conclusion,question}));
 
 const mechanisms={
+  'rating-cap':'границы формулы Passer Rating',
+  'qb-moves':'результаты пасующих до и после смены клуба','free-agency':'вклад подписанных свободных агентов',
+  'roster-turnover':'доля новичков клуба в результатах команды','league-scoring':'результативность лиги по сезонам',
   'rb-committee':'распределение выносов внутри пары раннинбеков',
   'qb-impact':'рейтинг QB против защиты относительно других соперников',
   'home-field':'результаты хозяев и гостей','division-race':'динамика внутри дивизиона',

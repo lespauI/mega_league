@@ -6,6 +6,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from mega.inputs.performance_api import collect
+from mega.stats.player_moves import refresh_transactions
 
 
 def main():
@@ -18,8 +19,10 @@ def main():
     try:
         result = collect(args.root, full_refresh=args.full_refresh,
                          progress=lambda message: print(message, flush=True))
+        if result is not None:
+            refresh_transactions(args.root, args.full_refresh)
     except (OSError, ValueError, KeyError, TypeError) as exc:
-        print(f'API refresh failed; previous evidence retained: {exc}', file=sys.stderr)
+        print(f'API refresh incomplete; do not build until retry succeeds: {exc}', file=sys.stderr)
         return 1
     if result is None:
         print("NeonSportz confirmed no completed regular-season games. Evidence will be collected after the first result.")

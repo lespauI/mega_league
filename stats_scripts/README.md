@@ -97,7 +97,7 @@ spec/
 ├── team_aggregated_stats.csv      # Team stats (input to most dashboards)
 ├── team_player_usage.csv          # Usage metrics (backing team_player_usage.html)
 ├── team_rankings_stats.csv        # Rankings + stats (backing rankings_explorer.html)
-└── player_team_stints.csv         # Trade-aware stints (backing trade_dashboard.html)
+└── player_team_stints.csv         # Trade-aware stints for current-season validation
 
 ../docs/
 ├── team_stats_explorer.html       # Interactive Win% explorer

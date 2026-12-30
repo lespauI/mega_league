@@ -169,6 +169,31 @@ try {
   prepare(job(fixture),dir);
   assert.throws(()=>install(fixture,dir),/предпросмотр/);
   fixture.power={...meta,seasonNumber:999,weekIndex:4,period:{seasonNumber:999,capturedGames:2,scheduledGames:2}};
+  const special=JSON.parse(readFileSync(new URL('../../analytics_ui/specials/newyear-2026/issue.json',import.meta.url)));
+  const annual={power:{snapshotId:special.snapshotId,weekIndex:special.week-1,period:{
+    seasonNumber:special.season,capturedGames:special.played,scheduledGames:special.scheduled}}};
+  const page=readFileSync(preview(annual,special,dir),'utf8');
+  assert.match(page,/id="annual"/);
+  assert.ok(page.includes(`сыграно ${special.played} из ${special.scheduled}`));
+  assert.ok(page.includes('home.html?week=5'));
+  const {games,homeTeams,teams}=JSON.parse(readFileSync(new URL('../../analytics_ui/specials/newyear-2026/snapshot.json',import.meta.url)));
+  const market=Object.values(teams).flatMap(team=>team.arrivals);
+  const production=(rows,kind,col)=>rows.filter(r=>r[1]===kind).reduce((sum,r)=>sum+r[col],0);
+  assert.equal(production(teams.Dolphins.arrivals,'trade',2),4);
+  assert.equal(production(teams.Dolphins.arrivals,'fa',2),7);
+  assert.equal(production(market,'trade',8),6);
+  assert.equal(production(teams.Jets.arrivals,'fa',8),5.5);
+  assert.equal(new Set(games.map(g=>g[8])).size,354);
+  assert.equal(games.filter(g=>g[7]>18).length,13);
+  assert.ok(games.every(g=>g.slice(0,2).includes(homeTeams[g[8]])));
+  for(const [club,team] of Object.entries(teams)){
+    const wins=games.filter(g=>g[0]===club && g[4]<0).length;
+    const losses=games.filter(g=>g[1]===club && g[4]>0).length;
+    assert.deepEqual(team.vs,[wins,wins+losses]);
+  }
+  assert.match(page,/newyear-weekly\.js/);
+  assert.doesNotMatch(page,/analytics_ui\/home\.js|wrapped\.html|@@/);
+  assert.throws(()=>preview(annual,{...special,snapshotId:'old'},dir),/снимку/);
   const trial=preview(fixture,{...draft,mode:'проба'},dir);
   assert(!readFileSync(trial,'utf8').includes('analytics_ui/home.js'));
   assert.throws(()=>install(fixture,dir),/предпросмотр/);
@@ -199,3 +224,27 @@ try {
   assert.equal(registry.weeklyArticle(4).lead.title,draft.lead.title);
   assert.throws(()=>install(fixture,dir),/уже существует/);
 } finally { rmSync(dir,{recursive:true,force:true}); }
+
+// A headline, the visible lead and its continuation share one set of marks.
+{
+  assert.equal(copy.teamMarks,true);
+  const win={weeklyArticle:{}};
+  const href='https://example.org/';
+  const MegaUI={esc:v=>String(v).replaceAll('<','&lt;'),logo:t=>`<img alt="${t}">`,
+    club:t=>({primary:'blue'}),route:(page,t)=>page+'/'+t};
+  runInNewContext(readFileSync(new URL('../../analytics_ui/issue.js',import.meta.url),'utf8'),{
+    window:win,MegaUI,MEGA:{...fixture,rooting:{games:[]}},URL,location:{href},document:{currentScript:{src:href},addEventListener(){}}
+  });
+  const lead={...copy.lead,chart:{visual:'table'},coverTeams:['Jets'],title:'«Кольтс»',
+    paragraphs:['Индианаполис','Нью-Йорк <тест>','У Индианаполиса Colts']};
+  const issue={...copy,lead,briefs:[{...lead},{...lead}],numbers:[{team:'Colts',value:1,caption:'У «Кольтс» против Цинциннати'}]};
+  const rendered=win.MegaIssue.render(issue);
+  assert.equal(rendered.lead.match(/alt="Colts"/g).length,1);
+  assert.equal(rendered.lead.match(/href="index\/Colts"/g).length,4);
+  assert.match(rendered.lead,/Нью-Йорк &lt;тест>/);
+  assert.equal(rendered.briefs.match(/alt="Colts"/g).length,2);
+  assert.equal(rendered.figures.match(/alt="Colts"/g).length,1);
+  assert.match(rendered.figures,/alt="Bengals"/);
+  delete issue.teamMarks;
+  assert(!Object.values(win.MegaIssue.render(issue)).join('').includes('mw-club'));
+}

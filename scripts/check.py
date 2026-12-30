@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-NODE_CHECKS = ("current_elo", "shared_csv", "data_manifest", "weekly_pitch")
+NODE_CHECKS = ("current_elo", "shared_csv", "data_manifest", "weekly_pitch", "scorigami")
 
 
 def main(argv=None):

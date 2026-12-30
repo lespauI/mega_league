@@ -1,7 +1,7 @@
 {
   "cycle": {
     "calendarYear": 2027,
-    "completedThroughWeek": 6,
+    "completedThroughWeek": 7,
     "csvSeasonIndex": 1,
     "displaySeason": 2,
     "edition": "Madden 27",
@@ -15,6 +15,7 @@
     "performance_games": "../../output/performance/games.csv",
     "performance_provenance": "../../output/performance/manifest.json",
     "performance_teams": "../../output/performance/teams.csv",
+    "player_moves": "../../output/player_moves.json",
     "player_usage": "../../output/team_player_usage.csv",
     "players": "../../MEGA_players.csv",
     "playoffs": "playoff_probabilities.json",
@@ -28,5 +29,5 @@
     "trades": "../../output/traded_players_report.csv"
   },
   "schemaVersion": 1,
-  "snapshotId": "6bcdb9d4c6638555"
+  "snapshotId": "98174b9f3f29e383"
 }

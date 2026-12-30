@@ -9,8 +9,61 @@ if(typeof module!=='undefined')module.exports=editionRubrics;
 else window.MegaIssue = (() => {
   const {esc,logo,route,club}=MegaUI;
   const audioRoot=new URL('audio/',document.currentScript.src);
-  const heading=(a,tag)=>`<b class="rubric">${esc(a.rubric)}</b><${tag}>${esc(a.title)}</${tag}>`;
-  const paragraphs=lines=>lines.map(p=>`<p>${esc(p)}</p>`).join('');
+  // Match editorial text before escaping. Shared cities need a nickname.
+  const teamNames={
+    '49ers':'Сан-Франциско|Форти Найнерс|Найнерс',
+    Bears:'Чикаго|Беарс|Бэрс',
+    Bengals:'Цинциннати|Бенгалс|Бенгалз',
+    Bills:'Баффало|Биллс',
+    Broncos:'Денвер(?:а|у|е|ом)?|Бронкос',
+    Browns:'Кливленд(?:а|у|е|ом)?|Браунс',
+    Buccaneers:'Тамп(?:а|ы|у|е|ой)|Бакс|Бакканирс|Баканерс',
+    Cardinals:'Аризон(?:а|ы|у|е|ой)|Кардиналс',
+    Chargers:'Чарджерс',
+    Chiefs:'Канзас-Сити|Чифс',
+    Colts:'Индианаполис(?:а|у|е|ом)?|Кольтс',
+    Commanders:'Вашингтон(?:а|у|е|ом)?|Коммандерс',
+    Cowboys:'Даллас(?:а|у|е|ом)?|Каубойс|Ковбойс',
+    Dolphins:'Майами|Долфинс',
+    Eagles:'Филадельфи[яию]|Филадельфией|Иглз|Иглс',
+    Falcons:'Атлант(?:а|ы|у|е|ой)|Фэлконс|Фалконс',
+    Giants:'Джайентс|Джайантс',
+    Jaguars:'Джексонвилл(?:а|у|е|ом)?|Джагуарс',
+    Jets:'Джетс',
+    Lions:'Детройт(?:а|у|е|ом)?|Лайонс',
+    Packers:'Грин-Бе[йяюе]|Грин-Беем|Пэкерс|Пекерс',
+    Panthers:'Каролин(?:а|ы|у|е|ой)|Пантерс',
+    Patriots:'Новая Англия|Новой Англии|Новую Англию|Пэтриотс|Патриотс',
+    Raiders:'Лас-Вегас(?:а|у|е|ом)?|Рэйдерс|Рейдерс',
+    Rams:'Рэмс|Рамс',
+    Ravens:'Балтимор(?:а|у|е|ом)?|Рэйвенс|Рейвенс',
+    Saints:'Новый Орлеан|Нового Орлеана|Новому Орлеану|Новом Орлеане|Новым Орлеаном|Сэйнтс|Сейнтс',
+    Seahawks:'Сиэтл(?:а|у|е|ом)?|Сихокс',
+    Steelers:'Питтсбург(?:а|у|е|ом)?|Стилерс',
+    Texans:'Хьюстон(?:а|у|е|ом)?|Тексанс',
+    Titans:'Теннесси|Тайтенс|Тайтанс',
+    Vikings:'Миннесот(?:а|ы|у|е|ой)|Вайкингс'
+  };
+  const names=Object.keys(teamNames);
+  const pattern=names.map(t=>'('+t+'|'+teamNames[t]+')').join('|');
+  const mention=new RegExp(String.raw`(?<![\p{L}\d-])(«?)(?:${pattern})(?![\p{L}\d-])`,'gu');
+  function storyCopy(marked){
+    const seen=new Set([marked]);
+    return text=>{
+      let html='',end=0;
+      for(const match of text.matchAll(mention)){
+        const team=names[match.slice(2).findIndex(Boolean)];
+        if(!club(team))continue;
+        html+=esc(text.slice(end,match.index));
+        end=match.index+match[0].length;
+        if(match[1] && text[end]==='»')end++;
+        const label=esc(text.slice(match.index,end));
+        html+=`<a class="mw-club" href="${esc(route('index',team))}">${label}${seen.has(team)?'':logo(team)}</a>`;
+        seen.add(team);
+      }
+      return html+esc(text.slice(end));
+    };
+  }
   const link=a=>`<a class="more" href="${esc(a.href)}">${esc(a.linkLabel)} →</a>`;
   function cover({coverTeams,coverCaption,coverStat,split,chart}){
     if(chart.visual==='qb-impact' && coverTeams.length>1){
@@ -188,17 +241,21 @@ else window.MegaIssue = (() => {
     const rubrics=editionRubrics(briefs);
     const stories=briefs.slice(0,briefs[2]?.featured?3:rubrics.length);
     const withPrices=(window.weeklyArticle.proof || index===MEGA.weekly?.weekIndex) && MEGA.rooting.games.length>0;
-    const lead=`<article class="week-column"><div class="lead-story">${heading(a,'h1')}${paragraphs(a.paragraphs.slice(0,2))}
-      ${a.paragraphs.length>2?`<details class="read-on"><summary>${esc(a.more||'Читать дальше')}</summary>${paragraphs(a.paragraphs.slice(2))}${link(a)}</details>`:link(a)}</div>
+    const story=marked=>issue.teamMarks?storyCopy(marked):esc;
+    const copies=new Map([a,...briefs].map(b=>[b,story()]));
+    const heading=(b,tag)=>`<b class="rubric">${esc(b.rubric)}</b><${tag}>${copies.get(b)(b.title)}</${tag}>`;
+    const paragraphs=(b,lines=b.paragraphs)=>lines.map(p=>`<p>${copies.get(b)(p)}</p>`).join('');
+    const lead=`<article class="week-column"><div class="lead-story">${heading(a,'h1')}${paragraphs(a,a.paragraphs.slice(0,2))}
+      ${a.paragraphs.length>2?`<details class="read-on"><summary>${esc(a.more||'Читать дальше')}</summary>${paragraphs(a,a.paragraphs.slice(2))}${link(a)}</details>`:link(a)}</div>
       ${a.twitchClip?`<div data-replay="${esc(a.twitchClip)}">${cover(a)}</div>`:cover(a)}${contents(stories,withPrices)}<div class="column-chart mw-visual">${chart(a.chart,index,team)}</div></article>`;
-    const figures=`<aside class="mw-numbers"><b class="rubric">Цифры недели</b>${numbers.map(r=>`<div>${logo(r.team)}<strong>${esc(r.value)}</strong><span>${esc(r.caption)}</span></div>`).join('')}</aside>`;
+    const figures=`<aside class="mw-numbers"><b class="rubric">Цифры недели</b>${numbers.map(r=>`<div>${logo(r.team)}<strong>${esc(r.value)}</strong><span>${story(r.team)(r.caption)}</span></div>`).join('')}</aside>`;
     const section=(b,i)=>`<article id="column-${i}"><div>${heading(b,'h2')}
       ${b.quote?`<a class="mw-quote" href="home.html?week=${b.previousWeek-1}#story">Выпуск № ${b.previousWeek} ↗<br>«${esc(b.quote)}»</a>`:''}
-      ${paragraphs(b.paragraphs)}${b.verdict?`<p class="mw-verdict">${esc(b.verdict)}</p>`:''}${link(b)}</div>
+      ${paragraphs(b)}${b.verdict?`<p class="mw-verdict">${copies.get(b)(b.verdict)}</p>`:''}${link(b)}</div>
       <div class="brief-chart mw-visual">${chart(b.chart,index,team)}</div></article>`;
     const extras=briefs.slice(stories.length);
     const extra=extras.map((b,i)=>b.chart?section(b,stories.length+i):
-      `<article class="mw-short"><div>${heading(b,'h2')}${paragraphs(b.paragraphs)}${link(b)}</div></article>`).join('');
+      `<article class="mw-short"><div>${heading(b,'h2')}${paragraphs(b)}${link(b)}</div></article>`).join('');
     const radio=issue.radio?`<details class="mw-radio">
       <summary><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M3 16v-4a9 9 0 0 1 18 0v4"/><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="16" y="12" width="5" height="9" rx="2"/>

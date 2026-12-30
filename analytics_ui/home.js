@@ -18,7 +18,13 @@
     }
   });
   const proof=window.weeklyArticle.proof;
-  let issue = proof ? MEGA.power : editions.find(w=>String(w.weekIndex)===new URLSearchParams(location.search).get('week')) || editions.at(-1);
+  const requestedWeek=new URLSearchParams(location.search).get('week');
+  const holiday=MEGA.newYear && MEGA.weekly.weekIndex<=6;
+  if (!proof && MEGA.newYear && (requestedWeek==='6' || (holiday && requestedWeek===null))) {
+    location.replace(new URL('newyear.html'+location.search+location.hash,document.baseURI));
+    return;
+  }
+  let issue = proof ? MEGA.power : editions.find(w=>String(w.weekIndex)===requestedWeek) || editions.at(-1);
   const plural = new Intl.PluralRules('ru');
   const pointsWord = n => ({one:'очко',few:'очка',many:'очков'})[plural.select(n)];
   function headline(s) {
@@ -180,6 +186,7 @@
     issue=editions.find(w=>w.weekIndex===Number(get('issue')?.value))||issue;
     const index=issue.weekIndex, period=issue.period, s=MEGA.stories[index];
     const url=new URL(location.href);
+    if(!proof && MEGA.published)document.title=`MEGA Weekly · Сезон ${issue.seasonNumber} · Неделя ${index+1}`;
     url.searchParams.set('week',index);
     history.replaceState(null,'',url);
     Magazine.renderHead();
@@ -206,7 +213,8 @@
         ${logo(s.team)} ${s.team} <strong>${s.points} – ${s.against}</strong> ${s.opponent} ${logo(s.opponent)} <span>↗</span></a>`:''}</article>
       ${s?artwork(s,awards):''}</section>
     `;
-    main.innerHTML=`${proof?'':index===MEGA.weekly.weekIndex?
+    main.innerHTML=`${proof?'':holiday?
+      `<a class="latest-issue" href="newyear.html?week=6${MegaUI.context()}">Новогодний выпуск №7 →</a>`:index===MEGA.weekly.weekIndex?
       `<div class="club-now"><a href="#live">${MEGA.power.period.partial?'Сейчас идёт неделя':'Итоги недели'} ${MEGA.power.weekIndex+1} ↓</a>${personal(team,index)}</div>`:
       `<a class="latest-issue" href="home.html?week=${MEGA.weekly.weekIndex}${MegaUI.context()}">К последнему выпуску →</a>`}
       ${story?`<div class="front" id="story">${story}${figures||numbers(awards,edition)}</div>`:fallback+numbers(awards,edition)}
